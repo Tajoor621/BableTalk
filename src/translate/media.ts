@@ -148,6 +148,9 @@ export async function importTranscript(
 }
 
 export function translationChunks(value: string, limit = 3000): string[] {
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    throw new RangeError('Chunk limit must be a positive integer.');
+  }
   const chars = Array.from(value.trim());
   const chunks: string[] = [];
   let start = 0;
@@ -188,7 +191,11 @@ export async function translateDocument(text: string, source: Language, target: 
   for (const paragraph of text.split(/\n/u)) {
     const parts: string[] = [];
     for (const chunk of translationChunks(paragraph)) {
-      parts.push(await api.translate(chunk, a, b));
+      const translated = await api.translate(chunk, a, b);
+      if (!translated.trim()) {
+        throw new Error('Translation returned no text. Please retry or rephrase.');
+      }
+      parts.push(translated.trim());
     }
     paragraphs.push(parts.join(' '));
   }
