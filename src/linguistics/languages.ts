@@ -80,13 +80,20 @@ export function scriptNotice(text: string, lang: Language): string | null {
   return null;
 }
 export function sentenceChunks(text: string, limit = 500): string[] {
+  if (!Number.isSafeInteger(limit) || limit < 1) {
+    throw new RangeError('Chunk limit must be a positive integer.');
+  }
   const result: string[] = [];
   const sentences = text.match(/[^.?!。！？؟۔\n]+[.?!。！？؟۔\n]*/gu) || [];
   for (const sentence of sentences) {
     let rest = sentence.trim();
     while (rest.length > limit) {
       const space = rest.lastIndexOf(' ', limit);
-      const end = space > limit / 2 ? space : limit;
+      let end = space > limit / 2 ? space : limit;
+      // Never split a UTF-16 surrogate pair.
+      if (/[\uD800-\uDBFF]/u.test(rest.charAt(end - 1)) && /[\uDC00-\uDFFF]/u.test(rest.charAt(end))) {
+        end = end === 1 ? 2 : end - 1;
+      }
       result.push(rest.slice(0, end));
       rest = rest.slice(end).trim();
     }
