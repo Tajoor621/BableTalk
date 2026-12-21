@@ -46,3 +46,16 @@ The current Android and iOS build results, plus automated verification, are
 listed in [GitHub Actions](https://github.com/Tajoor621/BableTalk/actions).
 See [the device checklist](DEVICE_ACCEPTANCE.md) for physical verification
 of imported recordings, Chinese handwriting, and Mandarin and Cantonese speech.
+
+## 2026-12-21 expanded translator and web app
+
+Local verification: npm install, TypeScript, ESLint, Jest (49 passed,
+one existing skipped test), four Node web regression checks, and the SQLite
+schema check passed. Android and iOS React Native JavaScript bundles were
+generated. A headless Chromium phone-size test opened the app at the project
+URL, used the preset phrasebook, pinned an Urdu translation, saved a
+conversation turn, swapped languages, reloaded with networking disabled,
+retained the pin, translated a Pashto preset, and rejected an unlisted phrase.
+These checks do not qualify neural inference, camera/OCR, audio capture, local
+speech playback, or native APK/IPA on a physical phone. The download-based
+M2M100, Whisper and OCR workflows require independent real-device testing.

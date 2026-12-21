@@ -184,9 +184,11 @@ phrasebook, and same-device turn-by-turn conversation and export.
   guaranteed just because the app shell is installed.
 - Photo OCR uses Tesseract.js with versioned language packs; prepare the
   selected photo language beforehand. Source text remains editable.
-- Dictation is local only when supported by the browser and a local pack is
-  installed. Browser-managed recognition (which may send audio to the
-  browser vendor) requires an explicit checkbox. Offline playback requires
+- The optional pinned Whisper tiny model provides local microphone recordings
+  and audio-file transcription up to 60 seconds. Prepare Whisper speech
+  before dictating or opening a recording. For browser speech recognition
+  the browser must support a local speech pack; browser-managed recognition
+  (which may send audio to the browser vendor) requires an explicit checkbox. Offline playback requires
   a matching local voice. Native BableTalk is preferable for recordings,
   screen audio and existing speech language support on mobile.
 - The offline shell, phrasebook and pins need no neural model. Pins are
@@ -201,6 +203,7 @@ Resources: [M2M100 model and MIT license](https://huggingface.co/facebook/m2m100
 [pinned converted ONNX files](https://huggingface.co/Xenova/m2m100_418M/tree/9c374f0b7aca709787cea97b047bfbbd1559d177),
 [Transformers.js](https://huggingface.co/docs/transformers.js),
 [Tesseract.js](https://github.com/naptha/tesseract.js),
+[Whisper tiny ONNX, Apache-2.0](https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1),
 [Chrome Translator API](https://developer.chrome.com/docs/ai/translator-api).
 The web model receives the selected text and produces a translation on the
 device. Native ML Kit text translation has a different 59-language catalog.

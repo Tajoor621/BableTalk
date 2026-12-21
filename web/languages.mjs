@@ -1,5 +1,7 @@
 // Meta M2M100 model card's supported language tags. UI names localized by Intl.
 export const modelTags = 'af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa ps pl pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu'.split(' ');
+// Intersection of the language selector with Whisper's multilingual tokenizer.
+export const speechTags = 'af am ar az ba be bg bn br bs ca cs cy da de el en es et fa fi fr gl gu ha he hi hr ht hu hy id is it ja ka kk km kn ko lb ln lo lt lv mg mk ml mn mr ms my ne nl no oc pa ps pl pt ro ru sd si sk sl so sq sr su sv sw ta th tl tr uk ur uz vi yi yo zh mt te'.split(' ');
 export const tags = [...new Set([...modelTags, 'eo', 'mt', 'te'])];
 export const phraseKeys = { en:'eng', ur:'urd', ar:'ara', zh:'cmn', ps:'pus', hi:'hin', es:'spa' };
 export const ocrTags = { en:'eng', ur:'urd', ar:'ara', zh:'chi_sim', ps:'pus', hi:'hin', es:'spa', fr:'fra', de:'deu', it:'ita', pt:'por', ru:'rus', ja:'jpn', ko:'kor', fa:'fas', tr:'tur', nl:'nld', bn:'ben', he:'heb', th:'tha', vi:'vie', uk:'ukr', pl:'pol', ta:'tam', te:'tel' };

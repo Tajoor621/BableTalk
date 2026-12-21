@@ -1,9 +1,9 @@
 /* eslint-env serviceworker */
 /* BableTalk's offline web app. Never cache user text, audio or image input. */
-const SHELL = 'babletalk-shell-v1';
+const SHELL = 'babletalk-shell-v2';
 const RUNTIME = 'babletalk-runtime-v1';
 const root = new URL('./', self.location.href);
-const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest','web/','web/index.html','web/styles.css','web/app.mjs','web/model-worker.mjs','web/languages.mjs','src/translate/phrases.json'];
+const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest','web/','web/index.html','web/styles.css','web/app.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/languages.mjs','src/translate/phrases.json'];
 const shellUrls = new Set(files.map(path => new URL(path, root).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...shellUrls])).then(()=>self.skipWaiting()));

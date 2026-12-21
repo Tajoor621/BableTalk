@@ -16,7 +16,7 @@ jobs:
       - run: npm run lint -- --max-warnings=0
       - run: npm test
       - run: node --test web/check-web.mjs
-      - run: node --check web/app.mjs && node --check web/model-worker.mjs && node --check sw.js
+      - run: node --check web/app.mjs && node --check web/model-worker.mjs && node --check web/speech-worker.mjs && node --check sw.js
       - run: python3 scripts/check_sqlite.py
       - run: mkdir -p qa && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output qa/android.bundle
       - run: npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output qa/ios.bundle

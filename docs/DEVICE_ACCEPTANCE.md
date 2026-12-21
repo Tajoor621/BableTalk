@@ -112,7 +112,10 @@ Do not substitute guessed test results or published model benchmark numbers.
   English–Urdu and Urdu–Pashto references, reload in airplane mode, select
   the same engine and prepare from cache. Repeat with camera OCR and local
   voice. Test the downloaded local speech pack if the browser supports it.
-  Verify browser-managed speech is off by default.
+  Verify browser-managed speech is off by default. Prepare Whisper speech
+  separately, record a 15-second passage and import a local audio recording.
+  Repeat in airplane mode after preparing the model and test cancelling
+  microphone permission and stopping a recording.
 - Check cancellation, denied permissions, missing/evicted model files, low
   storage, unsupported browser/engine/language pairs and memory pressure.
   No passing result may be inferred from a source test or a bundled app.
