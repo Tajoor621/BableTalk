@@ -1,5 +1,5 @@
-import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-3';
-import { onlineTranslate } from './translation.mjs?v=20261221-3';
+import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-4';
+import { onlineTranslate } from './translation.mjs?v=20261221-4';
 const $ = id => document.getElementById(id);
 const source = $('source'), target = $('target'), input = $('input'), output = $('output');
 let phrases = [], turns = [], busy = false, interruptible = false, generation = 0, worker = null, task = null, nextId = 0;
@@ -168,7 +168,7 @@ function modelRequest(type,payload={}) {
   return new Promise((resolve,reject)=>{
     if(task) { reject(new Error('Model is busy.')); return; }
     if(!worker) {
-      worker=new Worker('./model-worker.mjs?v=20261221-3',{type:'module'});
+      worker=new Worker('./model-worker.mjs?v=20261221-4',{type:'module'});
       const activeWorker=worker;
       worker.onmessage=({data})=>{
         if(worker!==activeWorker)return;
@@ -292,7 +292,7 @@ function speechRequest(type, payload={}) {
     if(speechWorker&&speechModelKey!==quality)releaseSpeechWorker();
     if(!speechWorker){
       speechModelKey=quality;
-      speechWorker=new Worker('./speech-worker.mjs?v=20261221-3',{type:'module'});
+      speechWorker=new Worker('./speech-worker.mjs?v=20261221-4',{type:'module'});
       const activeWorker=speechWorker;
       speechWorker.onmessage=({data})=>{
         if(speechWorker!==activeWorker)return;
@@ -446,7 +446,7 @@ $('turn-input').oninput=()=>{if(busy&&interruptible)cancelOperation('Previous op
 $('swap').onclick=()=>swap(true);$('swap-turn').onclick=()=>swap(false);
 $('clear').onclick=()=>{if(!interruptWork())return;newInput('');status('');};
 function translateMain(mode='auto') {
-  return run(async op=>{clearOutput();const result=await translateText(input.value,source.value,target.value,op,mode);if(op===generation){output.value=result.text;status(result.engine+' · review the translation.');}},false,true);
+  return run(async op=>{clearOutput();const result=await translateText(input.value,source.value,target.value,op,mode);if(op===generation){output.value=result.text;status(result.engine+' · review the translation.'+(input.value.trim().split(/\s+/u).length===1&&result.engine.startsWith('MyMemory')?' Single words can have multiple meanings; use a sentence for context.':''));}},false,true);
 }
 $('translate').onclick=()=>translateMain();
 $('translate-offline').onclick=()=>translateMain('offline');
@@ -503,7 +503,7 @@ $('pin').onclick=()=>run(async()=>{const row=currentRow();let pins=readPins().fi
 $('add-turn').onclick=()=>{if(busy||recognizer||recording)return;try{turns.push(currentRow());renderTurns();status('Turn added. Use Reply in other language.');}catch(e){status(e.message,true);}};
 $('clear-turns').onclick=()=>{turns=[];renderTurns();};$('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');};
 $('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261221-3').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
+fetch('../src/translate/phrases.json?v=20261221-4').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
 function network(){ $('network').textContent=navigator.onLine?'Device online':'Offline'; }
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;
@@ -515,5 +515,5 @@ if('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(controlled)status('BableTalk has an update. Reload after finishing your current work.',false,true);
   });
-  navigator.serviceWorker.register('../sw.js?v=20261221-3',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
+  navigator.serviceWorker.register('../sw.js?v=20261221-4',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
 }

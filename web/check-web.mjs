@@ -34,7 +34,7 @@ test('all offline shell files exist and manifest targets app',()=>{
   for(const id of ids)assert.ok(html.includes('id="'+id+'"'), 'Missing control: '+id);
 });
 
-import {byteChunks,onlineTranslate} from './translation.mjs';
+import {byteChunks,onlineTranslate,selectExactTranslation} from './translation.mjs';
 import {speechLocales} from './languages.mjs';
 test('regional speech preferences cover five priority languages without faking dialect models',()=>{
   for(const lang of ['ps','ur','ar','fa','en']){
@@ -81,4 +81,16 @@ test('release-versioned app, imports, manifest and cache keys agree',()=>{
   for(const path of ['web/app.mjs','web/languages.mjs','web/translation.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/styles.css','src/translate/phrases.json'])assert.ok(shell.includes(path+'?v='+version),path);
   for(const path of ['languages.mjs','translation.mjs','model-worker.mjs','speech-worker.mjs','sw.js'])assert.ok(app.includes(path+'?v='+version),path);
   assert.ok(JSON.parse(readFileSync(new URL('../site.webmanifest',import.meta.url),'utf8')).start_url.endsWith('?v='+version));
+});
+
+test('reject fuzzy memory and select exact neural translation rather than altering source meaning',()=>{
+  const original='I will meet you tomorrow morning.';
+  const expected='سأقابلك صباح الغد.';
+  const data={responseStatus:200,responseData:{translatedText:'سأقابلك الساعة 11',match:.87},matches:[
+    {segment:'Avo will meet you tomorrow morning.',translation:'سأقابلك الساعة 11',match:.87,quality:0,'created-by':'Public_Corpora'},
+    {segment:original,translation:expected,match:.85,quality:70,'created-by':'MT!',model:'neural'}
+  ]};
+  assert.equal(selectExactTranslation(data,original),expected);
+  assert.throws(()=>selectExactTranslation({...data,matches:[data.matches[0]]},original),/only similar sentences/);
+  assert.throws(()=>selectExactTranslation({...data,matches:[]},original),/No exact-source/);
 });

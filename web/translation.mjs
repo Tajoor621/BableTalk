@@ -29,6 +29,29 @@ function decodeEntities(text) {
     return value>0&&value<=0x10ffff&&!(value>=0xd800&&value<=0xdfff)?String.fromCodePoint(value):original;
   });
 }
+
+// Translation memories may return a similar but different source sentence as
+// responseData. Never prefer a fuzzy match over a translation of the actual text.
+const normalizeSource=text=>String(text??'').normalize('NFC').trim().replace(/\s+/gu,' ');
+const validText=value=>typeof value==='string'&&!!value.trim()&&!/MYMEMORY WARNING|INVALID (SOURCE|TARGET) LANGUAGE|QUERY LENGTH LIMIT|NO QUERY SPECIFIED/i.test(value);
+export function selectExactTranslation(data,sourceText) {
+  const value=data.responseData?.translatedText;
+  if(Number(data.responseStatus)!==200||data.quotaFinished===true||!validText(value))throw new Error('Online translator could not translate this pair or its free quota is exhausted. Use a prepared offline model or retry.');
+  const matches=Array.isArray(data.matches)?data.matches:[];
+  if(matches.length){
+    const exact=matches.filter(m=>normalizeSource(m.segment)===normalizeSource(sourceText)&&validText(m.translation));
+    // Reliable exact human memory entries are useful; otherwise prefer the
+    // provider's neural translation of the actual submitted sentence.
+    const trusted=exact.filter(m=>m['created-by']!=='MT!'&&Number(m.quality)>=85&&Number(m.match)>=0.99)
+      .sort((a,b)=>Number(b.quality)-Number(a.quality));
+    const neural=exact.find(m=>m['created-by']==='MT!'||m.reference==='Machine Translation.'||m.model==='neural');
+    const best=trusted[0]||neural||exact.sort((a,b)=>(Number(b.quality)||0)-(Number(a.quality)||0))[0];
+    if(best)return best.translation;
+    throw new Error('The service returned only similar sentences, not a translation of your actual text. Try rephrasing or use a prepared offline model.');
+  }
+  if(data.responseData.match!=null&&Number(data.responseData.match)<0.99)throw new Error('No exact-source translation was provided. Try a complete sentence or a prepared offline model.');
+  return value;
+}
 export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{}}={}) {
   const deadline=Date.now()+35000;
   const paragraphs=[];
@@ -50,8 +73,7 @@ export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,o
         const response=await fetcher(url,{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
         if(!response.ok) throw new Error('Online translation service returned HTTP '+response.status+'. Use a prepared offline model or retry.');
         const data=await response.json();
-        const value=data.responseData?.translatedText;
-        if(Number(data.responseStatus)!==200||data.quotaFinished===true||!value?.trim()||/MYMEMORY WARNING|INVALID (SOURCE|TARGET) LANGUAGE|QUERY LENGTH LIMIT|NO QUERY SPECIFIED/i.test(value))throw new Error('Online translator could not translate this pair or its free quota is exhausted. Use a prepared offline model or retry.');
+        const value=selectExactTranslation(data,part.trim());
         translated.push(decodeEntities(value.trim())+(/\s$/.test(part)?' ':''));
       } catch(error) {
         if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');

@@ -1,7 +1,7 @@
 # BableTalk web and PWA
 Open https://tajoor621.github.io/BableTalk/ (redirects to the installable translator). Both browser and installed PWA share the same web app.
 
-- **Translate**: exact local phrasebook match, then MyMemory online translation when connected. It never starts a model download; the explicitly submitted text is sent to the online service (free quota applies). Do not use it for confidential information.
+- **Translate**: exact local phrasebook match, then MyMemory online translation when connected. It never starts a model download; the explicitly submitted text is sent to the online service (free quota applies). Do not use it for confidential information. The online response is checked for an exact source sentence; fuzzy translation-memory suggestions are rejected to avoid introducing unrelated names or details. Single words can be ambiguous; include context for meaning.
 - **Translate offline**: exact presets or an already prepared browser/M2M100 model. Use **Prepare offline model** to install optional weights. Downloads may take time and require hundreds of MB. Main text entry and translation remain available; starting a new action cancels optional preparation.
 - **Record voice**: grant microphone access, speak, stop and replay. Select **Transcribe recording** to start Whisper the first time; subsequent recordings use a ready speech model. Cancel or translate while preparing. Browser-managed dictation requires explicit opt-in.
 - **Conversation**: choose the language pair, use Speaker A or B to record or type a turn. Main translation buttons use the online-first path. Offline buttons require already prepared models.
