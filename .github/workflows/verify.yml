@@ -16,7 +16,27 @@ jobs:
       - run: npm run lint -- --max-warnings=0
       - run: npm test
       - run: node --test web/check-web.mjs
-      - run: node --check web/app.mjs && node --check web/model-worker.mjs && node --check web/speech-worker.mjs && node --check sw.js
+      - run: node --check web/translation.mjs && node --check web/app.mjs && node --check web/model-worker.mjs && node --check web/speech-worker.mjs && node --check sw.js
       - run: python3 scripts/check_sqlite.py
       - run: mkdir -p qa && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output qa/android.bundle
       - run: npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output qa/ios.bundle
+  web-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.1
+      - run: python -m playwright install --with-deps chromium
+      - name: Browser and offline PWA smoke tests
+        run: |
+          mkdir -p /tmp/babletalk-root
+          ln -s "$GITHUB_WORKSPACE" /tmp/babletalk-root/BableTalk
+          python -m http.server 8765 --bind 127.0.0.1 --directory /tmp/babletalk-root > /tmp/babletalk-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in {1..20}; do
+            if curl -fsS http://127.0.0.1:8765/BableTalk/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python web/check-browser.py

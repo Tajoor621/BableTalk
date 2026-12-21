@@ -1,0 +1,62 @@
+// Online translation is used only when explicitly selected by the user.
+const encoder = new TextEncoder();
+export function byteChunks(text, maximum=450) {
+  if (!Number.isInteger(maximum)||maximum<4) throw new Error('Invalid byte limit.');
+  const result=[];
+  let part='', bytes=0;
+  for(const character of text) {
+    const size=encoder.encode(character).length;
+    if(bytes+size>maximum) {
+      // Prefer a word boundary without losing punctuation or spaces.
+      const boundary=part.lastIndexOf(' ');
+      if(boundary>part.length/2&&encoder.encode(part.slice(boundary+1)).length+size<=maximum) {
+        result.push(part.slice(0,boundary+1));
+        part=part.slice(boundary+1); bytes=encoder.encode(part).length;
+      } else {result.push(part);part='';bytes=0;}
+    }
+    part+=character;bytes+=size;
+  }
+  if(part)result.push(part);
+  return result;
+}
+function decodeEntities(text) {
+  // Decode common HTML entities as text, without interpreting markup.
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(original,entity)=>{
+    const names={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' '};
+    const normalized=entity.toLowerCase();
+    if(normalized[0]!=='#') return names[normalized]??original;
+    const value=normalized[1]==='x'?parseInt(normalized.slice(2),16):Number(normalized.slice(1));
+    return value>0&&value<=0x10ffff&&!(value>=0xd800&&value<=0xdfff)?String.fromCodePoint(value):original;
+  });
+}
+export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{}}={}) {
+  const paragraphs=[];
+  for(const paragraph of text.split('\n')) {
+    const translated=[];
+    for(const part of byteChunks(paragraph)) {
+      if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
+      if(!part.trim()) {translated.push(part);continue;}
+      const url=new URL('https://api.mymemory.translated.net/get');
+      url.search=new URLSearchParams({q:part.trim(),langpair:source+'|'+target,mt:'1'});
+      const timeout=new AbortController();
+      const cancel=()=>timeout.abort();
+      signal?.addEventListener('abort',cancel,{once:true});
+      const timer=setTimeout(cancel,18000);
+      try {
+        onProgress('Requesting online translation…');
+        const response=await fetcher(url,{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+        if(!response.ok) throw new Error('Online translation service returned HTTP '+response.status+'. Try the local model.');
+        const data=await response.json();
+        const value=data.responseData?.translatedText;
+        if(Number(data.responseStatus)!==200||data.quotaFinished===true||!value?.trim()||/MYMEMORY WARNING|INVALID (SOURCE|TARGET) LANGUAGE|QUERY LENGTH LIMIT|NO QUERY SPECIFIED/i.test(value))throw new Error('Online translator could not translate this pair or its free quota is exhausted. Try the local model.');
+        translated.push(decodeEntities(value.trim())+(/\s$/.test(part)?' ':''));
+      } catch(error) {
+        if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
+        if(timeout.signal.aborted)throw new Error('Online translation timed out. Try the local model or check your connection.');
+        throw error;
+      } finally {clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
+    }
+    paragraphs.push(translated.join(''));
+  }
+  return paragraphs.join('\n').trim();
+}

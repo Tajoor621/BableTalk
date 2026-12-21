@@ -1,14 +1,14 @@
 [
-  {"category":"Essentials","eng":"Hello","urd":"السلام علیکم","ara":"مرحبًا","cmn":"你好","pus":"سلام","hin":"नमस्ते","spa":"Hola"},
-  {"category":"Essentials","eng":"Thank you","urd":"شکریہ","ara":"شكرًا","cmn":"谢谢","pus":"مننه","hin":"धन्यवाद","spa":"Gracias"},
-  {"category":"Essentials","eng":"Please","urd":"براہ کرم","ara":"من فضلك","cmn":"请","pus":"مهرباني وکړئ","hin":"कृपया","spa":"Por favor"},
-  {"category":"Essentials","eng":"I don't understand","urd":"مجھے سمجھ نہیں آئی","ara":"لا أفهم","cmn":"我不明白","pus":"زه نه پوهېږم","hin":"मुझे समझ नहीं आया","spa":"No entiendo"},
-  {"category":"Essentials","eng":"Could you speak more slowly?","urd":"کیا آپ آہستہ بول سکتے ہیں؟","ara":"هل يمكنك التحدث ببطء أكثر؟","cmn":"你能说慢一点吗？","pus":"کولی شئ ورو خبرې وکړئ؟","hin":"क्या आप धीरे बोल सकते हैं?","spa":"¿Puede hablar más despacio?"},
-  {"category":"Travel","eng":"Where is the nearest bus stop?","urd":"قریب ترین بس اسٹاپ کہاں ہے؟","ara":"أين أقرب محطة حافلات؟","cmn":"最近的公交车站在哪里？","pus":"تر ټولو نږدې د بس تمځای چېرته دی؟","hin":"सबसे नज़दीकी बस स्टॉप कहाँ है?","spa":"¿Dónde está la parada de autobús más cercana?"},
-  {"category":"Travel","eng":"How much does this cost?","urd":"اس کی قیمت کتنی ہے؟","ara":"كم سعر هذا؟","cmn":"这个多少钱？","pus":"دا څو پیسې دی؟","hin":"इसकी कीमत कितनी है?","spa":"¿Cuánto cuesta esto?"},
-  {"category":"Travel","eng":"Please take me to the airport","urd":"براہ کرم مجھے ہوائی اڈے لے چلیں","ara":"من فضلك خذني إلى المطار","cmn":"请带我去机场","pus":"مهرباني وکړئ ما هوايي ډګر ته بوځئ","hin":"कृपया मुझे हवाई अड्डे ले चलिए","spa":"Por favor, lléveme al aeropuerto"},
-  {"category":"Food","eng":"A glass of water, please","urd":"براہ کرم ایک گلاس پانی","ara":"كوب ماء من فضلك","cmn":"请给我一杯水","pus":"مهرباني وکړئ یو ګیلاس اوبه","hin":"कृपया एक गिलास पानी","spa":"Un vaso de agua, por favor"},
-  {"category":"Food","eng":"Is this vegetarian?","urd":"کیا اس میں گوشت نہیں ہے؟","ara":"هل هذا الطعام نباتي؟","cmn":"这是素食吗？","pus":"ایا دا خواړه له غوښې پرته دي؟","hin":"क्या यह शाकाहारी है?","spa":"¿Esto es vegetariano?"},
-  {"category":"Help","eng":"I need help","urd":"مجھے مدد کی ضرورت ہے","ara":"أحتاج إلى مساعدة","cmn":"我需要帮助","pus":"زه مرستې ته اړتیا لرم","hin":"मुझे मदद चाहिए","spa":"Necesito ayuda"},
-  {"category":"Help","eng":"Where is the hospital?","urd":"ہسپتال کہاں ہے؟","ara":"أين المستشفى؟","cmn":"医院在哪里？","pus":"روغتون چېرته دی؟","hin":"अस्पताल कहाँ है?","spa":"¿Dónde está el hospital?"}
+  {"category":"Essentials","eng":"Hello","urd":"السلام علیکم","ara":"مرحبًا","cmn":"你好","pus":"سلام","hin":"नमस्ते","spa":"Hola","fas":"سلام"},
+  {"category":"Essentials","eng":"Thank you","urd":"شکریہ","ara":"شكرًا","cmn":"谢谢","pus":"مننه","hin":"धन्यवाद","spa":"Gracias","fas":"متشکرم"},
+  {"category":"Essentials","eng":"Please","urd":"براہ کرم","ara":"من فضلك","cmn":"请","pus":"مهرباني وکړئ","hin":"कृपया","spa":"Por favor","fas":"لطفاً"},
+  {"category":"Essentials","eng":"I don't understand","urd":"مجھے سمجھ نہیں آئی","ara":"لا أفهم","cmn":"我不明白","pus":"زه نه پوهېږم","hin":"मुझे समझ नहीं आया","spa":"No entiendo","fas":"متوجه نمی‌شوم"},
+  {"category":"Essentials","eng":"Could you speak more slowly?","urd":"کیا آپ آہستہ بول سکتے ہیں؟","ara":"هل يمكنك التحدث ببطء أكثر؟","cmn":"你能说慢一点吗？","pus":"کولی شئ ورو خبرې وکړئ؟","hin":"क्या आप धीरे बोल सकते हैं?","spa":"¿Puede hablar más despacio?","fas":"می‌توانید آهسته‌تر صحبت کنید؟"},
+  {"category":"Travel","eng":"Where is the nearest bus stop?","urd":"قریب ترین بس اسٹاپ کہاں ہے؟","ara":"أين أقرب محطة حافلات؟","cmn":"最近的公交车站在哪里？","pus":"تر ټولو نږدې د بس تمځای چېرته دی؟","hin":"सबसे नज़दीकी बस स्टॉप कहाँ है?","spa":"¿Dónde está la parada de autobús más cercana?","fas":"نزدیک‌ترین ایستگاه اتوبوس کجاست؟"},
+  {"category":"Travel","eng":"How much does this cost?","urd":"اس کی قیمت کتنی ہے؟","ara":"كم سعر هذا؟","cmn":"这个多少钱？","pus":"دا څو پیسې دی؟","hin":"इसकी कीमत कितनी है?","spa":"¿Cuánto cuesta esto?","fas":"قیمت این چقدر است؟"},
+  {"category":"Travel","eng":"Please take me to the airport","urd":"براہ کرم مجھے ہوائی اڈے لے چلیں","ara":"من فضلك خذني إلى المطار","cmn":"请带我去机场","pus":"مهرباني وکړئ ما هوايي ډګر ته بوځئ","hin":"कृपया मुझे हवाई अड्डे ले चलिए","spa":"Por favor, lléveme al aeropuerto","fas":"لطفاً مرا به فرودگاه ببرید"},
+  {"category":"Food","eng":"A glass of water, please","urd":"براہ کرم ایک گلاس پانی","ara":"كوب ماء من فضلك","cmn":"请给我一杯水","pus":"مهرباني وکړئ یو ګیلاس اوبه","hin":"कृपया एक गिलास पानी","spa":"Un vaso de agua, por favor","fas":"لطفاً یک لیوان آب"},
+  {"category":"Food","eng":"Is this vegetarian?","urd":"کیا اس میں گوشت نہیں ہے؟","ara":"هل هذا الطعام نباتي؟","cmn":"这是素食吗？","pus":"ایا دا خواړه له غوښې پرته دي؟","hin":"क्या यह शाकाहारी है?","spa":"¿Esto es vegetariano?","fas":"آیا این غذا گیاهی است؟"},
+  {"category":"Help","eng":"I need help","urd":"مجھے مدد کی ضرورت ہے","ara":"أحتاج إلى مساعدة","cmn":"我需要帮助","pus":"زه مرستې ته اړتیا لرم","hin":"मुझे मदद चाहिए","spa":"Necesito ayuda","fas":"به کمک نیاز دارم"},
+  {"category":"Help","eng":"Where is the hospital?","urd":"ہسپتال کہاں ہے؟","ara":"أين المستشفى؟","cmn":"医院在哪里？","pus":"روغتون چېرته دی؟","hin":"अस्पताल कहाँ है?","spa":"¿Dónde está el hospital?","fas":"بیمارستان کجاست؟"}
 ]

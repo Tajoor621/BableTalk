@@ -1,13 +1,14 @@
 import { speechTags } from './languages.mjs';
 let pipelinePromise;
-async function prepare() {
+async function prepare(quality) {
   if (!pipelinePromise) pipelinePromise=(async()=>{
     const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js');
     env.allowLocalModels=false;
     env.useBrowserCache=true;
     env.backends.onnx.wasm.numThreads=1;
-    return pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{
-      revision:'5332fcc35e32a33b86612b9a57a89be7906102b1',
+    const base=quality==='base';
+    return pipeline('automatic-speech-recognition',base?'Xenova/whisper-base':'Xenova/whisper-tiny',{
+      revision:base?'64da57285918e20ea79ea5c88eed7197933abaa8':'5332fcc35e32a33b86612b9a57a89be7906102b1',
       dtype:'q8',
       device:'wasm',
       progress_callback:p=>{
@@ -18,9 +19,9 @@ async function prepare() {
   return pipelinePromise;
 }
 self.onmessage=async({data})=>{
-  const {id,type,language,samples}=data;
+  const {id,type,language,samples,quality}=data;
   try{
-    const transcriber=await prepare();
+    const transcriber=await prepare(quality);
     if(type==='prepare'){self.postMessage({id,type:'ready'});return;}
     if(!speechTags.includes(language))throw new Error('Whisper does not support the selected speech language.');
     if(!(samples instanceof Float32Array)||samples.length<1600||samples.length>16000*61)throw new Error('Choose speech between 0.1 and 60 seconds.');

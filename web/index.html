@@ -14,39 +14,46 @@
 <body>
 <header class="top"><a href="./" class="brand"><img src="../assets/icon-192.png" alt="" width="40" height="40"> BableTalk</a><div class="top-actions"><span id="network" class="connection" role="status"></span><button id="install" hidden>Install</button><a href="../about.html#build">Native app</a></div></header>
 <main>
-  <div class="intro"><h1>Make yourself understood.</h1><p>Translate text, speech and photos. Prepare models once, then use them on your device.</p></div>
+  <div class="intro"><h1>Make yourself understood.</h1><p>Translate text, speech and photos in your browser or installed app.</p></div>
   <section class="workspace" aria-label="Translator">
     <div class="langbar">
       <label>From<select id="source" aria-label="Source language"></select></label>
       <button id="swap" aria-label="Swap languages" class="swap">⇄</button>
       <label>To<select id="target" aria-label="Target language"></select></label>
     </div>
+    <div class="small-actions locale-bar"><label>Speaking region <select id="source-locale" aria-label="Source speaking region"></select></label><label>Listening region <select id="target-locale" aria-label="Target speaking region"></select></label></div>
+    <p class="hint">Region preferences guide supported browser speech and voices. Neural text translation and Whisper use the base language, not a dialect-specific model.</p>
     <div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
-        <div class="small-actions"><button id="speak-source">Listen</button><button id="mic">Dictate</button><label class="button" for="recording">Audio file</label><input type="file" id="recording" accept="audio/*,video/*" hidden><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
+        <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record voice</button><button id="browser-mic">Browser dictation</button><label class="button" for="recording">Audio file</label><input type="file" id="recording" accept="audio/*,video/*" hidden><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
       <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
         <div class="small-actions"><button id="speak-target">Listen</button><button id="copy">Copy</button><button id="share">Share</button><button id="pin">Pin</button><button id="large">Large text</button></div></div>
     </div>
-    <div class="actionbar"><button id="translate" class="primary">Translate</button><button id="reverse">Check reverse translation</button><button id="stop-speech">Stop audio</button><label for="rate">Playback speed <select id="rate"><option value=".75">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label></div>
-    <p id="status" role="status" aria-live="polite"></p>
+    <div id="record-preview" hidden><p class="hint">Last recording (in this session only)</p><audio id="record-audio" controls preload="metadata"></audio><button id="retry-record">Transcribe again</button></div>
+    <div class="actionbar"><button id="translate" class="primary">Translate</button><button id="translate-online">Translate online</button><button id="reverse">Check reverse translation</button><button id="stop-speech">Stop audio</button><label for="rate">Playback speed <select id="rate"><option value=".75">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label></div>
+    <p class="hint">Translate uses local engines (large first-time download if needed). Translate online sends the entered text to <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a> for translation (free limits apply); avoid confidential text.</p><p id="status" role="status" aria-live="polite"></p>
     <div id="reverse-result" hidden><strong>Reverse translation (review aid)</strong><p dir="auto" id="back-text"></p></div>
   </section>
   <section class="workspace" aria-label="Model setup">
     <h2>Offline models</h2>
-    <p>Browser translation uses a supported built-in engine or the optional M2M100 neural model (100 languages including Urdu and Pashto). Its first download requires hundreds of MB and a capable device. Browser storage can be cleared or evicted.</p>
+    <p>Automatic mode tries a supported built-in translator, then downloads M2M100 when needed. The first model download can be hundreds of MB and may take time. The model includes English, Urdu, Pashto, Arabic and Persian. Browser storage can be cleared or evicted.</p>
     <label>Translation engine<select id="engine"><option value="auto">Automatic — local engines</option><option value="browser">Browser built-in translator</option><option value="model">M2M100 multilingual model</option><option value="phrases">Offline preset phrases only</option></select></label>
     <div class="small-actions"><button id="prepare">Prepare selected engine</button><button id="prepare-ocr">Prepare photo OCR</button><button id="prepare-whisper">Prepare Whisper speech</button><button id="persist">Keep offline files</button><button id="cancel" hidden>Cancel operation</button></div>
     <p id="model-status" role="status"></p>
-    <details><summary>Speech recognition and privacy</summary><p>Whisper dictation and audio-file transcription run locally after preparing the speech model. Recordings are limited to one minute in the browser and are not saved. For browser speech recognition, downloadable local packs may be available. Browser-managed recognition may process audio online.</p><label>Dictation engine<select id="speech-engine"><option value="whisper" selected>Whisper — local recording</option><option value="browser">Browser speech recognition</option></select></label><label><input type="checkbox" id="online-speech"> Allow browser-managed speech recognition (may send audio to its speech service)</label><div class="small-actions"><button id="prepare-speech">Prepare local speech pack</button></div></details>
+    <details><summary>Speech recognition and privacy</summary><p>Record voice and audio-file transcription automatically prepare the local multilingual Whisper model if necessary. Recordings are limited to one minute in the browser, can be replayed during the current session, and are not persisted. The Base model may improve recognition but requires more memory and storage. For browser speech recognition, downloadable local packs may be available. Browser-managed recognition may process audio online.</p><label>Local speech quality<select id="speech-engine"><option value="base" selected>Whisper Base — better quality</option><option value="tiny">Whisper Tiny — lower memory</option></select></label><label><input type="checkbox" id="online-speech"> Allow browser-managed speech recognition (may send audio to its speech service)</label><div class="small-actions"><button id="prepare-speech">Prepare local speech pack</button></div></details>
   </section>
   <div class="two-col">
     <section class="workspace" aria-label="Conversation">
-      <h2>Face-to-face</h2><p>Share one phone. Translate one turn, add it to the conversation and swap languages for the reply.</p>
-      <div class="small-actions"><button id="add-turn">Add turn</button><button id="swap-turn">Reply in other language</button><button id="export-turns">Export turns</button><button id="clear-turns">Clear turns</button></div>
+      <h2>Face-to-face</h2><p>Share one phone. Record or type each speaker’s turn, then translate and add it to the conversation.</p>
+      <div class="conversation-actions"><button id="record-turn-a" class="record">🎙 Speaker A</button><button id="record-turn-b" class="record">🎙 Speaker B</button></div>
+      <label for="turn-input">Conversation message</label><textarea id="turn-input" dir="auto" maxlength="4000" placeholder="Type here, or record a speaker and review the transcript."></textarea>
+      <div class="small-actions"><button id="turn-a" class="primary">Translate A → B</button><button id="turn-b" class="primary">Translate B → A</button><button id="turn-online">Translate A → B online</button><button id="turn-online-b">Translate B → A online</button></div>
+      <p class="hint">Voice is recorded locally. Review the transcript and choose its translation direction. Online translation sends the message to MyMemory; avoid confidential text.</p><div id="turn-preview" hidden><audio id="turn-audio" controls preload="metadata"></audio><button id="retry-turn">Transcribe again</button></div><p id="turn-status" role="status" aria-live="polite"></p>
+      <div class="small-actions"><button id="add-turn">Add existing translation</button><button id="swap-turn">Reply in other language</button><button id="export-turns">Export turns</button><button id="clear-turns">Clear turns</button></div>
       <ol id="turns" class="entries"></ol>
     </section>
     <section class="workspace" aria-label="Offline phrasebook">
-      <h2>Phrasebook</h2><p>Ready-made phrases in English, Urdu, Arabic, Chinese, Pashto, Hindi and Spanish, with no model needed.</p>
+      <h2>Phrasebook</h2><p>Ready-made phrases in English, Urdu, Arabic, Chinese, Pashto, Persian, Hindi and Spanish, with no model needed.</p>
       <input id="phrase-search" type="search" placeholder="Find a phrase" aria-label="Search phrasebook">
       <div id="phrases" class="entries"></div>
     </section>

@@ -33,3 +33,42 @@ test('all offline shell files exist and manifest targets app',()=>{
   const ids=[...script.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
   for(const id of ids)assert.ok(html.includes('id="'+id+'"'), 'Missing control: '+id);
 });
+
+import {byteChunks,onlineTranslate} from './translation.mjs';
+import {speechLocales} from './languages.mjs';
+test('regional speech preferences cover five priority languages without faking dialect models',()=>{
+  for(const lang of ['ps','ur','ar','fa','en']){
+    assert.ok(modelTags.includes(lang));
+    assert.ok(speechTags.includes(lang));
+    assert.ok(speechLocales(lang).length>=2);
+    assert.ok(speechLocales(lang).every(([locale])=>locale.startsWith(lang+'-')));
+  }
+  assert.equal(matchPhrase(phrases,'Thank you','en','fa'),'متشکرم');
+});
+test('online translation chunks preserve Unicode and respect the provider byte limit',()=>{
+  const text='پښتو فارسی اردو العربية English 😀 '.repeat(90);
+  const pieces=byteChunks(text);
+  assert.equal(pieces.join(''),text);
+  assert.ok(pieces.every(s=>new TextEncoder().encode(s).length<=450));
+  assert.ok(byteChunks('A 😀 B 😀',4).every(s=>new TextEncoder().encode(s).length<=4));
+});
+test('online translation uses real pair parameters, preserves paragraphs and disables caching',async()=>{
+  const calls=[];
+  const result=await onlineTranslate('First\nSecond','en','ps',{fetcher:async(url,options)=>{
+    calls.push([url,options]);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:url.searchParams.get('q')==='First'?'لومړی':'دوهم'}})};
+  }});
+  assert.equal(result,'لومړی\nدوهم');
+  assert.equal(calls.length,2);
+  assert.equal(calls[0][0].searchParams.get('langpair'),'en|ps');
+  assert.equal(calls[0][1].cache,'no-store');
+  assert.equal(calls[0][1].credentials,'omit');
+});
+test('online translation rejects quota and provider errors instead of displaying warning as translated text',async()=>{
+  for(const data of [
+    {responseStatus:429,responseData:{translatedText:'MYMEMORY WARNING'}},
+    {responseStatus:200,quotaFinished:true,responseData:{translatedText:'Quota exceeded'}},
+    {responseStatus:200,responseData:{translatedText:''}}
+  ])await assert.rejects(onlineTranslate('Hello','en','ur',{fetcher:async()=>({ok:true,json:async()=>data})}),/could not translate/);
+  const controller=new AbortController();controller.abort();
+  await assert.rejects(onlineTranslate('Hello','en','ur',{signal:controller.signal,fetcher:()=>{throw new Error('must not call');}}),{name:'AbortError'});
+});
