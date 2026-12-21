@@ -21,13 +21,13 @@ jobs:
       - run: mkdir -p qa && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output qa/android.bundle
       - run: npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output qa/ios.bundle
   web-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.51.1
+      - run: python -m pip install playwright==1.66.1
       - run: python -m playwright install --with-deps chromium
       - name: Browser and offline PWA smoke tests
         run: |
