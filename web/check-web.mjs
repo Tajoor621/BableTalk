@@ -27,7 +27,7 @@ test('bounded Unicode chunks preserve characters',()=>{
 test('all offline shell files exist and manifest targets app',()=>{
   const manifest=JSON.parse(readFileSync(new URL('../site.webmanifest',import.meta.url),'utf8'));
   assert.equal(manifest.display,'standalone');
-  assert.equal(manifest.start_url,'/BableTalk/web/');
+  assert.ok(manifest.start_url.startsWith('/BableTalk/web/?v='));
   const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
   const script=readFileSync(new URL('app.mjs',import.meta.url),'utf8');
   const ids=[...script.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
@@ -71,4 +71,14 @@ test('online translation rejects quota and provider errors instead of displaying
   ])await assert.rejects(onlineTranslate('Hello','en','ur',{fetcher:async()=>({ok:true,json:async()=>data})}),/could not translate/);
   const controller=new AbortController();controller.abort();
   await assert.rejects(onlineTranslate('Hello','en','ur',{signal:controller.signal,fetcher:()=>{throw new Error('must not call');}}),{name:'AbortError'});
+});
+
+test('release-versioned app, imports, manifest and cache keys agree',()=>{
+  const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
+  const app=readFileSync(new URL('app.mjs',import.meta.url),'utf8');
+  const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  const version=html.match(/app\.mjs\?v=([^"]+)/)[1];
+  for(const path of ['web/app.mjs','web/languages.mjs','web/translation.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/styles.css','src/translate/phrases.json'])assert.ok(shell.includes(path+'?v='+version),path);
+  for(const path of ['languages.mjs','translation.mjs','model-worker.mjs','speech-worker.mjs','sw.js'])assert.ok(app.includes(path+'?v='+version),path);
+  assert.ok(JSON.parse(readFileSync(new URL('../site.webmanifest',import.meta.url),'utf8')).start_url.endsWith('?v='+version));
 });

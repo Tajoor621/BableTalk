@@ -16,8 +16,8 @@ with sync_playwright() as pw:
     assert q['langpair'][0] in ['en|ps','ps|en']
     route.fulfill(json={'responseStatus':200,'responseData':{'translatedText':'دا یوه ازموینه ده' if q['langpair'][0]=='en|ps' else 'This is a test'}},headers={'Access-Control-Allow-Origin':'*'})
   ctx.route('https://api.mymemory.translated.net/**',fake_online)
-  ctx.route('**/model-worker.mjs',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>self.postMessage({type:'result',id:data.id,text:'محلي ژباړه'});"))
-  ctx.route('**/speech-worker.mjs',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>self.postMessage(data.samples instanceof Float32Array && data.language==='ps'?{type:'result',id:data.id,text:'سلامونه'}:{type:'error',id:data.id,text:'wrong capture language or samples'});"))
+  ctx.route('**/model-worker.mjs*',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>self.postMessage({type:'result',id:data.id,text:'محلي ژباړه'});"))
+  ctx.route('**/speech-worker.mjs*',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>self.postMessage(data.samples instanceof Float32Array && data.language==='ps'?{type:'result',id:data.id,text:'سلامونه'}:{type:'error',id:data.id,text:'wrong capture language or samples'});"))
   page.goto('http://127.0.0.1:8765/BableTalk/')
   expect(page.locator('#source')).to_have_value('en')
   expect(page.locator('#phrases .entry').first).to_be_visible()
