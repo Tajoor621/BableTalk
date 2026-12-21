@@ -1,5 +1,5 @@
-import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-4';
-import { onlineTranslate } from './translation.mjs?v=20261221-4';
+import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-5';
+import { onlineTranslate } from './translation.mjs?v=20261221-5';
 const $ = id => document.getElementById(id);
 const source = $('source'), target = $('target'), input = $('input'), output = $('output');
 let phrases = [], turns = [], busy = false, interruptible = false, generation = 0, worker = null, task = null, nextId = 0;
@@ -148,12 +148,16 @@ function speak(text, tag,locale=tag) {
   utterance.onerror = e => { if (!['canceled','interrupted'].includes(e.error)) status('Speech playback failed: '+e.error,true); };
   speechSynthesis.speak(utterance);
 }
+function withTimeout(promise,milliseconds,message) {
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),milliseconds);})]).finally(()=>clearTimeout(timer));
+}
 async function browserEngine(a,b,op,allowDownload=true) {
   if (!window.Translator?.availability || !window.Translator?.create) throw new Error('Built-in translation is unavailable. Prepare M2M100 or use the native app.');
   const key = a+':'+b;
   if (translator && key===translatorKey) return translator;
   const options={sourceLanguage:a,targetLanguage:b};
-  const readiness=await window.Translator.availability(options);
+  const readiness=await withTimeout(window.Translator.availability(options),2000,'The browser did not report an available local translation engine.');
   if (op!==generation) throw new Error('Cancelled.');
   if (!allowDownload&&readiness!=='available') throw new Error('Built-in translator is not prepared for this pair. Choose an offline model or use Translate with internet.');
   if (readiness==='unavailable') throw new Error('Built-in translator does not support this pair. Try M2M100.');
@@ -161,14 +165,14 @@ async function browserEngine(a,b,op,allowDownload=true) {
     monitor.addEventListener('downloadprogress',e=>{ if(op===generation) status('Browser model download · '+Math.round(e.loaded*100)+'%',false,true); });
   }});
   if (op!==generation) { result.destroy?.(); throw new Error('Cancelled.'); }
-  translator?.destroy?.(); translator=result; translatorKey=key;
+  translator?.destroy?.(); translator=result; translatorKey=key;rememberReady('browser:'+key);
   return result;
 }
 function modelRequest(type,payload={}) {
   return new Promise((resolve,reject)=>{
     if(task) { reject(new Error('Model is busy.')); return; }
     if(!worker) {
-      worker=new Worker('./model-worker.mjs?v=20261221-4',{type:'module'});
+      worker=new Worker('./model-worker.mjs?v=20261221-5',{type:'module'});
       const activeWorker=worker;
       worker.onmessage=({data})=>{
         if(worker!==activeWorker)return;
@@ -216,11 +220,11 @@ async function translateText(text,a,b,op,mode='auto') {
   // models may be used; model installation is handled by Prepare offline model.
   const choice=$('engine').value;
   if(choice==='phrases')throw new Error('No exact offline phrase. Connect to the internet and tap Translate, or prepare an offline model.');
-  if(choice==='browser'||choice==='auto'){
+  if(choice==='browser'||(choice==='auto'&&(translatorKey===a+':'+b||wasPrepared('browser:'+a+':'+b)))){
     try{
       const engine=await browserEngine(a,b,op,false);
       if(op!==generation)throw new Error('Cancelled.');
-      const result=await engine.translate(text);
+      const result=await withTimeout(engine.translate(text),10000,'Local browser translation timed out. Use Translate with internet or a prepared model.');
       if(!result?.trim())throw new Error('Built-in translation returned no text.');
       return {text:result,engine:'Browser built-in local translator'};
     }catch(error){if(op!==generation||choice==='browser')throw error;}
@@ -292,7 +296,7 @@ function speechRequest(type, payload={}) {
     if(speechWorker&&speechModelKey!==quality)releaseSpeechWorker();
     if(!speechWorker){
       speechModelKey=quality;
-      speechWorker=new Worker('./speech-worker.mjs?v=20261221-4',{type:'module'});
+      speechWorker=new Worker('./speech-worker.mjs?v=20261221-5',{type:'module'});
       const activeWorker=speechWorker;
       speechWorker.onmessage=({data})=>{
         if(speechWorker!==activeWorker)return;
@@ -503,7 +507,7 @@ $('pin').onclick=()=>run(async()=>{const row=currentRow();let pins=readPins().fi
 $('add-turn').onclick=()=>{if(busy||recognizer||recording)return;try{turns.push(currentRow());renderTurns();status('Turn added. Use Reply in other language.');}catch(e){status(e.message,true);}};
 $('clear-turns').onclick=()=>{turns=[];renderTurns();};$('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');};
 $('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261221-4').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
+fetch('../src/translate/phrases.json?v=20261221-5').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
 function network(){ $('network').textContent=navigator.onLine?'Device online':'Offline'; }
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;
@@ -515,5 +519,5 @@ if('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(controlled)status('BableTalk has an update. Reload after finishing your current work.',false,true);
   });
-  navigator.serviceWorker.register('../sw.js?v=20261221-4',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
+  navigator.serviceWorker.register('../sw.js?v=20261221-5',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
 }

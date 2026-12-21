@@ -85,6 +85,7 @@ with sync_playwright() as pw:
   ctx.close()
   ctx=browser.new_context()
   page=ctx.new_page()
+  page.add_init_script("Object.defineProperty(window, 'Translator', {value: undefined, configurable: true})")
   page.goto('http://127.0.0.1:8765/BableTalk/')
   page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
   ctx.set_offline(True)
