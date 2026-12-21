@@ -1,0 +1,56 @@
+/* eslint-env serviceworker */
+/* BableTalk's offline web app. Never cache user text, audio or image input. */
+const SHELL = 'babletalk-shell-v1';
+const RUNTIME = 'babletalk-runtime-v1';
+const root = new URL('./', self.location.href);
+const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest','web/','web/index.html','web/styles.css','web/app.mjs','web/model-worker.mjs','web/languages.mjs','src/translate/phrases.json'];
+const shellUrls = new Set(files.map(path => new URL(path, root).href));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...shellUrls])).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async()=>{
+    for(const name of await caches.keys()){
+      if(name.startsWith('babletalk-shell-') && name!==SHELL) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+function runtimeResource(url) {
+  // Immutable, versioned library/runtime files only. Model weights use
+  // Transformers.js Cache Storage and OCR traineddata uses its own IndexedDB.
+  return url.origin==='https://cdn.jsdelivr.net' && (
+    url.pathname.startsWith('/npm/@huggingface/transformers@3.7.2/') ||
+    /^\/npm\/onnxruntime-web@[0-9][^/]*\/dist\//.test(url.pathname) ||
+    url.pathname.startsWith('/npm/tesseract.js@6.0.1/') ||
+    url.pathname.startsWith('/npm/tesseract.js-core@6.0.0/') ||
+    /^\/npm\/@tesseract\.js-data\/[a-z_]+@1\.0\.0\//.test(url.pathname)
+  );
+}
+self.addEventListener('fetch', event => {
+  const request=event.request;
+  if(request.method!=='GET')return;
+  const url = new URL(request.url);
+  if (shellUrls.has(url.href)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(SHELL);
+      const cached=await cache.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      if(response.ok)await cache.put(request,response.clone());
+      return response;
+    })());
+  } else if (request.mode==='navigate' && url.origin===root.origin && url.pathname.startsWith(root.pathname)) {
+    event.respondWith(fetch(request).catch(async()=>await caches.match(new URL('web/',root).href) || Response.error()));
+  } else if (runtimeResource(url)) {
+    event.respondWith((async()=>{
+      const cache=await caches.open(RUNTIME);
+      const cached=await cache.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      // Do not let cache quota failures break online use.
+      if (response.ok || response.type==='opaque') await cache.put(request,response.clone()).catch(()=>{});
+      return response;
+    })());
+  }
+});

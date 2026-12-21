@@ -16,16 +16,18 @@
 @property(nonatomic,copy) NSString *previousCategory;
 @property(nonatomic,copy) NSString *previousMode;
 @property(nonatomic,assign) AVAudioSessionCategoryOptions previousOptions;
+- (void)speakAtRate:(NSString *)text language:(NSString *)lang destination:(NSString *)destination rate:(double)rate resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject;
 @end
 @implementation BabelLocal
 RCT_EXPORT_MODULE();
 + (BOOL)requiresMainQueueSetup { return YES; }
 - (dispatch_queue_t)methodQueue { return dispatch_get_main_queue(); }
 - (instancetype)init { if (self = [super init]) { _translators = [NSMutableDictionary new]; [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(routeChanged:) name:AVAudioSessionRouteChangeNotification object:nil]; } return self; }
-- (BOOL)valid:(NSString *)code { return [@[@"en", @"ur", @"ar", @"zh"] containsObject:code]; }
+- (BOOL)valid:(NSString *)code { return [@[@"en", @"ur", @"ar", @"zh", @"af", @"be", @"bg", @"bn", @"ca", @"cs", @"cy", @"da", @"de", @"el", @"eo", @"es", @"et", @"fa", @"fi", @"fr", @"ga", @"gl", @"gu", @"he", @"hi", @"hr", @"ht", @"hu", @"id", @"is", @"it", @"ja", @"ka", @"kn", @"ko", @"lt", @"lv", @"mk", @"mr", @"ms", @"mt", @"nl", @"no", @"pl", @"pt", @"ro", @"ru", @"sk", @"sl", @"sq", @"sv", @"sw", @"ta", @"te", @"th", @"tl", @"tr", @"uk", @"vi"] containsObject:code]; }
 - (MLKTranslator *)translator:(NSString *)a target:(NSString *)b {
   NSString *key = [NSString stringWithFormat:@"%@:%@", a, b];
   if (!self.translators[key]) {
+    if (self.translators.count >= 3) [self.translators removeObjectForKey:self.translators.allKeys.firstObject];
     MLKTranslatorOptions *options = [[MLKTranslatorOptions alloc] initWithSourceLanguage:a targetLanguage:b];
     self.translators[key] = [MLKTranslator translatorWithOptions:options];
   }
@@ -88,6 +90,10 @@ RCT_EXPORT_METHOD(offlineVoices:(RCTPromiseResolveBlock)resolve rejecter:(RCTPro
   if (error) { if (reject) reject(@"TTS", error, nil); } else if (resolve) resolve(@YES);
 }
 RCT_EXPORT_METHOD(speak:(NSString *)text language:(NSString *)lang destination:(NSString *)destination resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  [self speakAtRate:text language:lang destination:destination rate:1.0 resolver:resolve rejecter:reject];
+}
+RCT_EXPORT_METHOD(speakAtRate:(NSString *)text language:(NSString *)lang destination:(NSString *)destination rate:(double)rate resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  if (!(rate >= 0.5 && rate <= 1.5)) { reject(@"TTS_RATE", @"Invalid playback rate", nil); return; }
   if (!self.speech || self.pendingResolve || text.length > 3500 || ![@[@"speaker",@"headphones"] containsObject:destination]) { reject(@"TTS_BUSY", @"Prepare the voice engine and wait for playback to finish", nil); return; }
   AVSpeechSynthesisVoice *selected = nil;
   for (AVSpeechSynthesisVoice *voice in [AVSpeechSynthesisVoice speechVoices]) {
@@ -108,9 +114,12 @@ RCT_EXPORT_METHOD(speak:(NSString *)text language:(NSString *)lang destination:(
     if (!headphones) { [self restoreRoute]; reject(@"AUDIO_ROUTE", @"Connect headphones or explicitly select phone speaker.", nil); return; }
   }
   if (error) { [self restoreRoute]; reject(@"AUDIO_ROUTE", error.localizedDescription, error); return; }
-  AVSpeechUtterance *utterance = [[AVSpeechUtterance alloc] initWithString:text]; utterance.voice = selected; utterance.rate = AVSpeechUtteranceDefaultSpeechRate;
+  AVSpeechUtterance *utterance = [[AVSpeechUtterance alloc] initWithString:text]; utterance.voice = selected; utterance.rate = MIN(AVSpeechUtteranceMaximumSpeechRate, MAX(AVSpeechUtteranceMinimumSpeechRate, AVSpeechUtteranceDefaultSpeechRate * rate));
   self.privatePlayback = [destination isEqualToString:@"headphones"]; self.pendingResolve = resolve; self.pendingReject = reject;
   self.activeUtterance = utterance; [self.speech speakUtterance:utterance];
+}
+RCT_EXPORT_METHOD(copyText:(NSString *)text resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  UIPasteboard.generalPasteboard.string = text; resolve(@YES);
 }
 RCT_EXPORT_METHOD(stopSpeech:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   [self.speech stopSpeakingAtBoundary:AVSpeechBoundaryImmediate]; [self finish:@"Playback stopped"]; resolve(@YES);

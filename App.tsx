@@ -21,6 +21,8 @@ import { Conversation } from './src/conversation/engine';
 import {
   Language,
   languages,
+  coreLanguages,
+  supportsSpeechInput,
   languageNotice,
   Speaker,
 } from './src/linguistics/languages';
@@ -32,7 +34,7 @@ import {
   Session,
   Utterance,
 } from './src/storage/sessions';
-const codes = Object.keys(languages) as Language[];
+const codes: readonly Language[] = coreLanguages;
 type Tab = 'Conversation' | 'Sessions' | 'Models' | 'Help';
 type Work = 'idle' | 'preparing' | 'recording' | 'processing' | 'playing';
 function Button({
@@ -76,23 +78,30 @@ function LanguageSelector({
   onChange: (value: Language) => void;
   disabled: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const [search, setSearch] = useState('');
+  const available = expanded
+    ? (Object.keys(languages) as Language[]).filter(code => supportsSpeechInput(code) && (languages[code].name + ' ' + languages[code].native + ' ' + languages[code].tag).toLowerCase().includes(search.toLowerCase()))
+    : [...new Set<Language>([...codes, value])];
   return (
     <View style={styles.selector}>
       <Text style={styles.label}>{label}</Text>
+      {expanded && <TextInput accessibilityLabel={'Search ' + label} value={search} onChangeText={setSearch} editable={!disabled} placeholder="Search languages" placeholderTextColor="#8ca2b6" style={styles.input} />}
       <View style={styles.wrap}>
-        {codes.map(code => (
+        {available.map(code => (
           <Pressable
             key={code}
             disabled={disabled}
             accessibilityRole="radio"
             accessibilityState={{ selected: value === code, disabled }}
-            onPress={() => onChange(code)}
+            onPress={() => { onChange(code); setExpanded(false); setSearch(''); }}
             style={[styles.chip, value === code && styles.selected]}
           >
             <Text style={styles.chipText}>{languages[code].native}</Text>
           </Pressable>
         ))}
       </View>
+      <Button label={expanded ? 'Hide language list' : 'More languages'} secondary disabled={disabled} onPress={() => { setExpanded(!expanded); setSearch(''); }} />
     </View>
   );
 }
@@ -846,7 +855,7 @@ function BabelTalk() {
                 });
               }}
             />
-            {codes.map(code => (
+            {[...new Set<Language>([...codes, a, b])].map(code => (
               <Text key={code} style={styles.note}>
                 {languages[code].name}:{' '}
                 {voices.some(v => v.language === languages[code].tag)

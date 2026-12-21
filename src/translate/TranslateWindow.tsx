@@ -14,8 +14,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import { Pipeline } from '../audio/pipeline';
-import { Language, languages, scriptNotice, sentenceChunks } from '../linguistics/languages';
+import { Language, languages, coreLanguages, supportsPhoto, supportsSpeechInput, scriptNotice, sentenceChunks } from '../linguistics/languages';
 import { requireLocal } from '../native';
+import phrases from './phrases.json';
+import { listTranslations, pinTranslation, removeTranslation, SavedTranslation } from './saved';
 import { downloadModels } from '../models/store';
 import {
   type ChineseScript,
@@ -69,6 +71,13 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
   const playback = useRef(false);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
+  const [picker, setPicker] = useState<'From' | 'To' | null>(null);
+  const [query, setQuery] = useState('');
+  const [library, setLibrary] = useState<'phrases' | 'saved' | null>(null);
+  const [saved, setSaved] = useState<SavedTranslation[]>([]);
+  const [phraseQuery, setPhraseQuery] = useState('');
+  const [rate, setRate] = useState(1);
+  const [large, setLarge] = useState(false);
   const operation = useRef(false);
   const live = useRef<{ pipeline: Pipeline; screen: boolean } | null>(null);
   const work = useRef<Promise<void>>(Promise.resolve());
@@ -78,6 +87,10 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
   const speechTranslation = source === 'pus' && target === 'eng' &&
     (mode === 'Recording' || mode === 'Live voice' || mode === 'Screen audio');
   const locked = busy || recording;
+  const speechInput = supportsSpeechInput(source);
+  const photoInput = supportsPhoto(source);
+  const phraseRows = (phrases as (Partial<Record<Language, string>> & { category: string })[])
+    .filter(row => row[source] && row[target] && (row.category + ' ' + row[source] + ' ' + row[target]).toLowerCase().includes(phraseQuery.toLowerCase()));
   const chineseSpeech = source === 'cmn' &&
     (mode === 'Recording' || mode === 'Live voice' || mode === 'Screen audio');
 
@@ -161,6 +174,9 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
     if (live.current) {
       return;
     }
+    if (!speechInput) {
+      throw new Error('Choose a supported speech language or use text input.');
+    }
     setStatus('Preparing speech recognition…');
     const permission = Platform.OS === 'ios' ? PERMISSIONS.IOS.MICROPHONE : PERMISSIONS.ANDROID.RECORD_AUDIO;
     if ((await request(permission)) !== RESULTS.GRANTED) {
@@ -237,9 +253,10 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
     }
   }
 
-  async function loadInput() {
+  async function loadInput(camera = false) {
     setStatus(mode === 'Recording' ? 'Choose an audio or video file…' : 'Choose a file…');
     if (mode === 'Recording') {
+      if (!speechInput) { throw new Error('Speech input is not yet supported for this language.'); }
       const result = await importTranscript(source, speechTranslation, chineseSpeech && cantonese, percent => {
         setStatus(`Transcribing recording… ${percent}%`);
       });
@@ -255,7 +272,8 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
       setStatus('Review the transcript below.');
       return;
     }
-    const value = mode === 'Photo' ? await pickPhoto(source, chineseScript) : await pickText();
+    if (mode === 'Photo' && !photoInput) { throw new Error('Photo recognition is unavailable for this language.'); }
+    const value = mode === 'Photo' ? await pickPhoto(source, chineseScript, camera) : await pickText();
     if (value === null) {
       setStatus('');
       return;
@@ -277,7 +295,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
         if (!playback.current) {
           break;
         }
-        await local.speak(chunk, languages[language].tag, 'speaker');
+        await local.speakAtRate(chunk, languages[language].tag, 'speaker', rate);
       }
     } catch (reason) {
       if (playback.current) {
@@ -291,19 +309,42 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
     }
   }
 
-  function selectLanguage(label: string, value: Language, select: (language: Language) => void) {
+  function selectLanguage(label: 'From' | 'To', value: Language, select: (language: Language) => void) {
+    const open = picker === label;
+    const matching = options.filter(code =>
+      [languages[code].name, languages[code].native, languages[code].tag].join(' ').toLowerCase().includes(query.toLowerCase()));
     return (
       <View>
         <Text style={styles.label}>{label}</Text>
-        <View style={styles.row}>
-          {options.map(language => (
-            <Choice key={language} label={languages[language].native}
-              selected={language === value} disabled={locked}
-              onPress={() => { select(language); setOutput(''); setError(''); }} />
-          ))}
-        </View>
+        <Choice label={languages[value].name + ' · ' + languages[value].native + (open ? ' ▴' : ' ▾')}
+          disabled={locked} selected={open} onPress={() => { setPicker(open ? null : label); setQuery(''); }} />
+        {open && (
+          <View style={styles.picker}>
+            <TextInput accessibilityLabel={'Search ' + label + ' language'} placeholder="Search 60 languages" placeholderTextColor="#a5b9cb"
+              style={styles.search} value={query} onChangeText={setQuery} />
+            <View style={styles.row}>
+              {(query ? matching : [...new Set<Language>([...coreLanguages, ...options])]).map(language => (
+                <Choice key={language} label={languages[language].name} selected={language === value} disabled={locked}
+                  onPress={() => { select(language); setPicker(null); setOutput(''); setError(''); setStatus(''); }} />
+              ))}
+            </View>
+            {!matching.length && <Text style={styles.note}>No matching language.</Text>}
+          </View>
+        )}
       </View>
     );
+  }
+
+  function loadPair(a: Language, b: Language, original: string, translated: string) {
+    setSource(a);
+    setTarget(b);
+    setInput(original);
+    setOutput(translated);
+    setMode('Text');
+    setLibrary(null);
+    setPicker(null);
+    setError('');
+    setStatus('Review this saved phrase before using it.');
   }
 
   const warning = scriptNotice(input, source);
@@ -323,6 +364,44 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
           </View>
           {selectLanguage('From', source, setSource)}
           {selectLanguage('To', target, setTarget)}
+          <View style={styles.row}>
+            <Choice label="Swap languages" disabled={locked} onPress={() => {
+              setSource(target); setTarget(source); setInput(output || input); setOutput(''); setError(''); setStatus('');
+            }} />
+            <Choice label="Phrasebook" selected={library === 'phrases'} disabled={locked} onPress={() => { setLibrary(library === 'phrases' ? null : 'phrases'); setPhraseQuery(''); }} />
+            <Choice label="Pinned" selected={library === 'saved'} disabled={locked} onPress={() => {
+              if (library === 'saved') { setLibrary(null); return; }
+              void run(async () => { setSaved(await listTranslations()); setLibrary('saved'); });
+            }} />
+          </View>
+          {library === 'phrases' && (
+            <View style={styles.picker}>
+              <Text style={styles.label}>Offline phrasebook</Text>
+              <TextInput accessibilityLabel="Search phrases" placeholder="Search phrases" placeholderTextColor="#a5b9cb"
+                style={styles.search} value={phraseQuery} onChangeText={setPhraseQuery} editable={!locked} />
+              {phraseRows.map(row => (
+                <Choice key={row.eng} label={row.category + ' · ' + row[source] + ' → ' + row[target]}
+                  disabled={locked} onPress={() => loadPair(source, target, row[source]!, row[target]!)} />
+              ))}
+              {!phraseRows.length && <Text style={styles.note}>No preset phrase for this pair or search. Try English, Urdu, Arabic, Chinese, Pashto, Hindi or Spanish.</Text>}
+            </View>
+          )}
+          {library === 'saved' && (
+            <View style={styles.picker}>
+              <Text style={styles.label}>Pinned translations · saved on this device</Text>
+              {!saved.length && <Text style={styles.note}>Pin a completed translation to keep it offline.</Text>}
+              {saved.map(row => (
+                <View key={row.id} style={styles.picker}>
+                  <Text style={styles.note}>{languages[row.source].name} → {languages[row.target].name}</Text>
+                  <Text style={styles.output}>{row.input}{'\n'}{row.output}</Text>
+                  <View style={styles.row}>
+                    <Choice label="Open" disabled={locked} onPress={() => loadPair(row.source, row.target, row.input, row.output)} />
+                    <Choice label="Remove" disabled={locked} onPress={() => { void run(async () => { await removeTranslation(row.id); setSaved(await listTranslations()); }); }} />
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
           {mode === 'Photo' && source === 'cmn' && (
             <View>
               <Text style={styles.label}>Chinese writing system</Text>
@@ -375,17 +454,26 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
                 : 'Screen audio is available on Android 10 and later. Import a saved screen recording or use Live voice on this device.'}
             </Text>
           )}
+          {mode === 'Photo' && !photoInput && <Text style={styles.note}>Photo recognition supports English, Urdu, Arabic, Chinese and Pashto. Use text for this language.</Text>}
+          {['Recording', 'Live voice', 'Screen audio'].includes(mode) && speechInput && !(coreLanguages as readonly Language[]).includes(source) && <Text style={styles.note}>Multilingual Whisper speech for this language is enabled but has not completed device validation. Review the transcript.</Text>}
+          {['Recording', 'Live voice', 'Screen audio'].includes(mode) && !speechInput && <Text style={styles.note}>Whisper does not support speech input for this language. Use text instead.</Text>}
           <View style={styles.row}>
-            {mode === 'Text' || mode === 'Photo' || mode === 'Recording' ? (
+            {mode === 'Text'  || mode === 'Photo' || mode === 'Recording' ? (
               <Choice label={mode === 'Text' ? 'Open text file' : mode === 'Photo' ? (source === 'cmn' ? 'Read Chinese note' : 'Read photo') : 'Transcribe recording'}
-                disabled={locked} onPress={() => { void run(loadInput); }} />
+                disabled={locked || (mode === 'Photo' && !photoInput) || (mode === 'Recording' && !speechInput)} onPress={() => { void run(() => loadInput()); }} />
             ) : (
               <Choice label={recording ? 'Stop capture' : 'Start capture'}
-                disabled={busy || (mode === 'Screen audio' && !screenAudioAvailable)}
+                disabled={busy || !speechInput || (mode === 'Screen audio' && !screenAudioAvailable)}
                 onPress={() => {
                   void run(() => recording ? stop(true) : start(mode === 'Screen audio'));
                 }} />
             )}
+            {mode === 'Photo' && <Choice label="Take photo" disabled={locked || !photoInput} onPress={() => { void run(() => loadInput(true)); }} />}
+            <Choice label="Check offline pair" disabled={locked || !canTranslate}
+              onPress={() => { void run(async () => {
+                const ready = source === target || await requireLocal().pairReady(languages[source].tag, languages[target].tag);
+                setStatus(ready ? 'Selected pair is ready for offline text translation.' : 'Download the selected language pair over Wi-Fi.');
+              }); }} />
             <Choice label="Download pair" disabled={locked || !canTranslate || source === target}
               onPress={() => {
                 void run(async () => {
@@ -413,9 +501,20 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
             <Choice label="Read source aloud" disabled={locked || !input.trim() || source === 'pus'}
               onPress={() => { void run(() => play(input, source)); }} />
           </View>
-          <Text style={styles.label}>Translation</Text>
-          <Text selectable style={[styles.output, languages[target].rtl && styles.rtl]}>{output}</Text>
           <View style={styles.row}>
+            <Text style={styles.label}>Playback speed</Text>
+            {[0.75, 1, 1.25].map(value => <Choice key={value} label={value === 1 ? 'Normal' : value < 1 ? 'Slow' : 'Fast'} selected={rate === value} disabled={locked} onPress={() => setRate(value)} />)}
+          </View>
+          <Text style={styles.label}>Translation</Text>
+          <Text selectable style={[styles.output, large && styles.large, languages[target].rtl && styles.rtl]}>{output}</Text>
+          <View style={styles.row}>
+            <Choice label="Copy translation" disabled={locked || !output.trim()} onPress={() => {
+              void run(async () => { await requireLocal().copyText(output); setStatus('Translation copied.'); });
+            }} />
+            <Choice label="Pin translation" disabled={locked || !input.trim() || !output.trim()} onPress={() => {
+              void run(async () => { await pinTranslation(source, target, input, output); setSaved(await listTranslations()); setStatus('Translation pinned on this device.'); });
+            }} />
+            <Choice label={large ? 'Normal text' : 'Large text'} selected={large} disabled={!output.trim()} onPress={() => setLarge(!large)} />
             <Choice label="Read translation aloud" disabled={locked || !output.trim()}
               onPress={() => { void run(() => play(output, target)); }} />
             {playing && <Choice label="Stop playback" onPress={() => {
@@ -449,5 +548,8 @@ const styles = StyleSheet.create({
   error: { color: '#ffb9a9', fontSize: 14 },
   input: { color: '#fff', fontSize: 16, backgroundColor: '#1a3046', borderRadius: 8, minHeight: 120, padding: 12, textAlignVertical: 'top' },
   output: { color: '#f0f8ff', fontSize: 17, backgroundColor: '#1a3046', borderRadius: 8, minHeight: 60, padding: 12 },
+  picker: { gap: 8, borderColor: '#38566f', borderWidth: 1, borderRadius: 8, padding: 10 },
+  search: { color: '#fff', minHeight: 44, backgroundColor: '#1a3046', borderRadius: 8, padding: 10 },
+  large: { fontSize: 32 },
   rtl: { writingDirection: 'rtl', textAlign: 'right' },
 });

@@ -9,7 +9,7 @@
 #include <math.h>
 #include <string.h>
 
-@interface BabelMedia : NSObject <RCTBridgeModule, UIDocumentPickerDelegate>
+@interface BabelMedia : NSObject <RCTBridgeModule, UIDocumentPickerDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate>
 @property(nonatomic, copy) RCTPromiseResolveBlock resolve;
 @property(nonatomic, copy) RCTPromiseRejectBlock reject;
 @property(nonatomic, copy) NSString *operation;
@@ -249,6 +249,45 @@ RCT_EXPORT_METHOD(pickText:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseR
 }
 RCT_EXPORT_METHOD(pickPhoto:(NSString *)code resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   [self pick:@[UTTypeImage] operation:@"photo" language:code resolve:resolve reject:reject];
+}
+RCT_EXPORT_METHOD(takePhoto:(NSString *)code resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    UIViewController *presenter = RCTPresentedViewController();
+    if (self.resolve || !presenter || ![UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypeCamera]) {
+      reject(@"CAMERA", @"Camera is unavailable. Try selecting a photo.", nil); return;
+    }
+    self.resolve = resolve; self.reject = reject; self.language = code;
+    UIImagePickerController *picker = [UIImagePickerController new];
+    picker.sourceType = UIImagePickerControllerSourceTypeCamera;
+    picker.delegate = self;
+    [presenter presentViewController:picker animated:YES completion:nil];
+  });
+}
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker {
+  [picker dismissViewControllerAnimated:YES completion:nil];
+  if (self.resolve) self.resolve(nil);
+  self.resolve = nil; self.reject = nil;
+}
+- (void)imagePickerController:(UIImagePickerController *)picker didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *)info {
+  UIImage *image = info[UIImagePickerControllerOriginalImage];
+  RCTPromiseResolveBlock resolve = self.resolve;
+  RCTPromiseRejectBlock reject = self.reject;
+  NSString *language = self.language;
+  self.resolve = nil; self.reject = nil;
+  [picker dismissViewControllerAnimated:YES completion:nil];
+  if (!resolve || !reject) return;
+  if (!image) { reject(@"CAMERA", @"No photo was captured.", nil); return; }
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+    NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"babel-ocr-%@.jpg", NSUUID.UUID.UUIDString]]];
+    NSError *error = nil;
+    NSString *result = nil;
+    NSData *data = UIImageJPEGRepresentation(image, 0.95);
+    if (data && [data writeToURL:url options:NSDataWritingAtomic error:&error]) {
+      result = RecognisePhoto(url, language, &error);
+    }
+    [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
+    if (result) resolve(result); else reject(@"CAMERA_OCR", error.localizedDescription ?: @"Could not read the captured photo.", error);
+  });
 }
 RCT_EXPORT_METHOD(pickAudio:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   [self pick:@[UTTypeAudio, UTTypeMovie] operation:@"audio" language:@"" resolve:resolve reject:reject];

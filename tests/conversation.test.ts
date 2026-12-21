@@ -32,6 +32,8 @@ function fixture() {
     translate: jest.fn(async (text, a, b) => `${a}:${text}:${b}`),
     setSessionActive: jest.fn(async () => true),
     initSpeech: jest.fn(async () => true),
+    speakAtRate: jest.fn(async () => true),
+    copyText: jest.fn(async () => true),
     speak: jest.fn(async () => true),
     stopSpeech: jest.fn(async () => true),
     preparePair: jest.fn(async () => true),

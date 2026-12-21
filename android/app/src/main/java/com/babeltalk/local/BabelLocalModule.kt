@@ -1,5 +1,7 @@
 package com.babeltalk.local
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
@@ -42,10 +44,14 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
   init { audio.registerAudioDeviceCallback(deviceCallback, main) }
   private val translators = mutableMapOf<String, Translator>()
   override fun getName() = "BabelLocal"
-  private fun valid(code: String) = code in setOf("en", "ur", "ar", "zh")
+  private fun valid(code: String) = TranslateLanguage.fromLanguageTag(code) == code
   private fun translator(a: String, b: String): Translator {
     require(valid(a) && valid(b) && a != b) { "Unsupported translation pair" }
-    return translators.getOrPut("$a:$b") { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(a).setTargetLanguage(b).build()) }
+    val key = "$a:$b"
+    if (key !in translators && translators.size >= 3) {
+      translators.keys.firstOrNull()?.let { translators.remove(it)?.close() }
+    }
+    return translators.getOrPut(key) { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(a).setTargetLanguage(b).build()) }
   }
   @ReactMethod fun preparePair(a: String, b: String, promise: Promise) {
     if (sessionActive) { promise.reject("BUSY", "End the session before downloading models"); return }
@@ -133,17 +139,20 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
     val pending = speechPromise; speechPromise = null; privatePlayback = false; restoreRoute()
     if (error == null) pending?.resolve(true) else pending?.reject("TTS", error)
   } }
-  @ReactMethod fun speak(text: String, lang: String, destination: String, promise: Promise) {
+  @ReactMethod fun speak(text: String, lang: String, destination: String, promise: Promise) =
+    speakAtRate(text, lang, destination, 1.0, promise)
+  @ReactMethod fun speakAtRate(text: String, lang: String, destination: String, rate: Double, promise: Promise) {
     main.post {
       if (!speechReady || tts == null) { promise.reject("TTS_NOT_READY", "Prepare the voice engine first"); return@post }
       if (speechPromise != null) { promise.reject("TTS_BUSY", "Wait for playback to finish"); return@post }
-      if (destination !in setOf("speaker", "headphones") || text.length > 3500) { promise.reject("TTS_INPUT", "Invalid output or text too long"); return@post }
+      if (rate !in 0.5..1.5 || destination !in setOf("speaker", "headphones") || text.length > 3500) { promise.reject("TTS_INPUT", "Invalid output or text too long"); return@post }
       val language = Locale.forLanguageTag(lang).language
       val voice = tts?.voices?.filter { it.locale.language == language && !it.isNetworkConnectionRequired && !it.features.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) }?.maxByOrNull { it.quality }
       if (voice == null) { promise.reject("VOICE_MISSING", "Install an offline $lang voice in device Settings. Translated text is available."); return@post }
       try {
         route(destination)
         tts?.voice = voice
+        tts?.setSpeechRate(rate.toFloat())
         tts?.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         privatePlayback = destination == "headphones"
         speechPromise = promise
@@ -152,6 +161,13 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
       } catch (e: Exception) { restoreRoute(); promise.reject("AUDIO_ROUTE", e) }
     }
   }
+  @ReactMethod fun copyText(text: String, promise: Promise) { main.post {
+    try {
+      val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+      clipboard.setPrimaryClip(ClipData.newPlainText("BableTalk translation", text))
+      promise.resolve(true)
+    } catch (error: Exception) { promise.reject("CLIPBOARD", error) }
+  } }
   @ReactMethod fun stopSpeech(promise: Promise) { main.post { tts?.stop(); finishSpeech("Playback stopped"); promise.resolve(true) } }
   @ReactMethod fun exportTranscript(content: String, format: String, promise: Promise) {
     main.post {

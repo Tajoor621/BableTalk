@@ -95,3 +95,24 @@ Do not substitute guessed test results or published model benchmark numbers.
 - Compare Mandarin and Cantonese recordings with native-speaker references.
   Test that the Cantonese choice requests its separate download, then works
   with the network off. Verify memory use and latency independently.
+
+## Expanded translator and browser app
+
+- Prepare a new pair (for example Spanish–Urdu or French–Arabic), check its
+  ready state, disable connectivity, translate text both ways, copy, pin, close
+  and reopen the Translate window, and remove the pin. Check large text and
+  each playback speed with an installed local voice.
+- Test a newly enabled Whisper language independently. Cancel or deny camera
+  capture, then take a clear photo and verify recognised text and cleanup.
+  Test both camera and photo selection on Android and iOS.
+- Visit the web app, allow the offline shell to install, select the phrasebook
+  engine, translate a preset phrase, pin it, and reload with airplane mode.
+  Verify the pin remains and an unsupported phrase produces an error.
+- On a capable browser, explicitly prepare M2M100, translate independent
+  English–Urdu and Urdu–Pashto references, reload in airplane mode, select
+  the same engine and prepare from cache. Repeat with camera OCR and local
+  voice. Test the downloaded local speech pack if the browser supports it.
+  Verify browser-managed speech is off by default.
+- Check cancellation, denied permissions, missing/evicted model files, low
+  storage, unsupported browser/engine/language pairs and memory pressure.
+  No passing result may be inferred from a source test or a bundled app.

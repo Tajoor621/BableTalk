@@ -7,6 +7,7 @@ import { requireLocal } from '../native';
 
 interface MediaApi {
   pickText(): Promise<string | null>;
+  takePhoto(language: string): Promise<string | null>;
   pickPhoto(language: string): Promise<string | null>;
   pickAudio(): Promise<string | null>;
   startScreenAudio(): Promise<void>;
@@ -23,11 +24,11 @@ export function pickText() {
   return media().pickText();
 }
 export type ChineseScript = 'simplified' | 'traditional';
-export function pickPhoto(language: Language, script: ChineseScript) {
+export function pickPhoto(language: Language, script: ChineseScript, camera = false) {
   const model = language === 'cmn'
     ? script === 'traditional' ? 'chi_tra' : 'chi_sim'
     : language;
-  return media().pickPhoto(model);
+  return camera ? media().takePhoto(model) : media().pickPhoto(model);
 }
 export const screenAudioAvailable =
   Platform.OS === 'android' && Number(Platform.Version) >= 29;

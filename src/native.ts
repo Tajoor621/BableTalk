@@ -10,6 +10,8 @@ export interface LocalApi {
   initSpeech(): Promise<boolean>;
   offlineVoices(): Promise<Voice[]>;
   speak(text: string, lang: string, route: Route): Promise<boolean>;
+  speakAtRate(text: string, lang: string, route: Route, rate: number): Promise<boolean>;
+  copyText(text: string): Promise<boolean>;
   stopSpeech(): Promise<boolean>;
 }
 export const local = NativeModules.BabelLocal as LocalApi | undefined;

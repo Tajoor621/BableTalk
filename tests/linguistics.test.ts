@@ -15,7 +15,7 @@ it('maps language tags without conflating Pashto or Hindi', () => {
   expect(isoFromTag('ar-SA')).toBe('ara');
   expect(isoFromTag('en-GB')).toBe('eng');
   expect(isoFromTag('zh-Hant')).toBe('cmn');
-  expect(isoFromTag('hi')).toBeUndefined();
+  expect(isoFromTag('hi')).toBe('hin');
 });
 it('keeps Urdu and Arabic sentence punctuation and bounds long speech chunks', () => {
   const text = 'آپ کیسے ہیں؟ میں ٹھیک ہوں۔ ' + 'word '.repeat(400);

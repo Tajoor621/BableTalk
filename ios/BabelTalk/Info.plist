@@ -34,6 +34,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>BableTalk uses the camera to recognise text on this device.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>BabelTalk uses your microphone to transcribe speech on this device.</string>
 	<key>UILaunchStoryboardName</key>

@@ -34,8 +34,74 @@ export const languages = {
     rtl: true,
     translation: false,
   },
+  afr: { name: 'Afrikaans', native: 'Afrikaans', tag: 'af', rtl: false, translation: true },
+  bel: { name: 'Belarusian', native: 'Беларуская', tag: 'be', rtl: false, translation: true },
+  bul: { name: 'Bulgarian', native: 'Български', tag: 'bg', rtl: false, translation: true },
+  ben: { name: 'Bengali', native: 'বাংলা', tag: 'bn', rtl: false, translation: true },
+  cat: { name: 'Catalan', native: 'Català', tag: 'ca', rtl: false, translation: true },
+  ces: { name: 'Czech', native: 'Čeština', tag: 'cs', rtl: false, translation: true },
+  cym: { name: 'Welsh', native: 'Cymraeg', tag: 'cy', rtl: false, translation: true },
+  dan: { name: 'Danish', native: 'Dansk', tag: 'da', rtl: false, translation: true },
+  deu: { name: 'German', native: 'Deutsch', tag: 'de', rtl: false, translation: true },
+  ell: { name: 'Greek', native: 'Ελληνικά', tag: 'el', rtl: false, translation: true },
+  epo: { name: 'Esperanto', native: 'Esperanto', tag: 'eo', rtl: false, translation: true },
+  spa: { name: 'Spanish', native: 'Español', tag: 'es', rtl: false, translation: true },
+  est: { name: 'Estonian', native: 'Eesti', tag: 'et', rtl: false, translation: true },
+  fas: { name: 'Persian', native: 'فارسی', tag: 'fa', rtl: true, translation: true },
+  fin: { name: 'Finnish', native: 'Suomi', tag: 'fi', rtl: false, translation: true },
+  fra: { name: 'French', native: 'Français', tag: 'fr', rtl: false, translation: true },
+  gle: { name: 'Irish', native: 'Gaeilge', tag: 'ga', rtl: false, translation: true },
+  glg: { name: 'Galician', native: 'Galego', tag: 'gl', rtl: false, translation: true },
+  guj: { name: 'Gujarati', native: 'ગુજરાતી', tag: 'gu', rtl: false, translation: true },
+  heb: { name: 'Hebrew', native: 'עברית', tag: 'he', rtl: true, translation: true },
+  hin: { name: 'Hindi', native: 'हिन्दी', tag: 'hi', rtl: false, translation: true },
+  hrv: { name: 'Croatian', native: 'Hrvatski', tag: 'hr', rtl: false, translation: true },
+  hat: { name: 'Haitian Creole', native: 'Kreyòl ayisyen', tag: 'ht', rtl: false, translation: true },
+  hun: { name: 'Hungarian', native: 'Magyar', tag: 'hu', rtl: false, translation: true },
+  ind: { name: 'Indonesian', native: 'Bahasa Indonesia', tag: 'id', rtl: false, translation: true },
+  isl: { name: 'Icelandic', native: 'Íslenska', tag: 'is', rtl: false, translation: true },
+  ita: { name: 'Italian', native: 'Italiano', tag: 'it', rtl: false, translation: true },
+  jpn: { name: 'Japanese', native: '日本語', tag: 'ja', rtl: false, translation: true },
+  kat: { name: 'Georgian', native: 'ქართული', tag: 'ka', rtl: false, translation: true },
+  kan: { name: 'Kannada', native: 'ಕನ್ನಡ', tag: 'kn', rtl: false, translation: true },
+  kor: { name: 'Korean', native: '한국어', tag: 'ko', rtl: false, translation: true },
+  lit: { name: 'Lithuanian', native: 'Lietuvių', tag: 'lt', rtl: false, translation: true },
+  lav: { name: 'Latvian', native: 'Latviešu', tag: 'lv', rtl: false, translation: true },
+  mkd: { name: 'Macedonian', native: 'Македонски', tag: 'mk', rtl: false, translation: true },
+  mar: { name: 'Marathi', native: 'मराठी', tag: 'mr', rtl: false, translation: true },
+  msa: { name: 'Malay', native: 'Bahasa Melayu', tag: 'ms', rtl: false, translation: true },
+  mlt: { name: 'Maltese', native: 'Malti', tag: 'mt', rtl: false, translation: true },
+  nld: { name: 'Dutch', native: 'Nederlands', tag: 'nl', rtl: false, translation: true },
+  nor: { name: 'Norwegian', native: 'Norsk', tag: 'no', rtl: false, translation: true },
+  pol: { name: 'Polish', native: 'Polski', tag: 'pl', rtl: false, translation: true },
+  por: { name: 'Portuguese', native: 'Português', tag: 'pt', rtl: false, translation: true },
+  ron: { name: 'Romanian', native: 'Română', tag: 'ro', rtl: false, translation: true },
+  rus: { name: 'Russian', native: 'Русский', tag: 'ru', rtl: false, translation: true },
+  slk: { name: 'Slovak', native: 'Slovenčina', tag: 'sk', rtl: false, translation: true },
+  slv: { name: 'Slovenian', native: 'Slovenščina', tag: 'sl', rtl: false, translation: true },
+  sqi: { name: 'Albanian', native: 'Shqip', tag: 'sq', rtl: false, translation: true },
+  swe: { name: 'Swedish', native: 'Svenska', tag: 'sv', rtl: false, translation: true },
+  swa: { name: 'Swahili', native: 'Kiswahili', tag: 'sw', rtl: false, translation: true },
+  tam: { name: 'Tamil', native: 'தமிழ்', tag: 'ta', rtl: false, translation: true },
+  tel: { name: 'Telugu', native: 'తెలుగు', tag: 'te', rtl: false, translation: true },
+  tha: { name: 'Thai', native: 'ไทย', tag: 'th', rtl: false, translation: true },
+  tgl: { name: 'Tagalog', native: 'Tagalog', tag: 'tl', rtl: false, translation: true },
+  tur: { name: 'Turkish', native: 'Türkçe', tag: 'tr', rtl: false, translation: true },
+  ukr: { name: 'Ukrainian', native: 'Українська', tag: 'uk', rtl: false, translation: true },
+  vie: { name: 'Vietnamese', native: 'Tiếng Việt', tag: 'vi', rtl: false, translation: true },
 } as const;
 export type Language = keyof typeof languages;
+// Keep the established conversation / MMS qualification set separate from the
+// expanded Translate catalog and optional speech inputs. Other combinations
+// have not completed physical-device acceptance.
+export const coreLanguages = ['eng', 'urd', 'ara', 'cmn', 'pus'] as const;
+export function supportsSpeechInput(code: Language): boolean {
+  // Intersection with the pinned whisper.rn's multilingual language table.
+  return !['epo', 'gle'].includes(code);
+}
+export function supportsPhoto(code: Language): boolean {
+  return (coreLanguages as readonly Language[]).includes(code);
+}
 export type Speaker = 'A' | 'B';
 export function isLanguage(code: string): code is Language {
   return Object.prototype.hasOwnProperty.call(languages, code);
@@ -66,6 +132,9 @@ export function validatePair(a: Language, b: Language) {
 }
 /** Conservative display check, not a linguistic classifier. Do not reject names or mixed speech. */
 export function scriptNotice(text: string, lang: Language): string | null {
+  if (!(coreLanguages as readonly Language[]).includes(lang)) {
+    return null;
+  }
   const letters = text.match(/\p{L}/gu) || [];
   const arabic = text.match(/\p{Script=Arabic}/gu) || [];
   const han = text.match(/\p{Script=Han}/gu) || [];

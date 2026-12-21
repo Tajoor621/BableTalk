@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c2d">
+<meta name="description" content="BableTalk text, voice, photo and face-to-face translator. On-device language models, no subscription.">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="icon" href="../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+<title>BableTalk · Translate</title>
+</head>
+<body>
+<header class="top"><a href="./" class="brand"><img src="../assets/icon-192.png" alt="" width="40" height="40"> BableTalk</a><div class="top-actions"><span id="network" class="connection" role="status"></span><button id="install" hidden>Install</button><a href="../about.html#build">Native app</a></div></header>
+<main>
+  <div class="intro"><h1>Make yourself understood.</h1><p>Translate text, speech and photos. Prepare models once, then use them on your device.</p></div>
+  <section class="workspace" aria-label="Translator">
+    <div class="langbar">
+      <label>From<select id="source" aria-label="Source language"></select></label>
+      <button id="swap" aria-label="Swap languages" class="swap">⇄</button>
+      <label>To<select id="target" aria-label="Target language"></select></label>
+    </div>
+    <div class="editors">
+      <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
+        <div class="small-actions"><button id="speak-source">Listen</button><button id="mic">Dictate</button><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
+      <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
+        <div class="small-actions"><button id="speak-target">Listen</button><button id="copy">Copy</button><button id="share">Share</button><button id="pin">Pin</button><button id="large">Large text</button></div></div>
+    </div>
+    <div class="actionbar"><button id="translate" class="primary">Translate</button><button id="reverse">Check reverse translation</button><button id="stop-speech">Stop audio</button><label for="rate">Playback speed <select id="rate"><option value=".75">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="reverse-result" hidden><strong>Reverse translation (review aid)</strong><p dir="auto" id="back-text"></p></div>
+  </section>
+  <section class="workspace" aria-label="Model setup">
+    <h2>Offline models</h2>
+    <p>Browser translation uses a supported built-in engine or the optional M2M100 neural model (100 languages including Urdu and Pashto). Its first download requires hundreds of MB and a capable device. Browser storage can be cleared or evicted.</p>
+    <label>Translation engine<select id="engine"><option value="auto">Automatic — local engines</option><option value="browser">Browser built-in translator</option><option value="model">M2M100 multilingual model</option><option value="phrases">Offline preset phrases only</option></select></label>
+    <div class="small-actions"><button id="prepare">Prepare selected engine</button><button id="prepare-ocr">Prepare photo OCR</button><button id="persist">Keep offline files</button><button id="cancel" hidden>Cancel operation</button></div>
+    <p id="model-status" role="status"></p>
+    <details><summary>Speech recognition and privacy</summary><p>Local dictation requires a browser with downloadable local speech packs. If you select browser-managed recognition, the browser may process audio online. Translation and OCR do not send your input to a translation service. A model download is not a paid API call.</p><label><input type="checkbox" id="online-speech"> Allow browser-managed speech recognition (may send audio to its speech service)</label><div class="small-actions"><button id="prepare-speech">Prepare local speech pack</button></div></details>
+  </section>
+  <div class="two-col">
+    <section class="workspace" aria-label="Conversation">
+      <h2>Face-to-face</h2><p>Share one phone. Translate one turn, add it to the conversation and swap languages for the reply.</p>
+      <div class="small-actions"><button id="add-turn">Add turn</button><button id="swap-turn">Reply in other language</button><button id="export-turns">Export turns</button><button id="clear-turns">Clear turns</button></div>
+      <ol id="turns" class="entries"></ol>
+    </section>
+    <section class="workspace" aria-label="Offline phrasebook">
+      <h2>Phrasebook</h2><p>Ready-made phrases in English, Urdu, Arabic, Chinese, Pashto, Hindi and Spanish, with no model needed.</p>
+      <input id="phrase-search" type="search" placeholder="Find a phrase" aria-label="Search phrasebook">
+      <div id="phrases" class="entries"></div>
+    </section>
+  </div>
+  <section class="workspace" aria-label="Pinned translations">
+    <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
+  </section>
+  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
+</main>
+<noscript>Enable JavaScript to use BableTalk.</noscript>
+<script type="module" src="app.mjs"></script>
+</body></html>

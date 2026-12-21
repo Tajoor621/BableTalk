@@ -2,6 +2,9 @@ package com.babeltalk.local
 
 import android.app.Activity
 import android.content.Intent
+import android.content.ClipData
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -27,6 +30,7 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
   private var mode = ""
   private var language = ""
   private var consent: Promise? = null
+  private var cameraFile: File? = null
 
   private val listener = object : BaseActivityEventListener() {
     override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
@@ -51,6 +55,27 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
               promise.resolve(result)
             } catch (error: Exception) {
               promise.reject("MEDIA_IMPORT", error)
+            }
+          }
+        }
+        6212 -> {
+          val promise = selection ?: return
+          selection = null
+          val photo = cameraFile
+          cameraFile = null
+          val selectedLanguage = language
+          if (resultCode != Activity.RESULT_OK || photo == null) {
+            photo?.delete()
+            promise.resolve(null)
+            return
+          }
+          worker.execute {
+            try {
+              promise.resolve(recognisePhoto(Uri.fromFile(photo), selectedLanguage))
+            } catch (error: Exception) {
+              promise.reject("CAMERA_OCR", error)
+            } finally {
+              photo.delete()
             }
           }
         }
@@ -96,6 +121,35 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
 
   @ReactMethod fun pickText(promise: Promise) = choose("text/plain", "text", "", promise)
   @ReactMethod fun pickPhoto(code: String, promise: Promise) = choose("image/*", "photo", code, promise)
+  @ReactMethod fun takePhoto(code: String, promise: Promise) {
+    UiThreadUtil.runOnUiThread {
+      val activity = app.currentActivity
+      if (activity == null || selection != null || consent != null) {
+        promise.reject("PICKER_BUSY", "Close the open picker first.")
+        return@runOnUiThread
+      }
+      try {
+        val directory = File(app.cacheDir, "camera").apply { mkdirs() }
+        // Clean up pictures left by an interrupted capture.
+        directory.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86400000 }?.forEach { it.delete() }
+        val photo = File.createTempFile("ocr-", ".jpg", directory)
+        cameraFile = photo
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.exports", photo)
+        selection = promise
+        language = code
+        val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+          .putExtra(MediaStore.EXTRA_OUTPUT, uri)
+          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        intent.clipData = ClipData.newRawUri("BableTalk camera", uri)
+        activity.startActivityForResult(intent, 6212)
+      } catch (error: Exception) {
+        selection = null
+        cameraFile?.delete()
+        cameraFile = null
+        promise.reject("CAMERA", "No camera app is available. Try selecting a photo.", error)
+      }
+    }
+  }
   @ReactMethod fun pickAudio(promise: Promise) = choose("*/*", "audio", "", promise)
 
   private fun readText(uri: Uri): String {
@@ -241,6 +295,8 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
 
   override fun invalidate() {
     app.removeActivityEventListener(listener)
+    cameraFile?.delete()
+    cameraFile = null
     ScreenAudioService.halt()
     worker.shutdown()
     super.invalidate()

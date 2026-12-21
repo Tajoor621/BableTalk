@@ -8,7 +8,11 @@ anything is spoken aloud. After the speech and translation models are
 prepared, conversation inference runs on the device. There is no account,
 no API key, and no cloud speech or translation call in that path.
 
-**Project page:** https://tajoor621.github.io/BableTalk/
+**Project page:** https://tajoor621.github.io/BableTalk/about.html
+
+**App entry:** https://tajoor621.github.io/BableTalk/
+
+**Web translator:** https://tajoor621.github.io/BableTalk/web/
 
 <a href="https://tajoor621.github.io/BableTalk/"><img src="assets/og.png" alt="BableTalk. No more language barrier. On-device conversation for Android and iOS." width="720"></a>
 
@@ -105,19 +109,26 @@ For voice, also install the multilingual speech model from Models.
 | Input | How to use it | Availability |
 | --- | --- | --- |
 | Text | Type, paste, or open a UTF-8 text file up to 256 KiB. | Android and iOS |
-| Photo | Select a photo, check the recognised text, and translate it. | Both platforms support English, Urdu, Arabic, Pashto, and both Chinese writing systems with bundled models. iOS tries Apple Vision first when available. |
+| Photo | Take a photo or select an image, check the recognised text, and translate it. | Both platforms support English, Urdu, Arabic, Pashto, and both Chinese writing systems with bundled models. iOS tries Apple Vision first when available. |
 | Recording | Select an audio file or video up to 10 minutes in a format the device can decode. The app reads its audio track. | Android and iOS |
 | Live voice | Start microphone capture for the selected source language. | Android and iOS |
 | Screen audio | Approve Android's screen-sharing prompt, then play media in an app that allows audio capture. Return to BabelTalk to read the transcript or stop capture. | Android 10 and later |
 
-English, Urdu, Arabic, and Chinese translate offline after model setup. The
+Translate supports 59 ML Kit text languages after Wi-Fi pair setup. Multilingual
+Whisper input is enabled for 58 of the 60 catalog entries (except Esperanto
+and Irish). New speech-language combinations have not completed physical
+device acceptance. Photo input retains the established English, Urdu, Arabic,
+Chinese and Pashto recognition set. The
 Translate window also offers experimental Pashto speech to English using
 multilingual Whisper. Pashto text translation and translation into Pashto
 remain unavailable. Review names, numbers, and
 negation before sharing. **Read aloud** uses an installed offline system
 voice for the selected language. **Export text** opens the system share
-sheet. The Translate window keeps its text until you close it. Export
-before closing if you want to keep a copy.
+sheet. The Translate window can swap languages, check/download an offline pair,
+play at three speeds, copy, enlarge, export or pin a translation. Pinned
+translations are kept in private SQLite and can be opened or removed.
+The included offline phrasebook covers English, Urdu, Arabic, Chinese,
+Pashto, Hindi and Spanish. Unpinned text is not kept when the window closes.
 
 Screen audio translates eligible playback audio and displays the result
 in the Translate window. It does not capture screen pixels, calls, or
@@ -154,6 +165,45 @@ installed voice and export only when requested. On Android, approve and
 cancel the system capture prompt, then test permitted media playback and
 stop from the Android screen-sharing controls. Use a local media file so
 the airplane-mode check does not depend on streaming.
+
+## Web translator
+
+Open [BableTalk Web](https://tajoor621.github.io/BableTalk/web/) from any
+modern browser. It is an independent progressive web app with text, photo
+capture/import, speech dictation, local speech playback, pins, a preset
+phrasebook, and same-device turn-by-turn conversation and export.
+
+- Select **Automatic** for a matching preset phrase or the browser’s built-in
+  translator, when supported. Select **M2M100 multilingual model** and
+  **Prepare selected engine** to load the pinned, quantized M2M100 model
+  using Transformers.js and ONNX/WASM. It supports 100 languages, including
+  Urdu and Pashto. No inference requests are sent to a paid API.
+- The model download is large (hundreds of MB), needs sufficient RAM/storage,
+  and can be slow on mobile devices. After setup, try the same engine offline.
+  Browser storage may be cleared or evicted; offline inference is not
+  guaranteed just because the app shell is installed.
+- Photo OCR uses Tesseract.js with versioned language packs; prepare the
+  selected photo language beforehand. Source text remains editable.
+- Dictation is local only when supported by the browser and a local pack is
+  installed. Browser-managed recognition (which may send audio to the
+  browser vendor) requires an explicit checkbox. Offline playback requires
+  a matching local voice. Native BableTalk is preferable for recordings,
+  screen audio and existing speech language support on mobile.
+- The offline shell, phrasebook and pins need no neural model. Pins are
+  stored in browser local storage and can be removed. Conversation turns
+  are in memory until exported. Do not store sensitive material on a shared
+  device.
+- This is a zero-paid-service architecture, not a guarantee of third-party
+  download uptime, storage permanence, device compatibility or unlimited
+  accuracy. No hosted multi-device conversation relay is provided.
+
+Resources: [M2M100 model and MIT license](https://huggingface.co/facebook/m2m100_418M),
+[pinned converted ONNX files](https://huggingface.co/Xenova/m2m100_418M/tree/9c374f0b7aca709787cea97b047bfbbd1559d177),
+[Transformers.js](https://huggingface.co/docs/transformers.js),
+[Tesseract.js](https://github.com/naptha/tesseract.js),
+[Chrome Translator API](https://developer.chrome.com/docs/ai/translator-api).
+The web model receives the selected text and produces a translation on the
+device. Native ML Kit text translation has a different 59-language catalog.
 
 ## Languages
 
@@ -198,8 +248,9 @@ artifact keeps that spelling in its name:
 
 Application id: `com.babeltalk`.
 
-The project page is documentation. BableTalk does not run in the browser.
-Capture and playback are native audio modules.
+The GitHub Pages entry opens the browser translator directly; the project
+information remains available at about.html. The native conversation
+engine and screen-audio capture remain native modules.
 
 ## Setup
 

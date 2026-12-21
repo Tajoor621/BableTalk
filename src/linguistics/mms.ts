@@ -1,7 +1,7 @@
 import { InferenceSession, Tensor } from 'onnxruntime-react-native';
 import labels from './mms-labels.json';
 import { verifyMms } from '../models/store';
-import { isLanguage, Language } from './languages';
+import { isLanguage, coreLanguages, Language } from './languages';
 export type Prediction = { code: string; score: number };
 export function rankLanguages(logits: ArrayLike<number>): Prediction[] {
   if (logits.length !== Object.keys(labels).length) {
@@ -31,7 +31,7 @@ export function acceptLanguage(
     duration >= 3 &&
     top.score >= 0.7 &&
     top.score - (second?.score || 0) >= 0.15 &&
-    isLanguage(top.code)
+    isLanguage(top.code) && (coreLanguages as readonly Language[]).includes(top.code)
     ? top.code
     : undefined;
 }
