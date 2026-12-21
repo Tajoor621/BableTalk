@@ -20,7 +20,9 @@ end
 
 target 'BabelTalk' do
   pod 'GoogleMLKit/Translate', '8.0.0'
-  pod 'onnxruntime-c', '1.24.3'
+  # The original ONNX Runtime archive host currently fails TLS hostname validation.
+  # Use the same version via a SHA-256 pinned copy; never disable certificate checks.
+  pod 'onnxruntime-c', :podspec => File.join(__dir__, 'vendor/onnxruntime-c.podspec.json')
   config = use_native_modules!
 
   use_react_native!(

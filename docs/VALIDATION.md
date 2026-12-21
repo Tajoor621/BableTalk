@@ -59,3 +59,18 @@ retained the pin, translated a Pashto preset, and rejected an unlisted phrase.
 These checks do not qualify neural inference, camera/OCR, audio capture, local
 speech playback, or native APK/IPA on a physical phone. The download-based
 M2M100, Whisper and OCR workflows require independent real-device testing.
+
+### iOS dependency download
+
+The first updated native workflow stopped at CocoaPods because
+`download.onnxruntime.ai` failed TLS hostname verification, before iOS source
+compilation. The original Azure storage URL returned HTTP 404. The local
+podspec preserves the published CocoaPods 1.24.3 spec and pins the archive SHA-256
+to `b7eedc45932bac758ffd057cac0feb3f682269e47750b159e4c865145cbf0a8e`.
+Two independent GitHub-hosted mirrors declare that identical asset digest;
+the selected archive was downloaded and its SHA-256 independently recomputed.
+The zip contains the expected headers, xcframework and MIT LICENSE.
+The mirror is not an official Microsoft host; the digest is corroborated by
+the independent mirrors, not a newly published Microsoft checksum. TLS
+validation and the archive checksum remain mandatory. A new iOS build is
+required to verify this repair.

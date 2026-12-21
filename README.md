@@ -348,7 +348,9 @@ behaviour during device qualification.
 On a Mac, install pods and run the app with the commands in
 [Setup](#setup). The native workflow builds an unsigned iOS binary
 (`CODE_SIGNING_ALLOWED=NO`) in Release configuration. CI checks that the
-application contains its JavaScript bundle and OCR model files. Install on a
+application contains its JavaScript bundle and OCR model files. The ONNX Runtime C 1.24.3
+CocoaPod uses a checksum-pinned mirror because its original download host
+fails certificate validation. See docs/VALIDATION.md for provenance. Install on a
 physical iPhone using Xcode and your development signing team.
 
 ## Arabic dialect pack
