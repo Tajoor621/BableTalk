@@ -1,4 +1,4 @@
-// Online translation is used only when explicitly selected by the user.
+// Online translation is used only when a user explicitly submits a translation.
 const encoder = new TextEncoder();
 export function byteChunks(text, maximum=450) {
   if (!Number.isInteger(maximum)||maximum<4) throw new Error('Invalid byte limit.');
@@ -30,6 +30,7 @@ function decodeEntities(text) {
   });
 }
 export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{}}={}) {
+  const deadline=Date.now()+35000;
   const paragraphs=[];
   for(const paragraph of text.split('\n')) {
     const translated=[];
@@ -41,18 +42,21 @@ export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,o
       const timeout=new AbortController();
       const cancel=()=>timeout.abort();
       signal?.addEventListener('abort',cancel,{once:true});
-      const timer=setTimeout(cancel,18000);
+      const remaining=deadline-Date.now();
+      if(remaining<=0){signal?.removeEventListener('abort',cancel);throw new Error('Translation time limit reached. Try a shorter passage.');}
+      const timer=setTimeout(cancel,Math.min(12000,remaining));
       try {
         onProgress('Requesting online translation…');
         const response=await fetcher(url,{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
-        if(!response.ok) throw new Error('Online translation service returned HTTP '+response.status+'. Try the local model.');
+        if(!response.ok) throw new Error('Online translation service returned HTTP '+response.status+'. Use a prepared offline model or retry.');
         const data=await response.json();
         const value=data.responseData?.translatedText;
-        if(Number(data.responseStatus)!==200||data.quotaFinished===true||!value?.trim()||/MYMEMORY WARNING|INVALID (SOURCE|TARGET) LANGUAGE|QUERY LENGTH LIMIT|NO QUERY SPECIFIED/i.test(value))throw new Error('Online translator could not translate this pair or its free quota is exhausted. Try the local model.');
+        if(Number(data.responseStatus)!==200||data.quotaFinished===true||!value?.trim()||/MYMEMORY WARNING|INVALID (SOURCE|TARGET) LANGUAGE|QUERY LENGTH LIMIT|NO QUERY SPECIFIED/i.test(value))throw new Error('Online translator could not translate this pair or its free quota is exhausted. Use a prepared offline model or retry.');
         translated.push(decodeEntities(value.trim())+(/\s$/.test(part)?' ':''));
       } catch(error) {
         if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
-        if(timeout.signal.aborted)throw new Error('Online translation timed out. Try the local model or check your connection.');
+        if(timeout.signal.aborted)throw new Error('Online translation timed out. Check your connection or use a prepared offline model.');
+        if(error instanceof TypeError)throw new Error('Cannot reach the online translation service. Check your connection, try Safari, or use a prepared offline model.');
         throw error;
       } finally {clearTimeout(timer);signal?.removeEventListener('abort',cancel);}
     }

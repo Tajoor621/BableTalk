@@ -1,11 +1,11 @@
-import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-2';
-import { onlineTranslate } from './translation.mjs?v=20261221-2';
+import { tags, modelTags, languageName, phraseKeys, matchPhrase, ocrTags, speechTags, speechLocales } from './languages.mjs?v=20261221-3';
+import { onlineTranslate } from './translation.mjs?v=20261221-3';
 const $ = id => document.getElementById(id);
 const source = $('source'), target = $('target'), input = $('input'), output = $('output');
-let phrases = [], turns = [], busy = false, generation = 0, worker = null, task = null, nextId = 0;
+let phrases = [], turns = [], busy = false, interruptible = false, generation = 0, worker = null, task = null, nextId = 0;
 let translator = null, translatorKey = '', modelLoaded = false, recognizer = null, tesseract = null, ocrWorker = null;
 let ocrGeneration = 0;
-let speechWorker=null,speechTask=null,speechModelKey='',recording=null,translationPrepared=false,onlineController=null;
+let speechWorker=null,speechTask=null,speechModelKey='',recording=null,onlineController=null,speechReady=false;
 let lastRecord=null,lastTurnRecord=null;
 const ASR_LIMIT=60;
 const status = (message, error = false, model = false) => {
@@ -15,17 +15,38 @@ const status = (message, error = false, model = false) => {
   node.classList.toggle('error', error);
 };
 const storageKey = 'BableTalk:pins:v1';
-const locks = ['source','target','source-locale','target-locale','input','translate','translate-online','swap','swap-turn','prepare','prepare-ocr','prepare-speech','prepare-whisper','speech-engine','engine','camera','photo','document','recording','clear','mic','reverse','pin','add-turn','browser-mic','online-speech','turn-input','record-turn-a','record-turn-b','turn-a','turn-b','turn-online','turn-online-b','retry-record','retry-turn','clear-turns'];
-function setBusy(value) {
-  busy = value;
-  locks.forEach(id => { $(id).disabled = value; });
-  $('cancel').hidden = !value;
+const locks = ['source','target','source-locale','target-locale','input','translate','translate-offline','swap','swap-turn','prepare','prepare-ocr','prepare-speech','prepare-whisper','speech-engine','engine','camera','photo','document','recording','clear','mic','reverse','pin','add-turn','browser-mic','online-speech','turn-input','record-turn-a','record-turn-b','turn-a','turn-b','turn-offline','turn-offline-b','retry-record','retry-turn','clear-turns'];
+// Expensive downloads / transcription are optional and preemptible. Text input
+// and a new translation must remain usable even while a model is preparing.
+const interruptControls=new Set(['source','target','source-locale','target-locale','input','translate','translate-offline','swap','swap-turn','clear','mic','browser-mic','turn-input','record-turn-a','record-turn-b','turn-a','turn-b','turn-offline','turn-offline-b','retry-record','retry-turn']);
+function setBusy(value, canInterrupt=false) {
+  busy = value; interruptible=value&&canInterrupt;
+  locks.forEach(id => { $(id).disabled = value && !(interruptible&&interruptControls.has(id)); });
+  for(const id of ['cancel','cancel-main','cancel-turn']) $(id).hidden = !value;
   document.querySelectorAll('label.button').forEach(label=>label.classList.toggle('disabled',value));
 }
-async function run(fn, model = false) {
-  if (busy || recognizer || recording) return;
+function cancelOperation(message='Cancelled.') {
+  ++generation; ++ocrGeneration;
+  onlineController?.abort();onlineController=null;
+  if(task){const pending=task;task=null;releaseTranslationWorker();pending.reject(new Error('Cancelled.'));}
+  if(speechTask){const pending=speechTask;speechTask=null;releaseSpeechWorker();pending.reject(new Error('Cancelled.'));}
+  if(recording){
+    const capture=recording;capture.discard=true;
+    if(capture.recorder.state!=='inactive')capture.recorder.stop();
+    finishCapture(capture);
+  }
+  if(recognizer){const previous=recognizer;recognizer=null;previous.abort?.();$('browser-mic').textContent='Browser dictation';}
+  if(ocrWorker){void ocrWorker.terminate();ocrWorker=null;}
+  setBusy(false);status(message);status(message,false,true);
+}
+function interruptWork() {
+  if(busy&&interruptible){cancelOperation('Previous operation stopped.');return true;}
+  return !busy&&!recognizer&&!recording;
+}
+async function run(fn, model = false, optional = model) {
+  if (!interruptWork()) return;
   const op = ++generation;
-  setBusy(true);
+  setBusy(true,optional);
   status('', false, model);
   try { await fn(op); } catch (error) {
     if (op === generation) status(error?.message || String(error), true, model);
@@ -54,8 +75,8 @@ function updateTurnControls(){
   }
   $('turn-a').textContent='Translate '+languageName(source.value)+' → '+languageName(target.value);
   $('turn-b').textContent='Translate '+languageName(target.value)+' → '+languageName(source.value);
-  $('turn-online').textContent='Translate '+languageName(source.value)+' → '+languageName(target.value)+' online';
-  $('turn-online-b').textContent='Translate '+languageName(target.value)+' → '+languageName(source.value)+' online';
+  $('turn-offline').textContent='Translate '+languageName(source.value)+' → '+languageName(target.value)+' offline';
+  $('turn-offline-b').textContent='Translate '+languageName(target.value)+' → '+languageName(source.value)+' offline';
 }
 function readPins() {
   try {
@@ -127,13 +148,14 @@ function speak(text, tag,locale=tag) {
   utterance.onerror = e => { if (!['canceled','interrupted'].includes(e.error)) status('Speech playback failed: '+e.error,true); };
   speechSynthesis.speak(utterance);
 }
-async function browserEngine(a,b,op) {
+async function browserEngine(a,b,op,allowDownload=true) {
   if (!window.Translator?.availability || !window.Translator?.create) throw new Error('Built-in translation is unavailable. Prepare M2M100 or use the native app.');
   const key = a+':'+b;
   if (translator && key===translatorKey) return translator;
   const options={sourceLanguage:a,targetLanguage:b};
   const readiness=await window.Translator.availability(options);
   if (op!==generation) throw new Error('Cancelled.');
+  if (!allowDownload&&readiness!=='available') throw new Error('Built-in translator is not prepared for this pair. Choose an offline model or use Translate with internet.');
   if (readiness==='unavailable') throw new Error('Built-in translator does not support this pair. Try M2M100.');
   const result=await window.Translator.create({...options,monitor(monitor) {
     monitor.addEventListener('downloadprogress',e=>{ if(op===generation) status('Browser model download · '+Math.round(e.loaded*100)+'%',false,true); });
@@ -146,70 +168,75 @@ function modelRequest(type,payload={}) {
   return new Promise((resolve,reject)=>{
     if(task) { reject(new Error('Model is busy.')); return; }
     if(!worker) {
-      worker=new Worker('./model-worker.mjs?v=20261221-2',{type:'module'});
+      worker=new Worker('./model-worker.mjs?v=20261221-3',{type:'module'});
+      const activeWorker=worker;
       worker.onmessage=({data})=>{
-        if(data.type==='progress') { status(data.text,false,true);status(data.text);return; }
+        if(worker!==activeWorker)return;
+        if(data.type==='progress') { if(task){status(data.text,false,true);status(data.text+' · You can translate online without waiting.');}return; }
         if(!task || data.id!==task.id) return;
         const current=task; task=null;
         if(data.type==='error') current.reject(new Error(data.text));
-        else { modelLoaded=true; translationPrepared=true; current.resolve(data.text); }
+        else { modelLoaded=true;rememberReady('translation');current.resolve(data.text); }
       };
       worker.onerror=event=>{
+        if(worker!==activeWorker)return;
         const current=task; task=null; worker?.terminate(); worker=null; modelLoaded=false;
         current?.reject(new Error(event.message || 'Local model worker failed. Check connection, storage and memory.'));
       };
     }
     task={id:++nextId,resolve,reject};
-    worker.postMessage({id:task.id,type,...payload});
+    try{worker.postMessage({id:task.id,type,...payload});}catch(error){task=null;releaseTranslationWorker();reject(error);}
   });
 }
-async function prepareModel() {
-  if (!modelTags.includes(source.value) || !modelTags.includes(target.value)) throw new Error('M2M100 does not support this pair.');
+function rememberReady(key) {try{localStorage.setItem('BableTalk:prepared:'+key,'1');}catch{}}
+function wasPrepared(key) {try{return localStorage.getItem('BableTalk:prepared:'+key)==='1';}catch{return false;}}
+async function prepareModel(op) {
   releaseSpeechWorker();
-  status('Preparing the multilingual model. Keep this page open; the initial download is large.',false,true);
+  status('Preparing offline translation. You may stop this download with Cancel or Translate.',false,true);
   await modelRequest('prepare');
+  if(op!==generation)return;
   status('M2M100 loaded. Models are cached when browser storage permits; test with airplane mode.',false,true);
 }
-async function translateText(text,a,b,op,mode=$('engine').value) {
+// Ordinary Translate never starts a weight download. A known phrase works
+// without a connection; otherwise send only the explicitly submitted text.
+async function translateText(text,a,b,op,mode='auto') {
   text=text.trim();
   if(!text) throw new Error('Enter or import text first.');
   if(a===b) return {text,engine:'Same language'};
   const phrase=matchPhrase(phrases,text,a,b);
-  if((mode==='auto'||mode==='phrases')&&phrase) return {text:phrase,engine:'Offline preset phrase'};
-  if(mode==='phrases') throw new Error('No exact preset phrase. Choose a neural engine for free-form text.');
-  if(mode==='online'){
-    if(!navigator.onLine)throw new Error('Online translation requires a connection. Use Translate for the local model.');
+  if(phrase) return {text:phrase,engine:'Offline preset phrase'};
+  if(mode==='auto'&&navigator.onLine){
     const controller=new AbortController();onlineController=controller;
     try{
       const value=await onlineTranslate(text,a,b,{signal:controller.signal,onProgress:message=>{if(op===generation)status(message);}});
       return {text:value,engine:'MyMemory · online translation'};
     }finally{if(onlineController===controller)onlineController=null;}
   }
-  let browserError;
-  if(mode==='browser'||(mode==='auto'&&!translationPrepared)){
+  // Offline is explicit (or the device is disconnected). Only already available
+  // models may be used; model installation is handled by Prepare offline model.
+  const choice=$('engine').value;
+  if(choice==='phrases')throw new Error('No exact offline phrase. Connect to the internet and tap Translate, or prepare an offline model.');
+  if(choice==='browser'||choice==='auto'){
     try{
-      status('Checking browser translation support…');
-      const engine=await browserEngine(a,b,op);
+      const engine=await browserEngine(a,b,op,false);
       if(op!==generation)throw new Error('Cancelled.');
       const result=await engine.translate(text);
       if(!result?.trim())throw new Error('Built-in translation returned no text.');
       return {text:result,engine:'Browser built-in local translator'};
-    }catch(error){
-      if(mode==='browser'||op!==generation)throw error;
-      browserError=error;
-    }
+    }catch(error){if(op!==generation||choice==='browser')throw error;}
   }
-  if(!modelTags.includes(a)||!modelTags.includes(b))throw new Error((browserError?browserError.message+' ':'')+'The local multilingual model does not support this pair. Try Translate online.');
+  if(!modelTags.includes(a)||!modelTags.includes(b))throw new Error('The local multilingual model does not support this pair. Connect and use Translate.');
+  if(!modelLoaded&&(navigator.onLine||!wasPrepared('translation')))throw new Error('Offline model not ready. Use Translate with internet, or tap Prepare offline model below. No download was started.');
   if(op!==generation)throw new Error('Cancelled.');
   releaseSpeechWorker();
-  status(modelLoaded?'Translating locally…':'Loading M2M100. First use may download hundreds of MB; see progress below. Cancel or use Translate online for a quicker connection.');
+  status('Translating using the prepared local model…');
   try{
-    const value=await modelRequest('translate',{text,source:a,target:b});
+    const value=await modelRequest('translate',{text,source:a,target:b,offline:!navigator.onLine});
     if(op===generation)status('Local translation model ready.',false,true);
     return {text:value,engine:'M2M100 · local model'};
   }catch(error){
     if(op!==generation)throw error;
-    throw new Error('Local translation failed: '+error.message+'. Retry with a stable connection or use Translate online (if appropriate).');
+    throw new Error('Local translation failed: '+error.message+'. Reconnect and use Translate or prepare the offline model again.');
   }
 }
 async function getOcr() {
@@ -252,7 +279,7 @@ async function usePhoto(file,op) {
   } finally { if(ocrWorker===engine) {ocrWorker=null;await engine.terminate();} }
 }
 function releaseSpeechWorker() {
-  speechWorker?.terminate();speechWorker=null;speechModelKey='';
+  speechWorker?.terminate();speechWorker=null;speechModelKey='';speechReady=false;
 }
 function releaseTranslationWorker() {
   worker?.terminate();worker=null;modelLoaded=false;
@@ -265,22 +292,25 @@ function speechRequest(type, payload={}) {
     if(speechWorker&&speechModelKey!==quality)releaseSpeechWorker();
     if(!speechWorker){
       speechModelKey=quality;
-      speechWorker=new Worker('./speech-worker.mjs?v=20261221-2',{type:'module'});
+      speechWorker=new Worker('./speech-worker.mjs?v=20261221-3',{type:'module'});
+      const activeWorker=speechWorker;
       speechWorker.onmessage=({data})=>{
-        if(data.type==='progress'){status(data.text,false,true);status(data.text);return;}
+        if(speechWorker!==activeWorker)return;
+        if(data.type==='progress'){if(speechTask){status(data.text,false,true);status(data.text+' · Translate or Cancel to stop.');}return;}
         if(!speechTask||data.id!==speechTask.id)return;
         const pending=speechTask;speechTask=null;
         if(data.type==='error')pending.reject(new Error(data.text));
-        else{pending.resolve(data.text);}
+        else{speechReady=true;rememberReady('speech-'+quality);pending.resolve(data.text);}
       };
       speechWorker.onerror=e=>{
+        if(speechWorker!==activeWorker)return;
         const pending=speechTask;speechTask=null;releaseSpeechWorker();
         pending?.reject(new Error(e.message||'Local speech worker failed. Check browser memory and model availability.'));
       };
     }
     speechTask={id:++nextId,resolve,reject};
     const data={id:speechTask.id,type,quality,...payload};
-    speechWorker.postMessage(data,payload.samples?[payload.samples.buffer]:[]);
+    try{speechWorker.postMessage(data,payload.samples?[payload.samples.buffer]:[]);}catch(error){speechTask=null;releaseSpeechWorker();reject(error);}
   });
 }
 async function prepareWhisper(op) {
@@ -306,7 +336,7 @@ async function audioSamples(blob) {
 }
 async function transcribeAudio(file,op,tag=source.value,destination='input') {
   if(!speechTags.includes(tag))throw new Error('Whisper speech is unavailable for the selected language.');
-  status('Decoding audio and preparing speech model if needed…');
+  status('Decoding audio and transcribing. First speech-model preparation may take time; Translate or Cancel will stop it.');
   const samples=await audioSamples(file);
   if(op!==generation)return;
   const result=await speechRequest('transcribe',{language:tag,samples});
@@ -325,7 +355,7 @@ function finishCapture(capture) {
 }
 async function localDictate(buttonId='mic',direction='a') {
   if(recording){if(recording.buttonId===buttonId&&recording.recorder.state!=='inactive')recording.recorder.stop();return;}
-  if(busy||recognizer)return;
+  if(!interruptWork())return;
   const conversation=buttonId!=='mic';
   const tag=conversation&&direction==='b'?target.value:source.value;
   if(!speechTags.includes(tag)){status('Whisper speech is unavailable for this language.',true);return;}
@@ -352,7 +382,8 @@ async function localDictate(buttonId='mic',direction='a') {
         if(conversation)lastTurnRecord=item;else lastRecord=item;
         $(conversation?'turn-audio':'record-audio').src=item.url;
         $(conversation?'turn-preview':'record-preview').hidden=false;
-        void run(op2=>transcribeAudio(blob,op2,tag,conversation?'turn':'input'));
+        if(speechReady&&speechModelKey===$('speech-engine').value)void run(op2=>transcribeAudio(blob,op2,tag,conversation?'turn':'input'),false,true);
+        else status('Recording ready. Play it back or tap Transcribe recording to prepare the speech model. You can still type and translate immediately.');
       }
     };
     recorder.start();
@@ -376,8 +407,8 @@ async function prepareSpeech() {
   status('Local speech pack ready. Test in airplane mode.',false,true);
 }
 function dictate() {
-  if(busy) return;
   if(recognizer) {recognizer.stop();return;}
+  if(!interruptWork())return;
   const Recognition=recognitionClass();
   if(!Recognition) {status('Speech recognition is not available in this browser.',true);return;}
   stopSpeech();
@@ -387,17 +418,17 @@ function dictate() {
   if('processLocally' in recognition) recognition.processLocally=!online;
   recognizer=recognition;
   const originalSource=source.value;
-  locks.forEach(id=>$(id).disabled=true);
+  setBusy(true);
   $('browser-mic').disabled=false;
   $('browser-mic').textContent='Stop dictation';
   recognition.onresult=e=>{ if(recognizer===recognition&&source.value===originalSource){newInput(Array.from(e.results).map(r=>r[0].transcript).join(' '));status('Review the recognised words.');} };
-  recognition.onerror=e=>status('Speech recognition: '+e.error+'. Local speech may require a downloaded pack.',true);
-  function done(){ if(recognizer===recognition)recognizer=null; setBusy(false); $('browser-mic').textContent='Browser dictation'; }
+  recognition.onerror=e=>{if(recognizer===recognition)status('Speech recognition: '+e.error+'. Local speech may require a downloaded pack.',true);};
+  function done(){if(recognizer!==recognition)return;recognizer=null;setBusy(false);$('browser-mic').textContent='Browser dictation';}
   recognition.onend=done;
   try {recognition.start();status(online?'Listening using browser-managed speech…':'Listening on this device…');} catch(e){done();status(e.message,true);}
 }
 function swap(useTranslation) {
-  if(busy || recognizer || recording) return;
+  if(!interruptWork())return;
   const a=source.value,b=target.value,old=output.value;
   selectPair(b,a); newInput(useTranslation ? old||input.value : ''); status('');
 }
@@ -409,17 +440,17 @@ for(const tag of [...['ps','ur','ar','fa','en'],...tags.filter(t=>!['ps','ur','a
   for(const select of [source,target]) { const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);select.append(option); }
 }
 selectPair('en','ur');
-for(const select of [source,target]) select.onchange=()=>{clearOutput();updatePair();status('');};
-input.oninput=clearOutput;
+for(const select of [source,target]) select.onchange=()=>{if(busy&&interruptible)cancelOperation();clearOutput();updatePair();status('');};
+input.oninput=()=>{if(busy&&interruptible)cancelOperation('Previous operation stopped. Ready to translate.');clearOutput();};
+$('turn-input').oninput=()=>{if(busy&&interruptible)cancelOperation('Previous operation stopped. Ready to translate.');};
 $('swap').onclick=()=>swap(true);$('swap-turn').onclick=()=>swap(false);
-$('clear').onclick=()=>{newInput('');status('');};
-function translateMain(mode) {
-  return run(async op=>{clearOutput();const result=await translateText(input.value,source.value,target.value,op,mode);if(op===generation){output.value=result.text;status(result.engine+' · review the translation.');}});
+$('clear').onclick=()=>{if(!interruptWork())return;newInput('');status('');};
+function translateMain(mode='auto') {
+  return run(async op=>{clearOutput();const result=await translateText(input.value,source.value,target.value,op,mode);if(op===generation){output.value=result.text;status(result.engine+' · review the translation.');}},false,true);
 }
 $('translate').onclick=()=>translateMain();
-$('translate-online').onclick=()=>translateMain('online');
-async function translateTurn(direction,mode){
-  if(busy||recognizer||recording)return;
+$('translate-offline').onclick=()=>translateMain('offline');
+async function translateTurn(direction,mode='auto'){
   await run(async op=>{
     const text=$('turn-input').value.trim();
     if(!text)throw new Error('Type or record a conversation message first.');
@@ -429,47 +460,37 @@ async function translateTurn(direction,mode){
     turns.push({source:a,target:b,input:text,output:result.text});renderTurns();
     $('turn-input').value='';updateTurnControls();
     status('Conversation turn added · '+result.engine+'.');
-  });
+  },false,true);
 }
 $('turn-a').onclick=()=>translateTurn('a');
 $('turn-b').onclick=()=>translateTurn('b');
-$('turn-online').onclick=()=>translateTurn('a','online');
-$('turn-online-b').onclick=()=>translateTurn('b','online');
-$('retry-record').onclick=()=>{if(lastRecord)void run(op=>transcribeAudio(lastRecord.blob,op,source.value,'input'));};
-$('retry-turn').onclick=()=>{if(lastTurnRecord)void run(op=>transcribeAudio(lastTurnRecord.blob,op,lastTurnRecord.tag,'turn'));};
+$('turn-offline').onclick=()=>translateTurn('a','offline');
+$('turn-offline-b').onclick=()=>translateTurn('b','offline');
+$('retry-record').onclick=()=>{if(lastRecord)void run(op=>transcribeAudio(lastRecord.blob,op,lastRecord.tag,'input'),false,true);};
+$('retry-turn').onclick=()=>{if(lastTurnRecord)void run(op=>transcribeAudio(lastTurnRecord.blob,op,lastTurnRecord.tag,'turn'),false,true);};
 $('record-turn-a').onclick=()=>localDictate('record-turn-a','a');
 $('record-turn-b').onclick=()=>localDictate('record-turn-b','b');
-$('reverse').onclick=()=>run(async op=>{const row=currentRow(),result=await translateText(row.output,row.target,row.source,op);if(op===generation){$('back-text').textContent=result.text;$('reverse-result').hidden=false;status('Reverse translation is only a review aid.');}});
+$('reverse').onclick=()=>run(async op=>{const row=currentRow(),result=await translateText(row.output,row.target,row.source,op);if(op===generation){$('back-text').textContent=result.text;$('reverse-result').hidden=false;status('Reverse translation is only a review aid.');}},false,true);
 $('prepare').onclick=()=>run(async op=>{
   const choice=$('engine').value;
-  if(choice==='phrases') {status('Preset phrasebook requires no model.',false,true);return;}
-  if(choice==='model') {await prepareModel();return;}
-  if(source.value===target.value){status('Select two different languages to prepare a pair.',false,true);return;}
-  try {await browserEngine(source.value,target.value,op);status('Browser language pair ready. Verify offline.',false,true);}
-  catch(error){if(choice==='auto'&&op===generation){await prepareModel();return;}throw error;}
+  if(choice==='phrases'){status('Preset phrasebook requires no download.',false,true);return;}
+  if(choice==='browser'){
+    if(source.value===target.value)throw new Error('Select two different languages.');
+    await browserEngine(source.value,target.value,op,true);
+    status('Browser language pair ready. Verify offline.',false,true);return;
+  }
+  await prepareModel(op);
 },true);
 $('prepare-ocr').onclick=()=>run(async op=>{const engine=await createOcr(source.value,op);try{status('Photo OCR prepared for '+languageName(source.value)+'. Verify offline.',false,true);}finally{if(ocrWorker===engine){ocrWorker=null;await engine.terminate();}}},true);
 $('prepare-speech').onclick=()=>run(prepareSpeech,true);
 $('prepare-whisper').onclick=()=>run(prepareWhisper,true);
 $('persist').onclick=()=>run(async()=>{const granted=await navigator.storage?.persist?.();const estimate=await navigator.storage?.estimate?.();status((granted?'Persistent storage granted.':'Browser may evict files.')+(estimate?' Approx. '+Math.round((estimate.quota-estimate.usage)/1024/1024)+' MB free for this site.':''),false,true);},true);
-$('cancel').onclick=()=>{
-  ++generation; ++ocrGeneration;onlineController?.abort();onlineController=null;
-  task?.reject(new Error('Cancelled.'));task=null;
-  speechTask?.reject(new Error('Cancelled.'));speechTask=null;releaseSpeechWorker();
-  if(recording){
-    const capture=recording;capture.discard=true;
-    if(capture.recorder.state!=='inactive')capture.recorder.stop();
-    finishCapture(capture);
-  }
-  worker?.terminate();worker=null;modelLoaded=false;
-  if(ocrWorker){void ocrWorker.terminate();ocrWorker=null;}
-  setBusy(false);status('Cancelled.');status('Cancelled.',false,true);
-};
-for(const id of ['photo','camera']) $(id).onchange=()=>{const file=$(id).files[0];$(id).value='';void run(op=>usePhoto(file,op));};
+for(const id of ['cancel','cancel-main','cancel-turn']) $(id).onclick=()=>cancelOperation();
+for(const id of ['photo','camera']) $(id).onchange=()=>{const file=$(id).files[0];$(id).value='';void run(op=>usePhoto(file,op),false,true);};
 $('document').onchange=()=>{const file=$('document').files[0];$('document').value='';void run(async op=>{if(!file)return;if(file.size>262144)throw new Error('Choose a text file up to 256 KB.');const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(op!==generation)return;if(Array.from(text).length>4000)throw new Error('Use a text excerpt of up to 4,000 characters.');newInput(text);status('Text imported.');});};
 $('mic').onclick=()=>void localDictate();
 $('browser-mic').onclick=dictate;
-$('recording').onchange=()=>{const file=$('recording').files[0];$('recording').value='';if(file)void run(op=>transcribeAudio(file,op));};
+$('recording').onchange=()=>{const file=$('recording').files[0];$('recording').value='';if(file)void run(op=>transcribeAudio(file,op),false,true);};
 $('stop-speech').onclick=stopSpeech;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden && recording){const capture=recording;capture.discard=true;if(capture.recorder.state!=='inactive')capture.recorder.stop();}
@@ -482,7 +503,7 @@ $('pin').onclick=()=>run(async()=>{const row=currentRow();let pins=readPins().fi
 $('add-turn').onclick=()=>{if(busy||recognizer||recording)return;try{turns.push(currentRow());renderTurns();status('Turn added. Use Reply in other language.');}catch(e){status(e.message,true);}};
 $('clear-turns').onclick=()=>{turns=[];renderTurns();};$('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');};
 $('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261221-2').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
+fetch('../src/translate/phrases.json?v=20261221-3').then(response=>{if(!response.ok)throw new Error('Phrasebook failed to load.');return response.json();}).then(value=>{phrases=value;renderPhrases();}).catch(error=>status(error.message,true));
 function network(){ $('network').textContent=navigator.onLine?'Device online':'Offline'; }
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;
@@ -494,5 +515,5 @@ if('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(controlled)status('BableTalk has an update. Reload after finishing your current work.',false,true);
   });
-  navigator.serviceWorker.register('../sw.js?v=20261221-2',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
+  navigator.serviceWorker.register('../sw.js?v=20261221-3',{updateViaCache:'none'}).catch(e=>status('Offline shell setup failed: '+e.message,true,true));
 }
