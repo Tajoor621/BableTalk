@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261222-1">
+<link rel="manifest" href="../site.webmanifest?v=20261222-2">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261222-1">
+<link rel="stylesheet" href="styles.css?v=20261222-2">
 <title>BableTalk · Translate</title>
 </head>
 <body>
@@ -24,7 +24,7 @@
     </div>
     <div class="small-actions locale-bar"><label>Speaking region <select id="source-locale" aria-label="Source speaking region"></select></label><label>Listening region <select id="target-locale" aria-label="Target speaking region"></select></label></div>
     <p class="hint">Region preferences guide supported browser speech and voices. Neural text translation and Whisper use the base language, not a dialect-specific model.</p>
-    <div class="speech-settings"><label><input type="checkbox" id="auto-voice-translation" checked> Translate recognized speech automatically</label><div class="small-actions"><label>Voice translation mode<select id="voice-translation-mode"><option value="auto">Online or preset phrase</option><option value="offline">Offline only</option></select></label><label>Local recognition model<select id="speech-engine"><option value="tiny" selected>Whisper Tiny — faster, smaller</option><option value="base">Whisper Base — higher quality</option></select></label></div><p class="hint">Applies to both translator and conversation. Record &amp; transcribe uses Whisper locally (first use downloads a model). Speak (browser) can send audio to the browser speech service. Automatic online translation sends recognized text to MyMemory.</p></div>
+    <div class="speech-settings"><label><input type="checkbox" id="auto-voice-translation" checked> Translate recognized speech automatically</label><div class="small-actions"><label>Voice translation mode<select id="voice-translation-mode"><option value="auto">Online or preset phrase</option><option value="offline">Offline only</option></select></label><label>Local recognition model<select id="speech-engine"><option value="tiny" selected>Whisper Tiny — faster, less accurate</option><option value="base">Whisper Base — higher accuracy</option></select></label></div><p class="hint">Applies to both translator and conversation. Record &amp; transcribe uses Whisper locally (first use downloads a model). Speak (browser) can send audio to the browser speech service. Automatic online translation sends recognized text to MyMemory.</p></div>
     <p class="hint" id="quick-mode"><strong>Quick translation:</strong> tap Translate for an instant preset or online request. No model download.</p><div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
         <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record &amp; transcribe</button><button id="browser-mic">Speak &amp; translate (browser)</button><label class="button" for="recording">Audio file</label><input type="file" id="recording" accept="audio/*,video/*" hidden><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
@@ -61,7 +61,7 @@
     <label>Offline engine<select id="engine"><option value="auto">Automatic — prepared local engines only</option><option value="browser">Browser built-in translator</option><option value="model">M2M100 multilingual model</option><option value="phrases">Offline preset phrases only</option></select></label>
     <div class="small-actions"><button id="prepare">Prepare offline model</button><button id="prepare-ocr">Prepare photo OCR</button><button id="prepare-whisper">Prepare Whisper speech</button><button id="persist">Keep offline files</button><button id="cancel" hidden>Cancel operation</button></div>
     <p id="model-status" role="status"></p>
-    <details><summary>Speech recognition and privacy</summary><p>Recordings stop after one minute and can be replayed during this session only. Recording automatically starts transcription; a failed transcription can be retried. Whisper Tiny is smaller for mobile devices; Base requires more memory. Browser speech availability and accuracy depend on the device and selected language.</p><div class="small-actions"><button id="prepare-speech">Prepare browser local speech pack</button></div></details>
+    <details><summary>Speech recognition and privacy</summary><p>Recordings stop after one minute and can be replayed during this session only. Recording automatically starts transcription; a failed transcription can be retried. Whisper Tiny is smaller for mobile devices but may mishear words, especially regional accents. Try Base for better accuracy; it requires more memory and a larger download. Browser speech availability and accuracy depend on the device and selected language.</p><div class="small-actions"><button id="prepare-speech">Prepare browser local speech pack</button></div></details>
   </section>
   <section class="workspace" aria-label="Pinned translations">
     <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
@@ -69,5 +69,5 @@
   <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261222-1"></script>
+<script type="module" src="app.mjs?v=20261222-2"></script>
 </body></html>

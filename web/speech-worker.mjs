@@ -1,4 +1,4 @@
-import { speechTags } from './languages.mjs?v=20261222-1';
+import { speechTags } from './languages.mjs?v=20261222-2';
 let pipelinePromise;
 async function prepare(quality) {
   if (!pipelinePromise) pipelinePromise=(async()=>{
