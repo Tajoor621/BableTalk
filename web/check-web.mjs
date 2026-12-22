@@ -78,8 +78,8 @@ test('release-versioned app, imports, manifest and cache keys agree',()=>{
   const app=readFileSync(new URL('app.mjs',import.meta.url),'utf8');
   const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
   const version=html.match(/app\.mjs\?v=([^"]+)/)[1];
-  for(const path of ['web/app.mjs','web/languages.mjs','web/translation.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/styles.css','src/translate/phrases.json'])assert.ok(shell.includes(path+'?v='+version),path);
-  for(const path of ['languages.mjs','translation.mjs','model-worker.mjs','speech-worker.mjs','sw.js'])assert.ok(app.includes(path+'?v='+version),path);
+  for(const path of ['web/app.mjs','web/languages.mjs','web/translation.mjs','web/operations.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/styles.css','src/translate/phrases.json'])assert.ok(shell.includes(path+'?v='+version),path);
+  for(const path of ['languages.mjs','translation.mjs','operations.mjs','model-worker.mjs','speech-worker.mjs','sw.js'])assert.ok(app.includes(path+'?v='+version),path);
   assert.ok(JSON.parse(readFileSync(new URL('../site.webmanifest',import.meta.url),'utf8')).start_url.endsWith('?v='+version));
 });
 
@@ -93,4 +93,42 @@ test('reject fuzzy memory and select exact neural translation rather than alteri
   assert.equal(selectExactTranslation(data,original),expected);
   assert.throws(()=>selectExactTranslation({...data,matches:[data.matches[0]]},original),/only similar sentences/);
   assert.throws(()=>selectExactTranslation({...data,matches:[]},original),/No exact-source/);
+});
+
+import {JobHub,SerialQueue,abortable} from './operations.mjs';
+test('main, conversation and preparation are independent; stale completion cannot cancel new work',()=>{
+  const hub=new JobHub();
+  const a=hub.start('main'),b=hub.start('turn'),c=hub.start('models');
+  assert.ok(a.current()&&b.current()&&c.current());
+  const next=hub.start('main');
+  assert.ok(a.signal.aborted&&next.current()&&b.current()&&c.current());
+  assert.equal(hub.finish(a),false);
+  assert.equal(hub.active('main'),next);
+  hub.cancel('turn');
+  assert.ok(b.signal.aborted&&next.current()&&c.current());
+  assert.equal(hub.finish(next),true);
+  assert.ok(c.current());
+});
+test('heavy engines are serialized and cancellation releases the queue',async()=>{
+  const hub=new JobHub(),queue=new SerialQueue(),events=[];
+  const first=hub.start('models'),second=hub.start('main'),third=hub.start('turn');
+  let release;
+  const gate=new Promise(r=>release=r);
+  const a=queue.run(first,async()=>{events.push('first');await gate;});
+  const b=queue.run(second,()=>events.push('second'));
+  const c=queue.run(third,()=>events.push('third'));
+  const reject=assert.rejects(b,{name:'AbortError'});
+  hub.cancel('main');
+  await Promise.resolve();
+  assert.deepEqual(events,['first']);
+  release();await Promise.all([a,reject,c]);
+  assert.deepEqual(events,['first','third']);
+});
+test('timed out or aborted external operations reject without poisoning later operations',async()=>{
+  await assert.rejects(abortable(new Promise(()=>{}),null,5),/timed out/);
+  const controller=new AbortController();
+  const job=abortable(new Promise(()=>{}),controller.signal,1000);
+  controller.abort();
+  await assert.rejects(job,{name:'AbortError'});
+  assert.equal(await abortable(Promise.resolve('ready'),null,1000),'ready');
 });

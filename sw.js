@@ -1,9 +1,9 @@
 /* eslint-env serviceworker */
 /* BableTalk's offline web app. Never cache user text, audio or image input. */
-const SHELL = 'babletalk-shell-v7';
+const SHELL = 'babletalk-shell-v8';
 const RUNTIME = 'babletalk-runtime-v1';
 const root = new URL('./', self.location.href);
-const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261221-5','web/','web/?v=20261221-5','web/index.html','web/styles.css?v=20261221-5','web/app.mjs?v=20261221-5','web/model-worker.mjs?v=20261221-5','web/speech-worker.mjs?v=20261221-5','web/languages.mjs?v=20261221-5','web/translation.mjs?v=20261221-5','src/translate/phrases.json?v=20261221-5'];
+const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261222-1','web/','web/?v=20261222-1','web/index.html','web/styles.css?v=20261222-1','web/app.mjs?v=20261222-1','web/model-worker.mjs?v=20261222-1','web/speech-worker.mjs?v=20261222-1','web/languages.mjs?v=20261222-1','web/translation.mjs?v=20261222-1','web/operations.mjs?v=20261222-1','src/translate/phrases.json?v=20261222-1'];
 const shellUrls = new Set(files.map(path => new URL(path, root).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...shellUrls])).then(()=>self.skipWaiting()));
@@ -34,7 +34,7 @@ self.addEventListener('fetch', event => {
   if (request.mode==='navigate' && url.origin===root.origin && url.pathname.startsWith(root.pathname)) {
     event.respondWith((async()=>{
       try {const response=await fetch(request,{cache:'no-cache'});if(response.ok)return response;throw new Error('Navigation failed');}
-      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261221-5',root).href) || Response.error();}
+      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261222-1',root).href) || Response.error();}
     })());
   } else if (shellUrls.has(url.href)) {
     event.respondWith((async()=>{

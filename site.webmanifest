@@ -2,7 +2,7 @@
   "name": "BableTalk",
   "short_name": "BableTalk",
   "description": "On-device text, voice, photo and face-to-face translation.",
-  "start_url": "/BableTalk/web/?v=20261221-5",
+  "start_url": "/BableTalk/web/?v=20261222-1",
   "scope": "/BableTalk/",
   "display": "standalone",
   "background_color": "#f3efe6",
@@ -32,7 +32,7 @@
   "shortcuts": [
     {
       "name": "Translate",
-      "url": "/BableTalk/web/?v=20261221-5",
+      "url": "/BableTalk/web/?v=20261222-1",
       "icons": [
         {
           "src": "/BableTalk/assets/icon-192.png",

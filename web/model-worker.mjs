@@ -1,4 +1,4 @@
-import { modelTags, textChunks } from './languages.mjs?v=20261221-5';
+import { modelTags, textChunks } from './languages.mjs?v=20261222-1';
 let loading = null;
 async function prepare() {
   if (!loading) loading = (async () => {
@@ -6,6 +6,7 @@ async function prepare() {
     env.allowLocalModels = false;
     env.useBrowserCache = true;
     env.backends.onnx.wasm.numThreads = 1;
+    env.backends.onnx.wasm.proxy = false;
     return pipeline('translation', 'Xenova/m2m100_418M', {
       revision: '9c374f0b7aca709787cea97b047bfbbd1559d177',
       dtype: 'q8',

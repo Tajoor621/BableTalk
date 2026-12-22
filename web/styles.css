@@ -13,3 +13,11 @@
 audio{display:block;max-width:100%;width:100%;margin:.5rem 0}
 #turn-input{border:1px solid var(--line);border-radius:8px;padding:.6rem}
 #turn-preview,#record-preview{margin:.8rem 0}
+.workspace-nav{margin:1rem 0}.workspace-nav a{flex:1;white-space:nowrap;font-size:.85rem}
+.speech-settings{padding:.85rem;border:1px solid var(--line);border-radius:10px;background:#f7fbfa;margin-bottom:.8rem}
+.speech-settings input{accent-color:var(--accent);width:1.1rem;height:1.1rem;vertical-align:middle}
+.speech-settings .small-actions label{flex:1;min-width:140px;font-size:.85rem}
+.speech-settings select{display:block;width:100%;margin-top:4px}
+.speech-settings .hint{margin:.65rem 0 0}
+.conversation-actions{flex-wrap:wrap}.conversation-actions button{min-width:125px;overflow-wrap:anywhere}
+#turn-status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}
