@@ -219,16 +219,26 @@ test('real default navigator and global fetch contract does not expose text',asy
 });
 
 import {OfflineDictionary} from './dictionary.mjs';
-import {decodeText,splitImportText,scaledPhotoDimensions,validatePhoto,wordXml} from './imports.mjs';
+import {decodeText,splitImportText,scaledPhotoDimensions,validatePhoto,wordXml,importKind} from './imports.mjs';
 import {deflateRawSync} from 'node:zlib';
-test('222 trilingual presets and complete known sentences work bidirectionally without a model',()=>{
+test('340 trilingual presets and complete known sentences work bidirectionally without a model',()=>{
   const trio=phrases.filter(p=>p.eng&&p.urd&&p.pus);
-  assert.equal(trio.length,222);
+  assert.equal(trio.length,340);
+  assert.equal(phrases.reduce((n,row)=>n+Object.values(row.aliases||{}).flat().length,0),93);
+  for(const row of trio)for(const [from,fromKey] of [['en','eng'],['ur','urd'],['ps','pus']])
+    for(const [to,toKey] of [['en','eng'],['ur','urd'],['ps','pus']])
+      if(from!==to)assert.equal(matchPhrase(phrases,row[fromKey],from,to),row[toKey],row.eng+' '+from+'→'+to);
   assert.equal(matchPhrase(phrases,'  Good morning!  ','en','ps'),'سهار مو پخیر');
   assert.equal(matchPhrase(phrases,'آپ کا نام کیا ہے؟','ur','ps'),'ستاسو نوم څه دی؟');
   assert.equal(matchPhrase(phrases,'پانی','ur','ps'),'اوبه');
   assert.equal(matchPhrase(phrases,'زه ښه یم، مننه','ps','en'),'I am fine, thank you');
   assert.equal(matchPhrase(phrases,'Good morning. How are you?','en','ur'),'صبح بخیر آپ کیسے ہیں؟');
+  assert.equal(matchPhrase(phrases,'سلامونه','ps','en'),'Hello');
+  assert.equal(matchPhrase(phrases,'Aap kaise hain?','ur','ps'),'تاسو څنګه یاست؟');
+  assert.equal(matchPhrase(phrases,"I'm sorry",'en','ur'),'مجھے افسوس ہے');
+  assert.equal(matchPhrase(phrases,'Where shall we meet?','en','ps'),'موږ چېرته سره ووینو؟');
+  assert.equal(matchPhrase(phrases,'میں راستے میں ہوں','ur','ps'),'زه په لاره کې یم');
+  assert.equal(matchPhrase(phrases,'ستاسو پیغام مې ترلاسه کړ','ps','en'),'I received your message');
   assert.equal(matchPhrase(phrases,'Good morning. An unknown complex sentence.','en','ur'),null);
   assert.equal(matchPhrase([{eng:'bank',urd:'کنارہ'},{eng:'bank',urd:'بینک'}],'bank','en','ur'),null);
 });
@@ -295,4 +305,11 @@ test('file input controls remain real actionable system file pickers',()=>{
     assert.match(tag,/aria-label=/);
   }
   assert.match(html,/<input[^>]*id="camera"[^>]*capture="environment"/);
+});
+
+test('universal file picker recognizes iOS filenames without MIME and rejects unknown formats',()=>{
+  for(const [name,type,expected] of [['photo.HEIC','','photo'],['photo.JPG','application/octet-stream','photo'],['note.docx','','document'],['scan.PDF','','document'],['message.txt','','document'],['voice.m4a','','audio'],['video.MOV','','audio'],['clipboard','image/png','photo']]){
+    assert.equal(importKind({name,type}),expected,name);
+  }
+  assert.throws(()=>importKind({name:'malware.exe',type:'application/octet-stream'}),/Unsupported file type/);
 });

@@ -37,3 +37,12 @@ label.file-button:focus-within{outline:3px solid #6bcbbd;outline-offset:2px}
 #dictionary-results .entry button{justify-self:stretch}
 #phrase-count,#dictionary-status{min-height:1.1rem}
 @media(max-width:720px){.workspace-nav a{flex-basis:44%;}.small-actions .file-button{min-height:44px}}
+
+#camera-panel{margin:.75rem 0;border:1px solid var(--line);border-radius:10px;padding:.6rem}
+#camera-video{display:block;width:100%;max-height:40vh;background:#182536;border-radius:6px;object-fit:contain}
+#camera-panel .small-actions{margin-top:.5rem}
+#import-options{margin-top:.75rem}
+.visible-file{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:.5rem 0;font:inherit;border:1px solid var(--line);border-radius:8px;padding:.25rem}
+.visible-file::file-selector-button{min-height:38px;font:inherit;cursor:pointer}
+#file-drop{padding:.8rem;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}
+#file-drop.drag-over{background:#dbf4ef;border-color:var(--accent)}

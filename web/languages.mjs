@@ -21,10 +21,15 @@ function phraseIndex(rows,source,target){
   if(indexes.has(key))return indexes.get(key);
   const index=new Map();
   for(const row of rows){
-    const from=normalizeLookup(row[phraseKeys[source]]),to=row[phraseKeys[target]];
-    if(!from||!to)continue;
-    if(index.has(from)&&normalizeLookup(index.get(from))!==normalizeLookup(to))index.set(from,null);
-    else if(!index.has(from))index.set(from,to);
+    const original=row[phraseKeys[source]],to=row[phraseKeys[target]];
+    if(!original||!to)continue;
+    // Curated spelling, colloquial and Roman-script variants map to the
+    // canonical target; a collision remains ambiguous instead of guessing.
+    for(const variant of [original,...(row.aliases?.[phraseKeys[source]]||[])]){
+      const from=normalizeLookup(variant);if(!from)continue;
+      if(index.has(from)&&normalizeLookup(index.get(from))!==normalizeLookup(to))index.set(from,null);
+      else if(!index.has(from))index.set(from,to);
+    }
   }
   indexes.set(key,index);return index;
 }

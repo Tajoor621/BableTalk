@@ -81,8 +81,9 @@ def image_bytes(page, text, rtl=False):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'),
-      headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-    ctx=browser.new_context(viewport={'width':390,'height':844}, service_workers='block')
+      headless=True,args=['--no-sandbox','--disable-dev-shm-usage',
+                          '--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
+    ctx=browser.new_context(viewport={'width':390,'height':844}, service_workers='block', permissions=['camera'])
     if os.environ.get('BABLETALK_TEST_CURL_CDN'):
         ctx.route('https://cdn.jsdelivr.net/npm/**', route_cdn)
     page=ctx.new_page()
@@ -91,7 +92,48 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
-    expect(page.locator('#phrase-count')).to_contain_text('222 offline entries')
+    expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
+    expect(page.locator('#build-version')).to_have_text('20261224-6')
+    # The native visible, unfiltered picker accepts files without a declared MIME.
+    page.locator('#import-options summary').click()
+    upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
+    expect(page.locator('#input')).to_have_value('Where shall we meet?')
+    page.locator('#translate-offline').click()
+    expect(page.locator('#output')).to_have_value('ہم کہاں ملیں؟')
+    upload(page,'any-file','invalid.exe','application/octet-stream',b'binary')
+    expect(page.locator('#import-status')).to_contain_text('Unsupported file type')
+    page.locator('#file-drop').evaluate("(el)=>{const dt=new DataTransfer();dt.items.add(new File(['Good morning'],'dropped.txt',{type:'text/plain'}));el.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));}")
+    expect(page.locator('#input')).to_have_value('Good morning')
+    # Actual getUserMedia stream (Chromium's fake device), not a mocked API.
+    page.locator('#live-camera').click()
+    expect(page.locator('#camera-capture')).to_be_enabled(timeout=20000)
+    page.wait_for_function("document.querySelector('#camera-video').videoWidth > 0")
+    page.evaluate("window.testCameraTrack=document.querySelector('#camera-video').srcObject.getVideoTracks()[0]")
+    page.locator('#camera-close').click()
+    expect(page.locator('#camera-panel')).to_be_hidden()
+    assert page.evaluate("window.testCameraTrack.readyState==='ended'")
+    # Denied permission is visible, and retry with a late permission response
+    # cannot leak a camera stream after the user closes the panel.
+    page.evaluate("()=>{window.realGUM=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('denied','NotAllowedError'));}")
+    page.locator('#live-camera').click()
+    expect(page.locator('#import-status')).to_contain_text('permission denied')
+    expect(page.locator('#camera-panel')).to_be_hidden()
+    page.evaluate("()=>{navigator.mediaDevices.getUserMedia=async opts=>{await new Promise(r=>setTimeout(r,500)); const stream=await window.realGUM(opts);window.lateTrack=stream.getVideoTracks()[0];return stream;};}")
+    page.locator('#live-camera').click()
+    page.locator('#camera-close').click()
+    page.wait_for_function("window.lateTrack?.readyState==='ended'",timeout=10000)
+    expect(page.locator('#camera-panel')).to_be_hidden()
+    page.evaluate("()=>{navigator.mediaDevices.getUserMedia=window.realGUM;}")
+    page.locator('#live-camera').click()
+    expect(page.locator('#camera-capture')).to_be_enabled(timeout=20000)
+    page.wait_for_function("document.querySelector('#camera-video').videoWidth > 0")
+    page.evaluate("window.testCameraTrack=document.querySelector('#camera-video').srcObject.getVideoTracks()[0]")
+    page.locator('#camera-capture').click()
+    expect(page.locator('#camera-panel')).to_be_hidden()
+    assert page.evaluate("window.testCameraTrack.readyState==='ended'")
+    # Fake video need not contain readable text; verify it reaches the real OCR.
+    page.wait_for_function("['Reading photo text','Photo text recognized','No readable text found'].some(s=>document.querySelector('#import-status').textContent.includes(s))",timeout=180000)
+    # A new document cancels this main job without leaving the camera running.
     upload(page,'document','hello.txt','text/plain','Good morning'.encode())
     expect(page.locator('#input')).to_have_value('Good morning')
     page.locator('#translate-offline').click()
@@ -129,6 +171,10 @@ with sync_playwright() as pw:
     expect(page.locator('#input')).to_have_value('Good morning')
     page.locator('#translate-offline').click()
     expect(page.locator('#output')).to_have_value('سهار مو پخیر')
+    # Pasted photo, local extraction with the actual engine.
+    page.locator('#input').evaluate("""(el,b64)=>{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const dt=new DataTransfer();dt.items.add(new File([bytes],'pasted.jpg',{type:'image/jpeg'}));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));}""",base64.b64encode(jpg).decode())
+    expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
+    expect(page.locator('#input')).to_have_value('Good morning')
     upload(page,'camera','greeting-camera.jpg','image/jpeg',jpg)
     expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
     expect(page.locator('#input')).to_have_value('Good morning')
@@ -140,17 +186,17 @@ with sync_playwright() as pw:
         expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
         actual=page.locator('#input').input_value()
         print(f'{tag} real OCR diagnostic: {actual!r} (sample {text!r})',flush=True)
-        assert actual.strip(),actual
+        assert actual.strip()==text,actual
     assert not [u for u in requests if 'mymemory.translated.net' in u]
     assert not errors,errors
-    print('PASS: real system file pickers, UTF text and DOCX, actual PDF.js extraction, real English/Urdu/Pashto Tesseract OCR and camera-picker path, recovery and local-only translation.',flush=True)
+    print('PASS: live-camera capture/stop, visible universal picker, pasted photo, real system file pickers, UTF text and DOCX, actual PDF.js extraction, real English/Urdu/Pashto Tesseract OCR and camera-picker path, recovery and local-only translation.',flush=True)
     ctx.close()
     ctx=browser.new_context()
     page=ctx.new_page()
     page.goto(URL)
     page.wait_for_function('navigator.serviceWorker.controller !== null',timeout=20000)
     ctx.set_offline(True);page.reload()
-    expect(page.locator('#phrase-count')).to_contain_text('222 offline entries')
+    expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
     page.locator('#target').select_option('ps')
     page.locator('#input').fill('Good morning. How are you?')
     page.locator('#translate-offline').click()

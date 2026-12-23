@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20261224-5';
+import {abortable} from './operations.mjs?v=20261224-6';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;
@@ -158,4 +158,14 @@ export async function normalizePhoto(file,job,progress=()=>{}){
     const blob=await abortable(new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Could not prepare image for OCR.')),'image/png')),job.signal,12000,'Photo conversion timed out.');
     canvas.width=canvas.height=1;return blob;
   }finally{bitmap?.close();if(url)URL.revokeObjectURL(url);}
+}
+
+// The universal picker does not rely on an accept filter or a MIME type
+// assigned by the iOS Files provider. Route known extensions when MIME is absent.
+export function importKind(file){
+  const type=(file.type||'').toLowerCase(),name=file.name||'';
+  if(type.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif)$/i.test(name))return 'photo';
+  if(type.startsWith('audio/')||type.startsWith('video/')||/\.(wav|mp3|m4a|mp4|aac|ogg|opus|webm|flac|mov)$/i.test(name))return 'audio';
+  if(type.startsWith('text/')||['application/pdf','application/json','application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(type)||textExtensions.test(name)||/\.(pdf|docx)$/i.test(name))return 'document';
+  throw new Error('Unsupported file type. Choose a photo, audio recording, PDF with selectable text, DOCX or plain text.');
 }

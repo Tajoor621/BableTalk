@@ -1,4 +1,4 @@
-import {normalizeLookup} from './languages.mjs?v=20261224-5';
+import {normalizeLookup} from './languages.mjs?v=20261224-6';
 
 // A dictionary is a lookup aid, not an engine that guesses sentence grammar.
 export class OfflineDictionary {

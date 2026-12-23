@@ -45,6 +45,14 @@ with sync_playwright() as pw:
   assert not online_requests, online_requests
   # Prepared local engine stays local even with the device online.
   page.locator('#prepare').click()
+  expect(page.locator('#model-status')).to_contain_text('38%')
+  # A cold model download must not stall the cached dictionary or preset turns.
+  page.locator('#target').select_option('ps')
+  page.locator('#input').fill('illumination')
+  page.locator('#translate-offline').click()
+  expect(page.locator('#status')).to_contain_text('Offline dictionary',timeout=2500)
+  page.locator('#target').select_option('ur')
+  page.locator('#input').fill('premise')
   expect(page.locator('#model-status')).to_contain_text('Offline translation model ready',timeout=15000)
   page.locator('#translate').click()
   expect(page.locator('#output')).to_have_value('محلي ژباړه')
@@ -105,7 +113,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
     page.locator('#mic').click()
     expect(page.locator('#input')).to_have_value('سلامونه',timeout=15000)
-    expect(page.locator('#output')).to_have_value('This is a test',timeout=15000)
+    expect(page.locator('#output')).to_have_value('Hello',timeout=15000)
     expect(page.locator('#record-preview')).to_be_visible()
   page.locator('#auto-voice-translation').uncheck()
   page.locator('#browser-mic').click()
@@ -113,7 +121,7 @@ with sync_playwright() as pw:
   expect(page.locator('#input')).to_have_value('سلامونه')
   expect(page.locator('#output')).to_have_value('')
   page.locator('#translate').click()
-  expect(page.locator('#output')).to_have_value('This is a test')
+  expect(page.locator('#output')).to_have_value('Hello')
   page.locator('#auto-voice-translation').check()
   page.locator('#browser-turn-b').click()
   expect(page.locator('#turns .entry')).to_have_count(5)

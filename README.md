@@ -189,19 +189,23 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   and can be slow on mobile devices. After setup, try the same engine offline.
   Browser storage may be cleared or evicted; offline inference is not
   guaranteed just because the app shell is installed.
-- **Camera / Photo** uses the system file picker; decodable images are
+- **Camera / Photo** offers a live local camera preview and the system file picker; decodable images are
   orientation-corrected and resized locally before Tesseract.js OCR.
   Prepare the selected source language pack online first. If an iPhone
   HEIC image will not decode, select a JPEG/PNG or set Camera Formats
-  to Most Compatible. Imported text remains editable.
+  to Most Compatible. If an embedded browser blocks camera or file access,
+  open the app in Safari or Chrome. Live preview closes on capture, cancellation
+  and backgrounding. Imported text remains editable.
 - **Document** imports UTF-8/UTF-16 text, CSV, Markdown, JSON, subtitles,
   selectable-text PDF (PDF.js 4.10.38, Apache-2.0; first-use library
   download) and DOCX (main document text). Scanned PDFs need Photo OCR;
   encrypted/legacy DOC files are not supported. Large text is divided
   into reviewable 4,000-character parts rather than silently truncated.
+  More import options provides a visible unfiltered file picker, drag and drop,
+  and pasting copied images; unsupported file types give a clear error.
   Text, photos, PDFs and DOCX are read locally; only explicitly opted-in
   translation sends submitted text to MyMemory.
-- **Offline phrases & words:** 222 first-party English–Urdu–Pashto phrase/
+- **Offline phrases & words:** 340 first-party English–Urdu–Pashto phrase/
   vocabulary entries and the original Arabic, Persian, Hindi, Chinese and
   Spanish presets. Exact or punctuation-normalized complete sentences can
   be translated together if every sentence matches. The offline lookup
@@ -211,6 +215,11 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   meaning are suggestions only. See [data attribution](web/dictionaries/ATTRIBUTION.html).
   When a full translation is unavailable for an exact dictionary headword,
   the translator shows possible word meanings, explicitly labelled.
+  The additional 118 everyday entries cover questions, replies, errands, travel,
+  shopping and work. The web translator also recognizes 93 curated common
+  source-language variants (including a limited set of Roman Urdu spellings).
+  Unprepared translation jobs do not wait behind a model
+  download before offering dictionary lookup.
   Dictionaries are not a free-form grammar engine; review meaning, dialect
   and gender. No model download is required for the cached lookup packs.
 - **Record & transcribe** and audio-file import use pinned local Whisper Tiny
