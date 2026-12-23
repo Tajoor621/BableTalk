@@ -20,19 +20,40 @@ export function coreModels(
         (mode === 'english' ? 'ggml-base.en-q5_1.bin' : 'ggml-base-q5_1.bin'),
   );
 }
+// Process-only cache. A fresh process always checks the actual file before loading.
+const verifiedFiles = new Map<string, { size: number; mtime: number; sha256: string }>();
+function modifiedAt(stat: { mtime?: unknown }) {
+  // RNFS returns Date at runtime, despite its numeric type declaration.
+  return stat.mtime instanceof Date ? stat.mtime.getTime() :
+    typeof stat.mtime === 'number' ? stat.mtime : NaN;
+}
 export async function verifyFile(model: ModelSpec) {
   const path = `${modelDirectory}/${model.file}`;
+  const previous = verifiedFiles.get(path);
+  // Any failed existence/stat/hash check must invalidate the prior result.
+  verifiedFiles.delete(path);
   if (!(await RNFS.exists(path))) {
     throw new Error(`Install models first: missing ${model.file}`);
   }
   const stat = await RNFS.stat(path);
-  if (
-    Number(stat.size) !== model.bytes ||
-    (await RNFS.hash(path, 'sha256')) !== model.sha256
-  ) {
-    throw new Error(
-      `Model verification failed: ${model.file}. Reinstall the model pack.`,
-    );
+  const size = Number(stat.size);
+  const mtime = modifiedAt(stat);
+  if (size === model.bytes && Number.isFinite(mtime) &&
+      previous?.size === size && previous.mtime === mtime && previous.sha256 === model.sha256) {
+    verifiedFiles.set(path, previous);
+    return path;
+  }
+  if (size !== model.bytes || (await RNFS.hash(path, 'sha256')) !== model.sha256) {
+    throw new Error(`Model verification failed: ${model.file}. Reinstall the model pack.`);
+  }
+  // Never cache a file whose metadata cannot be compared, or that changed
+  // while hashing. The hash was verified even if this platform omits mtime.
+  if (Number.isFinite(mtime)) {
+    const after = await RNFS.stat(path);
+    if (Number(after.size) !== size || modifiedAt(after) !== mtime) {
+      throw new Error(`Model verification failed: ${model.file} changed during verification. Reinstall the model pack.`);
+    }
+    verifiedFiles.set(path, { size, mtime, sha256: model.sha256 });
   }
   return path;
 }
@@ -101,7 +122,11 @@ export async function downloadModels(
       if (free.freeSpace < model.bytes * 2 + 100_000_000) {
         throw new Error('Free additional storage before installing models');
       }
-      const temp = `${modelDirectory}/${model.file}.part`;
+      const destination = `${modelDirectory}/${model.file}`;
+      const temp = `${destination}.part`;
+      // Invalidate before every repair, including failed writes and replacements.
+      verifiedFiles.delete(destination);
+      verifiedFiles.delete(temp);
       try {
         const result = await RNFS.downloadFile({
           fromUrl: model.url,
@@ -120,12 +145,14 @@ export async function downloadModels(
         ) {
           throw new Error(`Download verification failed: ${model.file}`);
         }
-        if (await RNFS.exists(`${modelDirectory}/${model.file}`)) {
-          await RNFS.unlink(`${modelDirectory}/${model.file}`);
+        verifiedFiles.delete(destination);
+        if (await RNFS.exists(destination)) {
+          await RNFS.unlink(destination);
         }
-        await RNFS.moveFile(temp, `${modelDirectory}/${model.file}`);
+        await RNFS.moveFile(temp, destination);
         onProgress(model.file, 1);
       } finally {
+        verifiedFiles.delete(temp);
         if (await RNFS.exists(temp)) {
           await RNFS.unlink(temp);
         }

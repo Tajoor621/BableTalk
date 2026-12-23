@@ -340,7 +340,11 @@ use Xcode Devices and Simulators and place verified weights in
 xcrun simctl get_app_container booted com.babeltalk data
 ```
 
-Most people should use the in-app downloader instead.
+Most people should use the in-app downloader instead. The app checks each
+pinned model's size and SHA-256 before its first load in a process. A
+successful verification is reused only while the private path, size and
+modification time remain unchanged. Repairs invalidate that result, and
+a fresh process always verifies again. A mismatch is never cached.
 
 MMS is already ONNX in the pinned Xenova pack. Silero is already ONNX.
 Whisper is already GGML quantised. Those locked files do not need a
