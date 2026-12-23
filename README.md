@@ -173,9 +173,14 @@ modern browser. It is an independent progressive web app with text, photo
 capture/import, speech dictation, local speech playback, pins, a preset
 phrasebook, and same-device turn-by-turn conversation and export.
 
-- Select **Automatic** for a matching preset phrase or the browser’s built-in
-  translator, when supported. Select **M2M100 multilingual model** and
-  **Prepare selected engine** to load the pinned, quantized M2M100 model
+- **Translate** (Automatic) uses a matching preset phrase or a prepared local
+  engine by default. Online translation via MyMemory is off by default; check
+  **Allow online translation by MyMemory** to opt in. Submitted text is sent to
+  MyMemory when opted in and connected (unless a preset matches); the choice
+  resets on reload. **Translate offline** never sends submitted text to MyMemory.
+  Automatic voice translation is off by default and its mode defaults to offline.
+  Select **M2M100 multilingual model** and **Prepare offline model** to load
+  the pinned, quantized M2M100 model
   using Transformers.js and ONNX/WASM. It supports 100 languages, including
   Urdu and Pashto. No inference requests are sent to a paid API.
 - The model download is large (hundreds of MB), needs sufficient RAM/storage,

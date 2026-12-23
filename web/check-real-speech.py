@@ -48,6 +48,8 @@ with tempfile.TemporaryDirectory() as tmp:
         assert 'test' in base and ('morning' in base or 'recognition' in base), base
         # Real ASR -> real online translation, without retyping or clicking Translate.
         page.locator('#target').select_option('ur')
+        page.locator('#allow-online-translation').check()
+        page.locator('#voice-translation-mode').select_option('auto')
         page.locator('#auto-voice-translation').check()
         again = recognize(page, human, 'base')
         assert 'country' in again, again

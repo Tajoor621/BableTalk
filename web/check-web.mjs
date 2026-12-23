@@ -132,3 +132,88 @@ test('timed out or aborted external operations reject without poisoning later op
   await assert.rejects(job,{name:'AbortError'});
   assert.equal(await abortable(Promise.resolve('ready'),null,1000),'ready');
 });
+
+import {translateWithPolicy} from './translation.mjs';
+test('privacy default is opt-in, voice translation off, and offline voice mode selected',()=>{
+  const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
+  for(const id of ['allow-online-translation','auto-voice-translation']){
+    const input=html.match(new RegExp('<input\\b[^>]*id="'+id+'"[^>]*>'))?.[0];
+    assert.ok(input,id);assert.doesNotMatch(input,/\bchecked\b/i);
+  }
+  const modes=html.match(/<select id="voice-translation-mode">([\s\S]*?)<\/select>/)[1];
+  assert.match(modes,/<option value="offline" selected>/);
+  assert.doesNotMatch(modes,/<option value="auto" selected>/);
+});
+test('default online/offline page never calls MyMemory, preserves preset and prepared local routes, and opt-in resets per call',async()=>{
+  const urls=[],localCalls=[];
+  const options={
+    preset:(s,a,b)=>matchPhrase(phrases,s,a,b),
+    local:async(...args)=>{localCalls.push(args);return {text:'local result',engine:'Prepared model'};},
+    fetcher:async url=>{urls.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'online result'}})};}
+  };
+  // Use the same live navigator and checkbox callback contract as the app.
+  for(const online of [true,false]){
+    const policy={...options,isOnline:()=>online,allowOnline:()=>false};
+    assert.equal((await translateWithPolicy('Thank you','en','ur',policy)).text,'شکریہ');
+    assert.equal((await translateWithPolicy('Unlisted sentence','en','ur',policy)).text,'local result');
+  }
+  assert.equal(localCalls.length,2);
+  assert.deepEqual(urls,[]);
+  const optedIn={...options,isOnline:()=>true,allowOnline:()=>true};
+  assert.equal((await translateWithPolicy('Unlisted sentence','en','ur',optedIn)).engine,'MyMemory · online translation');
+  assert.equal(urls.length,1);assert.match(urls[0],/^https:\/\/api\.mymemory\.translated\.net\//);
+  assert.equal((await translateWithPolicy('Unlisted sentence','en','ur',{...optedIn,mode:'offline'})).text,'local result');
+  assert.equal((await translateWithPolicy('Unlisted sentence','en','ur',{...options,isOnline:()=>true})).text,'local result');
+  assert.equal(urls.length,1);
+  await assert.rejects(translateWithPolicy('Unlisted sentence','en','ur',{...options,isOnline:()=>true,local:async()=>{throw new Error('Offline model not ready');}}),/Online translation is off/);
+});
+test('revoking consent prevents subsequent chunk requests',async()=>{
+  let allow=true,calls=0;
+  await assert.rejects(onlineTranslate('First\nSecond','en','ur',{
+    allowOnline:()=>allow,fetcher:async()=>{calls++;allow=false;return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'first'}})};}
+  }),/Online translation is off/);
+  assert.equal(calls,1);
+});
+test('recursively cache every local module referenced by HTML and web imports, including query strings',()=>{
+  const root=new URL('../',import.meta.url);
+  const html=readFileSync(new URL('web/index.html',root),'utf8');
+  const sw=readFileSync(new URL('sw.js',root),'utf8');
+  const files=new Set([...sw.match(/const files\s*=\s*\[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1]));
+  const visited=new Set();
+  function visit(spec,base){
+    const url=new URL(spec,base);
+    if(!url.href.startsWith(root.href))return; // External pinned libraries are runtime resources.
+    const path=url.href.slice(root.href.length);
+    assert.ok(files.has(path),'Missing cached module: '+path);
+    if(visited.has(path))return;
+    visited.add(path);
+    const code=readFileSync(url,'utf8');
+    for(const m of code.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+\.mjs(?:\?[^'"]+)?)['"]/g))visit(m[1],url);
+    for(const m of code.matchAll(/['"](\.\/[^'"]+-worker\.mjs\?[^'"]+)['"]/g))visit(m[1],url);
+  }
+  for(const m of html.matchAll(/<script\b[^>]*src="([^"]+\.mjs[^"]*)"[^>]*>/g))visit(m[1],new URL('web/index.html',root));
+  assert.ok(visited.has([...files].find(p=>p.startsWith('web/translation.mjs?'))));
+});
+
+test('real default navigator and global fetch contract does not expose text',async(t)=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  let online=true;
+  Object.defineProperty(globalThis,'navigator',{configurable:true,value:{get onLine(){return online;}}});
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async url=>{requests.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'network'}})};});
+  const options={preset:(s,a,b)=>matchPhrase(phrases,s,a,b),local:async()=>({text:'prepared',engine:'local'})};
+  try{
+    for(const connected of [true,false]){
+      online=connected;
+      assert.equal((await translateWithPolicy('Thank you','en','ur',options)).text,'شکریہ');
+      assert.equal((await translateWithPolicy('Other sentence','en','ur',options)).text,'prepared');
+    }
+    assert.deepEqual(requests,[]);
+    online=true;
+    assert.equal((await translateWithPolicy('Other sentence','en','ur',{...options,allowOnline:()=>true})).text,'network');
+    assert.equal(requests.length,1);
+  }finally{
+    if(previous)Object.defineProperty(globalThis,'navigator',previous);
+    else delete globalThis.navigator;
+  }
+});

@@ -1,8 +1,12 @@
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261222-2';
-import {onlineTranslate} from './translation.mjs?v=20261222-2';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261222-2';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-1';
+import {translateWithPolicy} from './translation.mjs?v=20261224-1';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-1';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
+// Never restore consent from previous navigation or browser form history.
+$('allow-online-translation').checked=false;
+$('auto-voice-translation').checked=false;
+$('voice-translation-mode').value='offline';
 let phrases=[],turns=[],lastRecord=null,lastTurnRecord=null,capture=null,nextId=0,tesseract=null;
 const ASR_LIMIT=60,storageKey='BableTalk:pins:v1';
 const statusIds={main:'status',turn:'turn-status',models:'model-status'};
@@ -135,7 +139,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261222-2'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261222-2');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-1');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -165,13 +169,13 @@ async function localTranslation(job,text,a,b){
   });
 }
 async function translateText(job,text,a,b,mode='auto'){
-  text=text.trim();if(!text)throw new Error('Enter or import text first.');if(a===b)return {text,engine:'Same language'};
-  const preset=matchPhrase(phrases,text,a,b);if(preset)return {text:preset,engine:'Offline preset phrase'};
-  if(mode==='auto'&&navigator.onLine){
-    try{const value=await onlineTranslate(text,a,b,{signal:job.signal,onProgress:message=>tell(job,message)});job.check();return {text:value,engine:'MyMemory · online translation'};}
-    catch(e){job.check();if(!translationWorker.ready&&!wasPrepared('translation')&&!wasPrepared('browser:'+a+':'+b))throw e;tell(job,'Online service unavailable; trying prepared local translation…');}
-  }
-  return localTranslation(job,text,a,b);
+  return translateWithPolicy(text,a,b,{
+    mode,allowOnline:()=>$('allow-online-translation').checked,
+    preset:(value,from,to)=>matchPhrase(phrases,value,from,to),
+    local:(value,from,to)=>localTranslation(job,value,from,to),
+    hasPrepared:()=>translationWorker.ready||wasPrepared('translation')||wasPrepared('browser:'+a+':'+b),
+    signal:job.signal,check:()=>job.check(),onProgress:message=>tell(job,message)
+  });
 }
 function showMain(job,text,result){job.check();output.value=result.text;tell(job,result.engine+' · review the translation.'+(text.trim().split(/\s+/u).length===1&&result.engine.startsWith('MyMemory')?' Single words can be ambiguous; add context.':''));}
 function addTurn(job,text,a,b,result){job.check();turns.push({source:a,target:b,input:text,output:result.text});renderTurns();$('turn-input').value='';tell(job,'Conversation turn added · '+result.engine+'.');}
@@ -387,10 +391,10 @@ $('add-turn').onclick=()=>simpleAction('turn',()=>{turns.push(currentRow());rend
 $('clear-turns').onclick=()=>{cancelScope('turn');turns=[];renderTurns();$('turn-input').value='';status('turn','Conversation cleared.');};
 $('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');else status('turn','No conversation turns to export.',true);};
 $('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261222-2').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{phrases=v;renderPhrases();}).catch(e=>status('main',e.message,true));
+fetch('../src/translate/phrases.json?v=20261224-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{phrases=v;renderPhrases();}).catch(e=>status('main',e.message,true));
 function network(){$('network').textContent=navigator.onLine?'Device online':'Offline';}
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261222-2',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-1',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}

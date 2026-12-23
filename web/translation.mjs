@@ -1,4 +1,4 @@
-// Online translation is used only when a user explicitly submits a translation.
+// User content reaches MyMemory only through the explicit opt-in policy.
 const encoder = new TextEncoder();
 export function byteChunks(text, maximum=450) {
   if (!Number.isInteger(maximum)||maximum<4) throw new Error('Invalid byte limit.');
@@ -52,7 +52,7 @@ export function selectExactTranslation(data,sourceText) {
   if(data.responseData.match!=null&&Number(data.responseData.match)<0.99)throw new Error('No exact-source translation was provided. Try a complete sentence or a prepared offline model.');
   return value;
 }
-export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{}}={}) {
+export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{},allowOnline=()=>true}={}) {
   const deadline=Date.now()+35000;
   const paragraphs=[];
   for(const paragraph of text.split('\n')) {
@@ -60,6 +60,7 @@ export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,o
     for(const part of byteChunks(paragraph)) {
       if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
       if(!part.trim()) {translated.push(part);continue;}
+      if(!allowOnline())throw new Error('Online translation is off. Enable it in settings or prepare an offline model.');
       const url=new URL('https://api.mymemory.translated.net/get');
       url.search=new URLSearchParams({q:part.trim(),langpair:source+'|'+target,mt:'1'});
       const timeout=new AbortController();
@@ -85,4 +86,33 @@ export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,o
     paragraphs.push(translated.join(''));
   }
   return paragraphs.join('\n').trim();
+}
+
+// Shared routing for text, reverse checks, conversation and recognized speech.
+// No online call is permitted without a current opt-in, even between chunks.
+export async function translateWithPolicy(text,source,target,{
+  mode='auto',allowOnline=()=>false,isOnline=()=>navigator.onLine,
+  preset,local,hasPrepared=()=>false,signal,check=()=>{},onProgress=()=>{},fetcher=fetch
+}){
+  text=text.trim();
+  if(!text)throw new Error('Enter or import text first.');
+  if(source===target)return {text,engine:'Same language'};
+  const phrase=preset(text,source,target);
+  if(phrase)return {text:phrase,engine:'Offline preset phrase'};
+  if(mode==='auto'&&allowOnline()&&isOnline()){
+    try{
+      const value=await onlineTranslate(text,source,target,{signal,fetcher,onProgress,allowOnline});
+      check();return {text:value,engine:'MyMemory · online translation'};
+    }catch(error){
+      check();
+      if(!hasPrepared())throw error;
+      onProgress('Online service unavailable; trying prepared local translation…');
+    }
+  }
+  try{return await local(text,source,target);}
+  catch(error){
+    check();
+    if(mode==='auto'&&!allowOnline())throw new Error('Online translation is off. Enable it in settings or prepare an offline model. '+error.message);
+    throw error;
+  }
 }

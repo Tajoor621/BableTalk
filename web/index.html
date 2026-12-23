@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261222-2">
+<link rel="manifest" href="../site.webmanifest?v=20261224-1">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261222-2">
+<link rel="stylesheet" href="styles.css?v=20261224-1">
 <title>BableTalk · Translate</title>
 </head>
 <body>
@@ -24,8 +24,8 @@
     </div>
     <div class="small-actions locale-bar"><label>Speaking region <select id="source-locale" aria-label="Source speaking region"></select></label><label>Listening region <select id="target-locale" aria-label="Target speaking region"></select></label></div>
     <p class="hint">Region preferences guide supported browser speech and voices. Neural text translation and Whisper use the base language, not a dialect-specific model.</p>
-    <div class="speech-settings"><label><input type="checkbox" id="auto-voice-translation" checked> Translate recognized speech automatically</label><div class="small-actions"><label>Voice translation mode<select id="voice-translation-mode"><option value="auto">Online or preset phrase</option><option value="offline">Offline only</option></select></label><label>Local recognition model<select id="speech-engine"><option value="tiny" selected>Whisper Tiny — faster, less accurate</option><option value="base">Whisper Base — higher accuracy</option></select></label></div><p class="hint">Applies to both translator and conversation. Record &amp; transcribe uses Whisper locally (first use downloads a model). Speak (browser) can send audio to the browser speech service. Automatic online translation sends recognized text to MyMemory.</p></div>
-    <p class="hint" id="quick-mode"><strong>Quick translation:</strong> tap Translate for an instant preset or online request. No model download.</p><div class="editors">
+    <div class="speech-settings"><label><input type="checkbox" id="allow-online-translation" autocomplete="off"> Allow online translation by MyMemory (sends the text you submit to MyMemory)</label><label><input type="checkbox" id="auto-voice-translation" autocomplete="off"> Translate recognized speech automatically</label><div class="small-actions"><label>Voice translation mode<select id="voice-translation-mode"><option value="auto">Online or preset phrase</option><option value="offline" selected>Offline only</option></select></label><label>Local recognition model<select id="speech-engine"><option value="tiny" selected>Whisper Tiny — faster, less accurate</option><option value="base">Whisper Base — higher accuracy</option></select></label></div><p class="hint">Applies to both translator and conversation. Record &amp; transcribe uses Whisper locally (first use downloads a model). Speak (browser) can send audio to the browser speech service when a local speech pack is not prepared. Voice translation is off by default; select online voice mode and explicitly allow MyMemory to send recognized text online. The MyMemory choice resets on reload.</p></div>
+    <p class="hint" id="quick-mode"><strong>Quick translation:</strong> tap Translate for a preset or prepared local model. Allow MyMemory explicitly if you want online translation.</p><div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
         <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record &amp; transcribe</button><button id="browser-mic">Speak &amp; translate (browser)</button><label class="button" for="recording">Audio file</label><input type="file" id="recording" accept="audio/*,video/*" hidden><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
       <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
@@ -33,7 +33,7 @@
     </div>
     <div id="record-preview" hidden><p class="hint">Last recording (in this session only)</p><audio id="record-audio" controls preload="metadata"></audio><button id="retry-record">Retry transcription</button></div>
     <div class="actionbar"><button id="translate" class="primary">Translate</button><button id="translate-offline">Translate offline</button><button id="cancel-main" hidden>Cancel operation</button><button id="reverse">Check reverse translation</button><button id="stop-speech">Stop audio</button><label for="rate">Playback speed <select id="rate"><option value=".75">Slow</option><option value="1" selected>Normal</option><option value="1.25">Fast</option></select></label></div>
-    <p class="hint">Translate uses a matching offline phrase, or sends the submitted text to <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a> for translation (free limits apply); avoid confidential text. No model download is needed. Choose Translate offline for private, prepared local translation.</p><p id="status" role="status" aria-live="polite"></p>
+    <p class="hint">Translate uses a matching offline phrase or prepared local model by default. If you allow online translation, it sends submitted text to <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a> for translation (free limits apply); avoid confidential text. Choose Translate offline to keep this translation local even if MyMemory is enabled.</p><p id="status" role="status" aria-live="polite"></p>
     <div id="reverse-result" hidden><strong>Reverse translation (review aid)</strong><p dir="auto" id="back-text"></p></div>
   </section>
   <div class="two-col">
@@ -45,7 +45,7 @@
       <div class="small-actions"><label class="button" for="turn-audio-a">Import A audio</label><input type="file" id="turn-audio-a" accept="audio/*,video/*" hidden><label class="button" for="turn-audio-b">Import B audio</label><input type="file" id="turn-audio-b" accept="audio/*,video/*" hidden></div>
       <label for="turn-input">Conversation message</label><textarea id="turn-input" dir="auto" maxlength="4000" placeholder="Type here, or record a speaker and review the transcript."></textarea>
       <div class="small-actions"><button id="turn-a" class="primary">Translate A → B</button><button id="turn-b" class="primary">Translate B → A</button><button id="turn-offline">Translate A → B offline</button><button id="turn-offline-b">Translate B → A offline</button><button id="cancel-turn" hidden>Cancel operation</button></div>
-      <p class="hint">Record or speak in either language. If automatic voice translation is on, the recognized turn is translated and added automatically. Otherwise, review the transcript and choose its direction. Browser speech may send audio to its service; online translation sends recognized text to MyMemory. Offline translation requires a prepared model.</p><div id="turn-preview" hidden><audio id="turn-audio" controls preload="metadata"></audio><button id="retry-turn">Retry transcription</button></div><p id="turn-status" role="status" aria-live="polite"></p>
+      <p class="hint">Record or speak in either language. If automatic voice translation is on, the recognized turn is translated and added automatically. Otherwise, review the transcript and choose its direction. Browser speech may send audio to its service when a local pack is not prepared. MyMemory sends recognized text only when you enable automatic translation, online voice mode and the explicit online opt-in. Offline translation uses a preset or prepared model.</p><div id="turn-preview" hidden><audio id="turn-audio" controls preload="metadata"></audio><button id="retry-turn">Retry transcription</button></div><p id="turn-status" role="status" aria-live="polite"></p>
       <div class="small-actions"><button id="add-turn">Add existing translation</button><button id="swap-turn">Swap speaker languages</button><button id="export-turns">Export turns</button><button id="clear-turns">Clear turns</button></div>
       <ol id="turns" class="entries"></ol>
     </section>
@@ -69,5 +69,5 @@
   <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261222-2"></script>
+<script type="module" src="app.mjs?v=20261224-1"></script>
 </body></html>

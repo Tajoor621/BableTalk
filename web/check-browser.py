@@ -18,7 +18,9 @@ with sync_playwright() as pw:
   """)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
+  online_requests=[]
   def fake_online(route):
+    online_requests.append(route.request.url)
     q=parse_qs(urlparse(route.request.url).query)
     assert q['langpair'][0] in ['en|ps','ps|en','en|ur']
     if q['q'][0]=='premise':
@@ -31,7 +33,26 @@ with sync_playwright() as pw:
   page.goto('http://127.0.0.1:8765/BableTalk/')
   expect(page.locator('#source')).to_have_value('en')
   expect(page.locator('#phrases .entry').first).to_be_visible()
-  # Regression: the exact screenshot word must use online translation by default.
+  expect(page.locator('#allow-online-translation')).not_to_be_checked()
+  expect(page.locator('#auto-voice-translation')).not_to_be_checked()
+  expect(page.locator('#voice-translation-mode')).to_have_value('offline')
+  page.locator('#input').fill('Thank you')
+  page.locator('#translate').click()
+  expect(page.locator('#output')).to_have_value('شکریہ')
+  page.locator('#input').fill('premise')
+  page.locator('#translate').click()
+  expect(page.locator('#status')).to_contain_text('Online translation is off')
+  assert not online_requests, online_requests
+  # Prepared local engine stays local even with the device online.
+  page.locator('#prepare').click()
+  expect(page.locator('#model-status')).to_contain_text('Offline translation model ready',timeout=15000)
+  page.locator('#translate').click()
+  expect(page.locator('#output')).to_have_value('محلي ژباړه')
+  assert not online_requests, online_requests
+  # The screenshot word can use online translation only after opt-in.
+  page.locator('#allow-online-translation').check()
+  page.locator('#voice-translation-mode').select_option('auto')
+  page.locator('#auto-voice-translation').check()
   page.locator('#input').fill('premise')
   page.locator('#translate').click()
   expect(page.locator('#output')).to_have_value('مفروضہ')
@@ -42,7 +63,7 @@ with sync_playwright() as pw:
   expect(page.locator('#output')).to_have_value('مننه')
   page.locator('#input').fill('A new free-form sentence')
   page.locator('#translate-offline').click()
-  expect(page.locator('#status')).to_contain_text('Offline model not ready')
+  expect(page.locator('#output')).to_have_value('محلي ژباړه')
   expect(page.locator('#translate')).to_be_enabled()
   # While the model is preparing, both independent online workflows work.
   page.locator('#prepare').click()
@@ -102,6 +123,10 @@ with sync_playwright() as pw:
   expect(page.locator('#turns .entry')).to_have_count(6)
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   assert not errors,errors
+  page.reload()
+  expect(page.locator('#allow-online-translation')).not_to_be_checked()
+  expect(page.locator('#auto-voice-translation')).not_to_be_checked()
+  expect(page.locator('#voice-translation-mode')).to_have_value('offline')
   print('PASS: premise translation, active controls during stalled model preparation, independent tasks, explicit offline translation, repeated conversation, real fake-device capture -> mock ASR and mock browser speech.')
   ctx.close()
   ctx=browser.new_context()
