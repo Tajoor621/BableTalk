@@ -1,9 +1,9 @@
 /* eslint-env serviceworker */
 /* BableTalk's offline web app. Never cache user text, audio or image input. */
-const SHELL = 'babletalk-shell-v13';
+const SHELL = 'babletalk-shell-v14';
 const RUNTIME = 'babletalk-runtime-v1';
 const root = new URL('./', self.location.href);
-const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261224-4','web/','web/?v=20261224-4','web/index.html','web/styles.css?v=20261224-4','web/app.mjs?v=20261224-4','web/model-worker.mjs?v=20261224-4','web/speech-worker.mjs?v=20261224-4','web/languages.mjs?v=20261224-4','web/translation.mjs?v=20261224-4','web/operations.mjs?v=20261224-4','src/translate/phrases.json?v=20261224-4'];
+const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261224-5','web/','web/?v=20261224-5','web/index.html','web/styles.css?v=20261224-5','web/app.mjs?v=20261224-5','web/model-worker.mjs?v=20261224-5','web/speech-worker.mjs?v=20261224-5','web/languages.mjs?v=20261224-5','web/translation.mjs?v=20261224-5','web/operations.mjs?v=20261224-5','src/translate/phrases.json?v=20261224-5','web/dictionary.mjs?v=20261224-5','web/imports.mjs?v=20261224-5','web/dictionaries/manifest.json?v=20261224-5','web/dictionaries/ATTRIBUTION.html','web/dictionaries/ps-01.json?v=20261224-5','web/dictionaries/ps-02.json?v=20261224-5','web/dictionaries/ur-01.json?v=20261224-5','web/dictionaries/ur-02.json?v=20261224-5','web/dictionaries/ur-03.json?v=20261224-5','web/dictionaries/ur-04.json?v=20261224-5','web/dictionaries/ur-05.json?v=20261224-5','web/dictionaries/ur-06.json?v=20261224-5','web/dictionaries/ur-07.json?v=20261224-5','web/dictionaries/ur-08.json?v=20261224-5','web/dictionaries/ur-09.json?v=20261224-5','web/dictionaries/ur-10.json?v=20261224-5','web/dictionaries/ur-11.json?v=20261224-5','web/dictionaries/ur-12.json?v=20261224-5','web/dictionaries/ur-13.json?v=20261224-5'];
 const shellUrls = new Set(files.map(path => new URL(path, root).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...shellUrls])).then(()=>self.skipWaiting()));
@@ -23,6 +23,7 @@ function runtimeResource(url) {
     url.pathname.startsWith('/npm/@huggingface/transformers@3.7.2/') ||
     /^\/npm\/onnxruntime-web@[0-9][^/]*\/dist\//.test(url.pathname) ||
     url.pathname.startsWith('/npm/tesseract.js@6.0.1/') ||
+    url.pathname.startsWith('/npm/pdfjs-dist@4.10.38/') ||
     url.pathname.startsWith('/npm/tesseract.js-core@6.0.0/') ||
     /^\/npm\/@tesseract\.js-data\/[a-z_]+@1\.0\.0\//.test(url.pathname)
   );
@@ -34,7 +35,7 @@ self.addEventListener('fetch', event => {
   if (request.mode==='navigate' && url.origin===root.origin && url.pathname.startsWith(root.pathname)) {
     event.respondWith((async()=>{
       try {const response=await fetch(request,{cache:'no-cache'});if(response.ok)return response;throw new Error('Navigation failed');}
-      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261224-4',root).href) || Response.error();}
+      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261224-5',root).href) || Response.error();}
     })());
   } else if (shellUrls.has(url.href)) {
     event.respondWith((async()=>{

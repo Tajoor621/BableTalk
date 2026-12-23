@@ -217,3 +217,82 @@ test('real default navigator and global fetch contract does not expose text',asy
     else delete globalThis.navigator;
   }
 });
+
+import {OfflineDictionary} from './dictionary.mjs';
+import {decodeText,splitImportText,scaledPhotoDimensions,validatePhoto,wordXml} from './imports.mjs';
+import {deflateRawSync} from 'node:zlib';
+test('222 trilingual presets and complete known sentences work bidirectionally without a model',()=>{
+  const trio=phrases.filter(p=>p.eng&&p.urd&&p.pus);
+  assert.equal(trio.length,222);
+  assert.equal(matchPhrase(phrases,'  Good morning!  ','en','ps'),'سهار مو پخیر');
+  assert.equal(matchPhrase(phrases,'آپ کا نام کیا ہے؟','ur','ps'),'ستاسو نوم څه دی؟');
+  assert.equal(matchPhrase(phrases,'پانی','ur','ps'),'اوبه');
+  assert.equal(matchPhrase(phrases,'زه ښه یم، مننه','ps','en'),'I am fine, thank you');
+  assert.equal(matchPhrase(phrases,'Good morning. How are you?','en','ur'),'صبح بخیر آپ کیسے ہیں؟');
+  assert.equal(matchPhrase(phrases,'Good morning. An unknown complex sentence.','en','ur'),null);
+  assert.equal(matchPhrase([{eng:'bank',urd:'کنارہ'},{eng:'bank',urd:'بینک'}],'bank','en','ur'),null);
+});
+test('dictionary shards contain real entries and every shard is precached; meanings stay context-sensitive',()=>{
+  const base=new URL('./dictionaries/',import.meta.url);
+  const manifest=JSON.parse(readFileSync(new URL('manifest.json',base),'utf8'));
+  const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  const packs={};
+  for(const [tag,pack] of Object.entries(manifest)){
+    packs[tag]=pack.files.flatMap(name=>{
+      assert.ok(shell.includes('web/dictionaries/'+name+'?v='),name);
+      return JSON.parse(readFileSync(new URL(name,base),'utf8'));
+    });
+    assert.equal(packs[tag].length,pack.entries);
+    assert.ok(packs[tag].every(([w,p,g])=>w&&p&&g.length&&g.every(v=>typeof v==='string')));
+  }
+  const dictionary=new OfflineDictionary(packs);
+  assert.equal(manifest.ps.entries,1350);assert.equal(manifest.ur.entries,7286);
+  assert.ok(dictionary.find('book','en','ps').some(r=>r.translation==='کتاب'));
+  assert.ok(dictionary.find('کتاب','ur','en').some(r=>r.translation.includes('book')));
+  assert.ok(dictionary.find('اوبه','ps','ur').some(r=>r.pivot&&r.translation==='پانی'));
+  assert.deepEqual(dictionary.find('an unknown full sentence','en','ps'),[]);
+  assert.ok(dictionary.find('illumination','en','ps',12,true).some(r=>r.translation==='چراغ'));
+  assert.deepEqual(dictionary.find('illu','en','ps',12,true),[]);
+});
+test('document imports preserve UTF-8/16 and every character of long text; invalid/binary images fail visibly',()=>{
+  const sample='اردو پښتو 😀';
+  assert.equal(decodeText(new TextEncoder().encode(sample)),sample);
+  assert.equal(decodeText(Buffer.from('\ufeff'+sample,'utf16le')),sample);
+  assert.throws(()=>decodeText(Uint8Array.from([0xFF,0xFF,0xFF])),/not valid/);
+  assert.throws(()=>decodeText(Uint8Array.from([97,0,98])),/binary/);
+  const text=('سلامونه 😀 Good morning.\n').repeat(600);
+  const parts=splitImportText(text);
+  assert.ok(parts.length>1&&parts.every(x=>x.length<=4000));
+  assert.equal(parts.join(''),text);
+  assert.throws(()=>splitImportText('x'.repeat(120001)),/120,000/);
+  assert.deepEqual(scaledPhotoDimensions(1000,500),[1000,500]);
+  const [w,h]=scaledPhotoDimensions(8000,6000);
+  assert.ok(w<=3000&&h<=3000&&w*h<=8_000_000);
+  validatePhoto({size:100,type:'',name:'IMG_01.HEIC'});
+  assert.throws(()=>validatePhoto({size:100,type:'application/pdf',name:'file.pdf'}),/photo/);
+  assert.throws(()=>validatePhoto({size:31*1024*1024,type:'image/jpeg'}),/30 MB/);
+});
+function zipMain(xml,method=8,declaredSize=undefined){
+  const name=Buffer.from('word/document.xml'),plain=Buffer.from(xml),data=method===8?deflateRawSync(plain):plain;
+  const local=Buffer.alloc(30);local.writeUInt32LE(0x04034b50,0);local.writeUInt16LE(method,8);local.writeUInt32LE(data.length,18);local.writeUInt32LE(plain.length,22);local.writeUInt16LE(name.length,26);
+  const directory=Buffer.alloc(46);directory.writeUInt32LE(0x02014b50,0);directory.writeUInt16LE(method,10);directory.writeUInt32LE(data.length,20);directory.writeUInt32LE(declaredSize??plain.length,24);directory.writeUInt16LE(name.length,28);
+  const end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50,0);end.writeUInt16LE(1,8);end.writeUInt16LE(1,10);end.writeUInt32LE(directory.length+name.length,12);end.writeUInt32LE(local.length+name.length+data.length,16);
+  const archive=Buffer.concat([local,name,data,directory,name,end]);return archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.byteLength);
+}
+test('DOCX extraction handles stored and compressed document XML and rejects oversized or malformed archives',async()=>{
+  const xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>پښتو اردو</w:t></w:r></w:p></w:document>';
+  assert.equal(await wordXml(zipMain(xml,0)),xml);
+  assert.equal(await wordXml(zipMain(xml,8)),xml);
+  await assert.rejects(wordXml(zipMain(xml,8,3*1024*1024)),/oversized/);
+  await assert.rejects(wordXml(zipMain(xml,8,1)),/safe limit/);
+  await assert.rejects(wordXml(new ArrayBuffer(10)),/Word document/);
+});
+test('file input controls remain real actionable system file pickers',()=>{
+  const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
+  for(const id of ['photo','camera','document','recording','turn-audio-a','turn-audio-b']){
+    const tag=html.match(new RegExp('<input\\b[^>]*id="'+id+'"[^>]*>'))?.[0];
+    assert.ok(tag,id);assert.match(tag,/type="file"/);assert.doesNotMatch(tag,/\bhidden\b/);
+    assert.match(tag,/aria-label=/);
+  }
+  assert.match(html,/<input[^>]*id="camera"[^>]*capture="environment"/);
+});

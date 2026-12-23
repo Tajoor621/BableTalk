@@ -1,0 +1,33 @@
+{
+  "ps": {
+    "source": "https://kaikki.org/dictionary/Pashto/kaikki.org-dictionary-Pashto.jsonl",
+    "sourceSha256": "5073265d97ad47aa5d8d87d605f5752bb368af5da31f0d9f2060e6810170cf87",
+    "license": "CC-BY-SA-4.0",
+    "entries": 1350,
+    "files": [
+      "ps-01.json",
+      "ps-02.json"
+    ]
+  },
+  "ur": {
+    "source": "https://kaikki.org/dictionary/Urdu/kaikki.org-dictionary-Urdu.jsonl",
+    "sourceSha256": "6fef1d227ce1cbc309d38f7475e502bc0f6335dc63f4133c7757c44ed2271ec9",
+    "license": "CC-BY-SA-4.0",
+    "entries": 7286,
+    "files": [
+      "ur-01.json",
+      "ur-02.json",
+      "ur-03.json",
+      "ur-04.json",
+      "ur-05.json",
+      "ur-06.json",
+      "ur-07.json",
+      "ur-08.json",
+      "ur-09.json",
+      "ur-10.json",
+      "ur-11.json",
+      "ur-12.json",
+      "ur-13.json"
+    ]
+  }
+}

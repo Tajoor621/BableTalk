@@ -383,7 +383,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
                 <Choice key={row.eng} label={row.category + ' · ' + row[source] + ' → ' + row[target]}
                   disabled={locked} onPress={() => loadPair(source, target, row[source]!, row[target]!)} />
               ))}
-              {!phraseRows.length && <Text style={styles.note}>No preset phrase for this pair or search. Try English, Urdu, Arabic, Chinese, Pashto, Hindi or Spanish.</Text>}
+              {!phraseRows.length && <Text style={styles.note}>No preset phrase for this pair or search. Try English, Urdu, Pashto, Arabic, Persian, Chinese, Hindi or Spanish.</Text>}
             </View>
           )}
           {library === 'saved' && (

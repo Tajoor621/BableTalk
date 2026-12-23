@@ -173,7 +173,7 @@ browser speech action, which may use the browser vendor).
 Open [BableTalk Web](https://tajoor621.github.io/BableTalk/web/) from any
 modern browser. It is an independent progressive web app with text, photo
 capture/import, speech dictation, local speech playback, pins, a preset
-phrasebook, and same-device turn-by-turn conversation and export.
+phrasebook and dictionary, and same-device turn-by-turn conversation and export.
 
 - **Translate** (Automatic) uses a matching preset phrase or a prepared local
   engine by default. Online translation via MyMemory is off by default; check
@@ -189,8 +189,30 @@ phrasebook, and same-device turn-by-turn conversation and export.
   and can be slow on mobile devices. After setup, try the same engine offline.
   Browser storage may be cleared or evicted; offline inference is not
   guaranteed just because the app shell is installed.
-- Photo OCR uses Tesseract.js with versioned language packs; prepare the
-  selected photo language beforehand. Source text remains editable.
+- **Camera / Photo** uses the system file picker; decodable images are
+  orientation-corrected and resized locally before Tesseract.js OCR.
+  Prepare the selected source language pack online first. If an iPhone
+  HEIC image will not decode, select a JPEG/PNG or set Camera Formats
+  to Most Compatible. Imported text remains editable.
+- **Document** imports UTF-8/UTF-16 text, CSV, Markdown, JSON, subtitles,
+  selectable-text PDF (PDF.js 4.10.38, Apache-2.0; first-use library
+  download) and DOCX (main document text). Scanned PDFs need Photo OCR;
+  encrypted/legacy DOC files are not supported. Large text is divided
+  into reviewable 4,000-character parts rather than silently truncated.
+  Text, photos, PDFs and DOCX are read locally; only explicitly opted-in
+  translation sends submitted text to MyMemory.
+- **Offline phrases & words:** 222 first-party English–Urdu–Pashto phrase/
+  vocabulary entries and the original Arabic, Persian, Hindi, Chinese and
+  Spanish presets. Exact or punctuation-normalized complete sentences can
+  be translated together if every sentence matches. The offline lookup
+  packs contain 1,350 Pashto and 7,286 Urdu headword/POS entries adapted
+  from English Wiktionary via Kaikki.org (CC BY-SA 4.0). Search in either
+  direction with English; Urdu↔Pashto results linked through an English
+  meaning are suggestions only. See [data attribution](web/dictionaries/ATTRIBUTION.html).
+  When a full translation is unavailable for an exact dictionary headword,
+  the translator shows possible word meanings, explicitly labelled.
+  Dictionaries are not a free-form grammar engine; review meaning, dialect
+  and gender. No model download is required for the cached lookup packs.
 - **Record & transcribe** and audio-file import use pinned local Whisper Tiny
   (smaller) or Base (higher accuracy) for up to 60 seconds; initial model
   preparation needs a connection. Stopping a recording starts transcription.
@@ -205,7 +227,7 @@ phrasebook, and same-device turn-by-turn conversation and export.
   otherwise use local Whisper for local speech. Offline playback requires
   a matching installed local voice. Native BableTalk is preferable for
   recordings, screen audio and existing speech language support on mobile.
-- The offline shell, phrasebook and pins need no neural model. Pins are
+- The offline shell, phrasebook, dictionary and pins need no neural model. Pins are
   stored in browser local storage and can be removed. Conversation turns
   are in memory until exported. Do not store sensitive material on a shared
   device.

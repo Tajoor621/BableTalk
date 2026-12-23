@@ -7,11 +7,37 @@ export const phraseKeys = { en:'eng', ur:'urd', ar:'ara', zh:'cmn', ps:'pus', hi
 export const ocrTags = { en:'eng', ur:'urd', ar:'ara', zh:'chi_sim', ps:'pus', hi:'hin', es:'spa', fr:'fra', de:'deu', it:'ita', pt:'por', ru:'rus', ja:'jpn', ko:'kor', fa:'fas', tr:'tur', nl:'nld', bn:'ben', he:'heb', th:'tha', vi:'vie', uk:'ukr', pl:'pol', ta:'tam', te:'tel' };
 const names = new Intl.DisplayNames(['en'], {type:'language'});
 export function languageName(tag) { return tag === 'zh' ? 'Chinese (Simplified)' : names.of(tag) || tag; }
-export function matchPhrase(rows, text, source, target) {
-  const normalize = value => String(value || '').normalize('NFKC').trim().toLocaleLowerCase();
-  if (!phraseKeys[source] || !phraseKeys[target] || !normalize(text)) return null;
-  const row = rows.find(item => normalize(item[phraseKeys[source]]) === normalize(text));
-  return row?.[phraseKeys[target]] || null;
+// Keep letters and word order intact. Only presentation differences are ignored.
+export function normalizeLookup(value) {
+  return String(value||'').normalize('NFKC').trim().replace(/[\u0640\u064b-\u065f\u0670]/gu,'')
+    .replace(/[’‘]/gu,"'").replace(/[،,;؛:]+/gu,' ').replace(/[.!?。？！؟۔]+$/gu,'')
+    .replace(/\s+/gu,' ').trim().toLowerCase();
+}
+const phraseIndexes=new WeakMap();
+function phraseIndex(rows,source,target){
+  let indexes=phraseIndexes.get(rows);
+  if(!indexes){indexes=new Map();phraseIndexes.set(rows,indexes);}
+  const key=source+':'+target;
+  if(indexes.has(key))return indexes.get(key);
+  const index=new Map();
+  for(const row of rows){
+    const from=normalizeLookup(row[phraseKeys[source]]),to=row[phraseKeys[target]];
+    if(!from||!to)continue;
+    if(index.has(from)&&normalizeLookup(index.get(from))!==normalizeLookup(to))index.set(from,null);
+    else if(!index.has(from))index.set(from,to);
+  }
+  indexes.set(key,index);return index;
+}
+export function matchPhrase(rows,text,source,target) {
+  if(!phraseKeys[source]||!phraseKeys[target]||!normalizeLookup(text))return null;
+  const index=phraseIndex(rows,source,target);
+  const exact=index.get(normalizeLookup(text));if(exact)return exact;
+  // Translate a conversation of known sentences only if every complete sentence
+  // matches. Never stitch individual dictionary words into invented grammar.
+  const parts=text.trim().split(/(?<=[.!?。？！؟۔])\s+|\n+/u).filter(p=>p.trim());
+  if(parts.length<2)return null;
+  const translated=parts.map(part=>index.get(normalizeLookup(part)));
+  return translated.every(Boolean)?translated.join(' '):null;
 }
 export function textChunks(text, max = 240) {
   if (!Number.isInteger(max) || max < 1) throw new Error('Invalid text chunk size.');

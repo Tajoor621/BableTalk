@@ -1,6 +1,8 @@
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-4';
-import {translateWithPolicy} from './translation.mjs?v=20261224-4';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-4';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-5';
+import {translateWithPolicy} from './translation.mjs?v=20261224-5';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-5';
+import {loadDictionary} from './dictionary.mjs?v=20261224-5';
+import {importDocument,normalizePhoto,splitImportText} from './imports.mjs?v=20261224-5';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -8,6 +10,7 @@ $('allow-online-translation').checked=false;
 $('auto-voice-translation').checked=false;
 $('voice-translation-mode').value='offline';
 let phrases=[],turns=[],lastRecord=null,lastTurnRecord=null,capture=null,nextId=0,tesseract=null;
+let phraseLimit=24,dictionary=null,dictionaryError='',importedParts=[],importedIndex=0,importedName='';
 const ASR_LIMIT=60,storageKey='BableTalk:pins:v1';
 const statusIds={main:'status',turn:'turn-status',models:'model-status'};
 function status(scope,message,error=false) {
@@ -22,21 +25,34 @@ function refreshControls(){
   }
 }
 const jobs=new JobHub(refreshControls),localQueue=new SerialQueue();
-function run(scope,fn){
-  const job=jobs.start(scope);status(scope,'Working…');
+function run(scope,fn,importing=false){
+  const priorImport=jobs.active(scope)?.importing;
+  const job=jobs.start(scope);job.importing=importing;status(scope,'Working…');
+  if(scope==='main'&&priorImport&&!importing)importStatus('Previous import cancelled.');
+  if(importing)importStatus('Opening selected file…');
   return Promise.resolve().then(()=>{job.check();return fn(job);}).catch(error=>{
-    if(job.current())status(scope,error?.message||String(error),true);
+    if(job.current()){const message=error?.message||String(error);status(scope,message,true);if(job.importing)importStatus(message,true);}
   }).finally(()=>jobs.finish(job));
 }
 function cancelScope(scope){
   if(capture?.scope===scope)stopCapture(true);
-  jobs.cancel(scope);status(scope,'Cancelled. Ready for another task.');refreshControls();
+  const importing=jobs.active(scope)?.importing;
+  jobs.cancel(scope);status(scope,'Cancelled. Ready for another task.');if(importing)importStatus('Import cancelled. Choose a file again.');refreshControls();
 }
-function tell(job,message,error=false){if(job.current())status(job.scope,message,error);}
+function importStatus(message,error=false){const n=$('import-status');n.hidden=false;n.textContent=message;n.classList.toggle('error',error);}
+function tell(job,message,error=false){if(job.current()){status(job.scope,message,error);if(job.importing)importStatus(message,error);}}
 function rememberReady(key){try{localStorage.setItem('BableTalk:prepared:'+key,'1');}catch{}}
 function wasPrepared(key){try{return localStorage.getItem('BableTalk:prepared:'+key)==='1';}catch{return false;}}
 function clearOutput(){output.value='';$('reverse-result').hidden=true;$('back-text').textContent='';}
-function newInput(value){input.value=value.slice(0,4000);clearOutput();}
+function resetImported(){importedParts=[];importedIndex=0;importedName='';$('import-pages').hidden=true;}
+function newInput(value,keepImport=false){if(!keepImport)resetImported();input.value=value.slice(0,4000);clearOutput();}
+function showImportPart(index){
+  importedIndex=index;newInput(importedParts[index],true);$('import-pages').hidden=importedParts.length<2;
+  $('import-prev').disabled=index===0;$('import-next').disabled=index===importedParts.length-1;
+  $('import-page-label').textContent='Part '+(index+1)+' of '+importedParts.length;
+  importStatus(importedName+' · '+(importedParts.length>1?'Part '+(index+1)+' of '+importedParts.length+'. ':'')+'Text ready. Review it and tap Translate.');
+}
+function loadImported(parts,name){importedParts=parts;importedName=name;showImportPart(0);}
 function resetLocale(select,tag){
   const previous=select.value;select.replaceChildren();
   for(const [locale,label] of speechLocales(tag)){const option=document.createElement('option');option.value=locale;option.textContent=label;select.append(option);}
@@ -47,7 +63,7 @@ function pair(scope,direction='a'){
   return direction==='a'?{a,b,locale:$(scope==='main'?'source-locale':'turn-source-locale').value}:{a:b,b:a,locale:$('turn-target-locale').value};
 }
 function updatePair(scope){
-  if(scope==='main'){resetLocale($('source-locale'),source.value);resetLocale($('target-locale'),target.value);renderPhrases();}
+  if(scope==='main'){resetLocale($('source-locale'),source.value);resetLocale($('target-locale'),target.value);phraseLimit=24;renderPhrases();renderDictionary();}
   else{
     const {a,b}=pair('turn');
     resetLocale($('turn-source-locale'),a);resetLocale($('turn-target-locale'),b);
@@ -84,15 +100,37 @@ function renderPins(){const parent=$('pins');parent.replaceChildren();const rows
 function renderTurns(){const parent=$('turns');parent.replaceChildren();for(const row of turns)addEntry(parent,row,false);}
 function renderPhrases(){
   const parent=$('phrases');parent.replaceChildren();
-  const a=phraseKeys[source.value],b=phraseKeys[target.value],query=$('phrase-search').value.trim().toLowerCase();
-  const rows=phrases.filter(row=>row[a]&&row[b]&&(row.category+' '+row[a]+' '+row[b]).toLowerCase().includes(query));
-  if(!rows.length)parent.textContent='No preset phrases for this language pair or search.';
-  for(const row of rows){
+  const a=phraseKeys[source.value],b=phraseKeys[target.value],query=normalizeLookup($('phrase-search').value),category=$('phrase-category').value;
+  const rows=phrases.filter(row=>row[a]&&row[b]&&(!category||row.category===category)&&normalizeLookup(row.category+' '+row[a]+' '+row[b]).includes(query));
+  $('phrase-count').textContent=phrases.length?rows.length+' offline '+(rows.length===1?'entry':'entries'):'Loading offline phrases…';
+  $('phrase-more').hidden=rows.length<=phraseLimit;
+  if(!rows.length&&phrases.length)parent.textContent='No preset phrases for this language pair or search.';
+  const fragment=document.createDocumentFragment();
+  for(const row of rows.slice(0,phraseLimit)){
     const button=document.createElement('button');button.className='entry';
     const title=document.createElement('small');title.textContent=row.category;
     const original=document.createElement('span');original.dir='auto';original.textContent=row[a];
     const translated=document.createElement('span');translated.dir='auto';translated.className='translation';translated.textContent=row[b];
-    button.append(title,original,translated);button.onclick=()=>{jobs.cancel('main');newInput(row[a]);output.value=row[b];status('main','Offline preset phrase.');};parent.appendChild(button);
+    button.append(title,original,translated);button.onclick=()=>{jobs.cancel('main');newInput(row[a]);output.value=row[b];status('main','Offline preset phrase.');};fragment.appendChild(button);
+  }
+  parent.append(fragment);
+}
+function renderDictionary(){
+  const parent=$('dictionary-results');parent.replaceChildren();
+  const text=$('dictionary-search').value.trim(),{a,b}=pair('main');
+  if(!['en','ur','ps'].includes(a)||!['en','ur','ps'].includes(b)||a===b){$('dictionary-status').textContent='Choose English, Urdu or Pashto in two different translator languages.';return;}
+  if(!dictionary){$('dictionary-status').textContent=dictionaryError||'Loading offline dictionaries…';return;}
+  if(!text){$('dictionary-status').textContent='Search a word or short expression in '+languageName(a)+'.';return;}
+  const results=dictionary.find(text,a,b);
+  $('dictionary-status').textContent=results.length?(results.length+' possible meanings · review context'+(a!=='en'&&b!=='en'?' (via English)':'')+'.'):'No dictionary result. Try another spelling, use the phrasebook or a prepared translation model.';
+  for(const row of results){
+    const entry=document.createElement('div');entry.className='entry';
+    const original=document.createElement('span');original.dir='auto';original.textContent=row.original;
+    const translated=document.createElement('strong');translated.dir='auto';translated.className='translation';translated.textContent=row.translation;
+    const detail=document.createElement('small');detail.dir='auto';detail.textContent=row.pos+' · '+row.definition+(row.pivot?' · possible match via English':'');
+    const link=document.createElement('a');link.href='https://en.wiktionary.org/wiki/'+encodeURIComponent(row.word)+'#'+languageName(row.lang);link.textContent='Source entry';link.target='_blank';link.rel='noopener';
+    const apply=document.createElement('button');apply.textContent='Use this meaning';apply.onclick=()=>{jobs.cancel('main');newInput(row.original);output.value=row.translation;status('main','Dictionary meaning selected · not a full-sentence translation. Review context.');};
+    entry.append(original,translated,detail,link,apply);parent.append(entry);
   }
 }
 function currentRow(){if(!input.value.trim()||!output.value.trim())throw new Error('Complete a translation first.');return {source:source.value,target:target.value,input:input.value,output:output.value};}
@@ -139,7 +177,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-4'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-4');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-5'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-5');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -169,6 +207,7 @@ async function localTranslation(job,text,a,b){
   });
 }
 async function translateText(job,text,a,b,mode='auto'){
+  await abortable(phraseReady,job.signal,8000,'').catch(()=>{});job.check();
   return translateWithPolicy(text,a,b,{
     mode,allowOnline:()=>$('allow-online-translation').checked,
     preset:(value,from,to)=>matchPhrase(phrases,value,from,to),
@@ -182,7 +221,17 @@ function addTurn(job,text,a,b,result){job.check();turns.push({source:a,target:b,
 function translateMain(mode='auto'){
   if(capture?.scope==='main')stopCapture(true);
   const text=input.value,{a,b}=pair('main');
-  return run('main',async job=>{clearOutput();const result=await translateText(job,text,a,b,mode);showMain(job,text,result);});
+  return run('main',async job=>{clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&['en','ur','ps'].includes(a)&&['en','ur','ps'].includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
+      const meanings=dictionary?.find(text,a,b,12,true)||[];
+    if(meanings.length){
+      $('dictionary-search').value=text;renderDictionary();
+      // Only dictionary meanings, never a word-by-word or invented sentence.
+      const options=[...new Set(meanings.map(row=>row.translation))];
+      output.value=options.join('\n');
+      tell(job,'Offline dictionary · '+(a!=='en'&&b!=='en'?'possible matches via English':'possible meanings')+' · review context. '+(options.length>1?'Choose the intended meaning in Phrases & words.':'See the source entry in Phrases & words.'));
+      return;
+    }
+    throw error;}});
 }
 function translateTurn(direction,mode='auto'){
   if(capture?.scope==='turn')stopCapture(true);
@@ -202,19 +251,31 @@ async function getOcr(){
   if(!tesseract)tesseract=new Promise((resolve,reject)=>{
     const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
     const timer=setTimeout(()=>{script.remove();reject(new Error('Photo engine download timed out.'));},30000);
-    script.onload=()=>{clearTimeout(timer);resolve(window.Tesseract);};script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Photo engine download failed.'));};document.head.append(script);
+    script.onload=()=>{clearTimeout(timer);if(window.Tesseract?.createWorker)resolve(window.Tesseract);else {script.remove();reject(new Error('Photo engine failed to initialize. Retry while connected.'));}};script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Photo engine download failed.'));};document.head.append(script);
   }).catch(e=>{tesseract=null;throw e;});
   return tesseract;
 }
 async function ocr(job,tag,file){
-  const lang=ocrTags[tag];if(!lang)throw new Error('Photo recognition is unavailable for this language.');
-  if(file&&(!file.type.startsWith('image/')||file.size>15*1024*1024))throw new Error('Choose an image up to 15 MB.');
+  const lang=ocrTags[tag];if(!lang)throw new Error('Photo recognition is unavailable for '+languageName(tag)+'. Choose a supported source language.');
+  const image=file?await normalizePhoto(file,job,message=>tell(job,message)):null;
+  tell(job,'Waiting for the photo engine. Other controls remain available; cancel another model preparation if needed.');
   return localQueue.run(job,async()=>{
     translationWorker.close();speechWorker.close();speechQuality='';
+    tell(job,'Loading '+languageName(tag)+' photo recognition. First use requires a connection.');
     const lib=await abortable(getOcr(),job.signal,35000);job.check();
+    if(!lib?.createWorker)throw new Error('Photo engine could not start. Reconnect and retry.');
     const creating=lib.createWorker(lang,1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+lang+'@1.0.0/4.0.0_best_int',logger:m=>tell(job,m.status+' · '+Math.round((m.progress||0)*100)+'%')});
-    let engine;try{engine=await abortable(creating,job.signal,120000,'Photo model timed out.');job.check();if(!file){tell(job,'Photo recognition model prepared.');return;}const {data}=await abortable(engine.recognize(file),job.signal,90000,'Photo recognition timed out.');job.check();const text=data.text?.trim();if(!text)throw new Error('No readable text found.');newInput(text);tell(job,'Photo text recognized. Review it and tap Translate.');}
-    finally{if(engine)await engine.terminate();else creating.then(e=>e.terminate(),()=>{});}
+    let engine;
+    const terminate=e=>abortable(e.terminate(),null,5000,'Photo engine cleanup timed out.').catch(()=>{});
+    try{
+      engine=await abortable(creating,job.signal,120000,'Photo model timed out. Reconnect and retry.');job.check();rememberReady('ocr:'+lang);
+      if(!image){tell(job,languageName(tag)+' photo recognition model prepared.');return;}
+      tell(job,'Reading photo text…');
+      const {data}=await abortable(engine.recognize(image),job.signal,90000,'Photo recognition timed out. Try a smaller, sharper photo.');job.check();
+      const text=data.text?.trim();if(!text)throw new Error('No readable text found. Try a sharper photo, better light or the correct source language.');
+      loadImported(splitImportText(text),file.name||'Camera photo');tell(job,'Photo text recognized. '+(importedParts.length>1?'Use Previous/Next for '+importedParts.length+' parts. ':'')+'Review it and tap Translate.');
+    }catch(error){job.check();if(!navigator.onLine)throw new Error('Photo OCR is not ready offline. Reconnect and use Prepare photo OCR for '+languageName(tag)+'. '+error.message);throw error;}
+    finally{if(engine)await terminate(engine);else creating.then(terminate,()=>{});}
   });
 }
 async function audioSamples(blob,job){
@@ -355,7 +416,7 @@ for(const tag of ordered)for(const select of [source,target,$('turn-source'),$('
 selectPair('main','en','ur');selectPair('turn','en','ur');
 for(const select of [source,target])select.onchange=()=>{if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');clearOutput();updatePair('main');status('main','');};
 for(const select of [$('turn-source'),$('turn-target')])select.onchange=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');updatePair('turn');status('turn','');};
-input.oninput=()=>{if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');clearOutput();status('main','Ready to translate.');};
+input.oninput=()=>{if(capture?.scope==='main')stopCapture(true);if(jobs.active('main')?.importing)importStatus('Import cancelled because the source text was edited.');jobs.cancel('main');clearOutput();if(importedParts.length)importedParts[importedIndex]=input.value;status('main','Ready to translate.');};
 $('turn-input').oninput=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');status('turn','Ready for a new turn.');};
 $('swap').onclick=()=>{if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');const {a,b}=pair('main'),old=output.value||input.value;selectPair('main',b,a);newInput(old);};
 $('swap-turn').onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');const {a,b}=pair('turn');selectPair('turn',b,a);$('turn-input').value='';status('turn','Conversation direction swapped.');};
@@ -371,14 +432,26 @@ $('retry-record').onclick=()=>{if(lastRecord){selectPair('main',lastRecord.spec.
 $('retry-turn').onclick=()=>{if(lastTurnRecord){const s=lastTurnRecord.spec;selectPair('turn',s.direction==='a'?s.a:s.b,s.direction==='a'?s.b:s.a);void transcribe({...s,quality:$('speech-engine').value,auto:$('auto-voice-translation').checked,mode:$('voice-translation-mode').value},lastTurnRecord.blob);}};
 $('reverse').onclick=()=>{let row;try{row=currentRow();}catch(e){status('main',e.message,true);return;}return run('main',async job=>{const result=await translateText(job,row.output,row.target,row.source);job.check();$('back-text').textContent=result.text;$('reverse-result').hidden=false;tell(job,'Reverse translation is a review aid.');});};
 $('prepare').onclick=()=>run('models',prepareModel);
-$('prepare-ocr').onclick=()=>run('models',job=>ocr(job,source.value));
+$('prepare-ocr').onclick=()=>{const tag=source.value;return run('models',job=>ocr(job,tag));};
 $('prepare-whisper').onclick=()=>run('models',async job=>{await localSpeech(job,'prepare',$('speech-engine').value);tell(job,'Whisper speech model ready.');});
 $('prepare-speech').onclick=()=>run('models',prepareSpeech);
 $('persist').onclick=()=>run('models',async job=>{const granted=await navigator.storage?.persist?.(),estimate=await navigator.storage?.estimate?.();tell(job,(granted?'Persistent storage granted.':'Browser may evict files.')+(estimate?' Approx. '+Math.round((estimate.quota-estimate.usage)/1024/1024)+' MB free.':''));});
 $('cancel-main').onclick=()=>cancelScope('main');$('cancel-turn').onclick=()=>cancelScope('turn');$('cancel').onclick=()=>cancelScope('models');
-for(const id of ['photo','camera'])$(id).onchange=()=>{const file=$(id).files[0];$(id).value='';if(file)void run('main',job=>ocr(job,source.value,file));};
-$('document').onchange=()=>{const file=$('document').files[0];$('document').value='';if(file)void run('main',async job=>{if(file.size>262144)throw new Error('Choose a text file up to 256 KB.');const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());job.check();if(Array.from(text).length>4000)throw new Error('Use a text excerpt of up to 4,000 characters.');newInput(text);tell(job,'Text imported.');});};
-for(const [id,scope,direction] of [['recording','main','a'],['turn-audio-a','turn','a'],['turn-audio-b','turn','b']])$(id).onchange=()=>{const file=$(id).files[0];$(id).value='';if(file){const spec=speechSpec(scope,direction);saveRecording(spec,file);void transcribe(spec,file);}};
+function onFile(id,handle){
+  const control=$(id);
+  control.addEventListener('change',()=>{const file=control.files?.[0];control.value='';if(file)handle(file);});
+}
+for(const id of ['photo','camera'])onFile(id,file=>{
+  if(capture?.scope==='main')stopCapture(true);
+  const tag=source.value;return run('main',job=>ocr(job,tag,file),true);
+});
+onFile('document',file=>{
+  if(capture?.scope==='main')stopCapture(true);
+  return run('main',async job=>{const parts=await importDocument(file,job,message=>tell(job,message));job.check();loadImported(parts,file.name);tell(job,'Document imported locally. '+(parts.length>1?'Use Previous/Next for '+parts.length+' parts. ':'')+'Review and tap Translate.');},true);
+});
+$('import-prev').onclick=()=>{if(importedIndex>0){jobs.cancel('main');showImportPart(importedIndex-1);}};
+$('import-next').onclick=()=>{if(importedIndex+1<importedParts.length){jobs.cancel('main');showImportPart(importedIndex+1);}};
+for(const [id,scope,direction] of [['recording','main','a'],['turn-audio-a','turn','a'],['turn-audio-b','turn','b']])onFile(id,file=>{const spec=speechSpec(scope,direction);saveRecording(spec,file);void transcribe(spec,file);});
 $('stop-speech').onclick=stopSpeech;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&capture){const scope=capture.scope;stopCapture(true);status(scope,'Recording stopped when the app went into the background.');}});
 $('speak-source').onclick=()=>speak(input.value,source.value,$('source-locale').value);$('speak-target').onclick=()=>speak(output.value,target.value,$('target-locale').value);
@@ -390,11 +463,21 @@ $('pin').onclick=()=>simpleAction('main',()=>{const row=currentRow();let pins=re
 $('add-turn').onclick=()=>simpleAction('turn',()=>{turns.push(currentRow());renderTurns();status('turn','Existing translation added.');});
 $('clear-turns').onclick=()=>{cancelScope('turn');turns=[];renderTurns();$('turn-input').value='';status('turn','Conversation cleared.');};
 $('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');else status('turn','No conversation turns to export.',true);};
-$('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261224-4').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{phrases=v;renderPhrases();}).catch(e=>status('main',e.message,true));
+$('phrase-search').oninput=()=>{phraseLimit=24;renderPhrases();};
+$('phrase-category').onchange=()=>{phraseLimit=24;renderPhrases();};
+$('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
+$('dictionary-search').oninput=renderDictionary;
+$('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
+renderPins();renderTurns();
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-5').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+  phrases=v;
+  for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
+  renderPhrases();
+}).catch(e=>{$('phrase-count').textContent=e.message+' Reconnect and reload.';});
+const dictionaryReady=loadDictionary().then(value=>{dictionary=value;renderDictionary();}).catch(e=>{dictionaryError=e.message;renderDictionary();});
 function network(){$('network').textContent=navigator.onLine?'Device online':'Offline';}
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-4',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-5',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}

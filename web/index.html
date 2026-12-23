@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261224-4">
+<link rel="manifest" href="../site.webmanifest?v=20261224-5">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261224-4">
+<link rel="stylesheet" href="styles.css?v=20261224-5">
 <title>BableTalk · Translate</title>
 </head>
 <body>
 <header class="top"><a href="./" class="brand"><img src="../assets/icon-192.png" alt="" width="40" height="40"> BableTalk</a><div class="top-actions"><span id="network" class="connection" role="status"></span><button id="install" hidden>Install</button><a href="../about.html#build">Native app</a></div></header>
 <main>
   <div class="intro"><h1>Make yourself understood.</h1><p>Translate text, speech and photos in your browser or installed app.</p></div>
-  <nav class="small-actions workspace-nav" aria-label="Workspaces"><a class="button" href="#translator-workspace">Translate</a><a class="button" href="#conversation-workspace">Conversation</a><a class="button" href="#models-workspace">Offline models</a></nav>
+  <nav class="small-actions workspace-nav" aria-label="Workspaces"><a class="button" href="#translator-workspace">Translate</a><a class="button" href="#conversation-workspace">Conversation</a><a class="button" href="#phrasebook-workspace">Phrases &amp; words</a><a class="button" href="#models-workspace">Offline models</a></nav>
   <section id="translator-workspace" class="workspace" aria-label="Translator">
     <div class="langbar">
       <label>From<select id="source" aria-label="Source language"></select></label>
@@ -27,7 +27,7 @@
     <div class="speech-settings"><label><input type="checkbox" id="allow-online-translation" autocomplete="off"> Allow online translation by MyMemory (sends the text you submit to MyMemory)</label><label><input type="checkbox" id="auto-voice-translation" autocomplete="off"> Translate recognized speech automatically</label><div class="small-actions"><label>Voice translation mode<select id="voice-translation-mode"><option value="auto">Online or preset phrase</option><option value="offline" selected>Offline only</option></select></label><label>Local recognition model<select id="speech-engine"><option value="tiny" selected>Whisper Tiny — faster, less accurate</option><option value="base">Whisper Base — higher accuracy</option></select></label></div><p class="hint">Applies to both translator and conversation. Record &amp; transcribe uses Whisper locally (first use downloads a model). Speak (browser) can send audio to the browser speech service when a local speech pack is not prepared. Voice translation is off by default; select online voice mode and explicitly allow MyMemory to send recognized text online. The MyMemory choice resets on reload.</p></div>
     <p class="hint" id="quick-mode"><strong>Quick translation:</strong> tap Translate for a preset or prepared local model. Allow MyMemory explicitly if you want online translation.</p><div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
-        <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record &amp; transcribe</button><button id="browser-mic">Speak &amp; translate (browser)</button><label class="button" for="recording">Audio file</label><input type="file" id="recording" accept="audio/*,video/*" hidden><label class="button" for="camera">Camera</label><input type="file" id="camera" accept="image/*" capture="environment" hidden><label class="button" for="photo">Photo</label><input type="file" id="photo" accept="image/*" hidden><label class="button" for="document">Text file</label><input type="file" id="document" accept=".txt,text/plain" hidden><button id="clear">Clear</button></div></div>
+        <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record &amp; transcribe</button><button id="browser-mic">Speak &amp; translate (browser)</button><label class="button file-button"><span>Audio file</span><input type="file" id="recording" aria-label="Import audio file" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.ogg,.webm"></label><label class="button file-button"><span>Camera</span><input type="file" id="camera" aria-label="Take photo with camera" accept="image/*" capture="environment"></label><label class="button file-button"><span>Photo</span><input type="file" id="photo" aria-label="Choose photo" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp"></label><label class="button file-button"><span>Document</span><input type="file" id="document" aria-label="Import document" accept=".txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.pdf,.docx,text/*,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button id="clear">Clear</button></div><p id="import-status" class="hint" aria-live="polite" hidden></p><div id="import-pages" class="small-actions" hidden><button id="import-prev" aria-label="Previous imported text part">Previous</button><span id="import-page-label"></span><button id="import-next" aria-label="Next imported text part">Next</button></div><p class="hint">Images and documents are read on your device. Photo OCR needs its first language-pack download; PDF reader needs its first library download. Use clear, well-lit JPEG/PNG photos, or select a text document.</p></div>
       <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
         <div class="small-actions"><button id="speak-target">Listen</button><button id="copy">Copy</button><button id="share">Share</button><button id="pin">Pin</button><button id="large">Large text</button></div></div>
     </div>
@@ -42,17 +42,17 @@
       <div class="langbar"><label>Speaker A<select id="turn-source"></select></label><label>Speaker B<select id="turn-target"></select></label></div><div class="small-actions locale-bar"><label>A speaking region<select id="turn-source-locale"></select></label><label>B speaking region<select id="turn-target-locale"></select></label></div><button id="turn-copy-pair">Use translator languages</button>
       <div class="conversation-actions"><button id="record-turn-a" class="record">🎙 Speaker A</button><button id="record-turn-b" class="record">🎙 Speaker B</button></div>
       <div class="conversation-actions"><button id="browser-turn-a">Speak A (browser)</button><button id="browser-turn-b">Speak B (browser)</button></div>
-      <div class="small-actions"><label class="button" for="turn-audio-a">Import A audio</label><input type="file" id="turn-audio-a" accept="audio/*,video/*" hidden><label class="button" for="turn-audio-b">Import B audio</label><input type="file" id="turn-audio-b" accept="audio/*,video/*" hidden></div>
+      <div class="small-actions"><label class="button file-button"><span>Import A audio</span><input type="file" id="turn-audio-a" aria-label="Import speaker A audio" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.ogg,.webm"></label><label class="button file-button"><span>Import B audio</span><input type="file" id="turn-audio-b" aria-label="Import speaker B audio" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.ogg,.webm"></label></div>
       <label for="turn-input">Conversation message</label><textarea id="turn-input" dir="auto" maxlength="4000" placeholder="Type here, or record a speaker and review the transcript."></textarea>
       <div class="small-actions"><button id="turn-a" class="primary">Translate A → B</button><button id="turn-b" class="primary">Translate B → A</button><button id="turn-offline">Translate A → B offline</button><button id="turn-offline-b">Translate B → A offline</button><button id="cancel-turn" hidden>Cancel operation</button></div>
       <p class="hint">Record or speak in either language. If automatic voice translation is on, the recognized turn is translated and added automatically. Otherwise, review the transcript and choose its direction. Browser speech may send audio to its service when a local pack is not prepared. MyMemory sends recognized text only when you enable automatic translation, online voice mode and the explicit online opt-in. Offline translation uses a preset or prepared model.</p><div id="turn-preview" hidden><audio id="turn-audio" controls preload="metadata"></audio><button id="retry-turn">Retry transcription</button></div><p id="turn-status" role="status" aria-live="polite"></p>
       <div class="small-actions"><button id="add-turn">Add existing translation</button><button id="swap-turn">Swap speaker languages</button><button id="export-turns">Export turns</button><button id="clear-turns">Clear turns</button></div>
       <ol id="turns" class="entries"></ol>
     </section>
-    <section class="workspace" aria-label="Offline phrasebook">
-      <h2>Phrasebook</h2><p>Ready-made phrases in English, Urdu, Arabic, Chinese, Pashto, Persian, Hindi and Spanish, with no model needed.</p>
-      <input id="phrase-search" type="search" placeholder="Find a phrase" aria-label="Search phrasebook">
-      <div id="phrases" class="entries"></div>
+    <section id="phrasebook-workspace" class="workspace" aria-label="Offline phrasebook and dictionary">
+      <h2>Offline phrasebook &amp; dictionary</h2><p>Everyday English, Urdu and Pashto phrases, with other supported presets. Search the offline dictionary for individual meanings.</p>
+      <div class="small-actions"><input id="phrase-search" type="search" placeholder="Find a phrase" aria-label="Search phrasebook" dir="auto"><select id="phrase-category" aria-label="Phrase category"><option value="">All categories</option></select></div><p id="phrase-count" class="hint" role="status"></p>
+      <div id="phrases" class="entries"></div><button id="phrase-more" hidden>Show more phrases</button><h3>Dictionary lookup</h3><p class="hint">Uses the translator languages above. English ↔ Urdu/Pashto definitions and possible Urdu ↔ Pashto matches via English. Select a meaning only if it fits the context. Exact lookup meanings can also appear if normal translation is unavailable.</p><div class="small-actions"><input id="dictionary-search" type="search" placeholder="Enter a word" aria-label="Search offline dictionary" dir="auto"><button id="dictionary-use-input">Look up original</button></div><p id="dictionary-status" class="hint" role="status"></p><div id="dictionary-results" class="entries"></div><p class="hint"><a href="dictionaries/ATTRIBUTION.html">Dictionary sources and CC BY-SA 4.0 attribution</a></p>
     </section>
   </div>
   <section id="models-workspace" class="workspace" aria-label="Model setup">
@@ -69,5 +69,5 @@
   <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261224-4"></script>
+<script type="module" src="app.mjs?v=20261224-5"></script>
 </body></html>

@@ -17,7 +17,7 @@ jobs:
       - run: npm run lint -- --max-warnings=0
       - run: npm test
       - run: node --test web/check-web.mjs
-      - run: node --check web/operations.mjs && node --check web/translation.mjs && node --check web/app.mjs && node --check web/model-worker.mjs && node --check web/speech-worker.mjs && node --check sw.js
+      - run: node --check web/operations.mjs && node --check web/imports.mjs && node --check web/dictionary.mjs && node --check web/translation.mjs && node --check web/app.mjs && node --check web/model-worker.mjs && node --check web/speech-worker.mjs && node --check sw.js
       - run: python3 scripts/check_sqlite.py
       - run: mkdir -p qa && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output qa/android.bundle
       - run: npx react-native bundle --platform ios --dev false --entry-file index.js --bundle-output qa/ios.bundle
@@ -30,6 +30,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.66.1
       - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-core
       - name: Browser and offline PWA smoke tests
         run: |
           mkdir -p /tmp/babletalk-root
@@ -41,6 +42,7 @@ jobs:
             sleep 1
           done
           python web/check-browser.py
+          python web/check-imports.py
 
   web-real-speech:
     runs-on: ubuntu-latest
