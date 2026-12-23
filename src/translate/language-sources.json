@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "checked": "2026-12-23",
+  "sources": [
+    {"id": "bbc-pashto", "name": "BBC Pashto (BBC World Service)", "url": "https://www.bbc.com/pashto", "languages": ["pus"], "role": "primary", "scope": "Current news and written Pashto for Afghan and Pakistani readers. Main Pashto reference.", "checked": "2026-12-23", "availability": "restricted", "note": "BBC Pashto broadcasts were reported banned in Afghanistan on 13 October 2026. Confirm the website is reachable and current before each review cycle."},
+    {"id": "ptv-national-pashto", "name": "PTV National (regional programming, including Pashto)", "url": "https://www.ptv.com.pk", "languages": ["pus"], "role": "secondary", "scope": "Pakistani Pashto from PTV regional programming. A dedicated PTV Pashto news service was not confirmed. Identify the exact programme before citing it.", "checked": "2026-12-23", "availability": "unverified"},
+    {"id": "bbc-news-english", "name": "BBC News (English)", "url": "https://www.bbc.com/news", "languages": ["eng"], "role": "meaning", "scope": "English meaning and register of each source phrase.", "checked": "2026-12-23", "availability": "active"},
+    {"id": "ptv-news-urdu", "name": "PTV News (Urdu, Pakistan Television)", "url": "https://www.ptv.com.pk/ptvNews", "languages": ["urd"], "role": "primary", "scope": "Pakistani Urdu register in news and public information. Main Pakistani Urdu reference.", "checked": "2026-12-23", "availability": "unverified"},
+    {"id": "rekhta-dictionary", "name": "Rekhta Dictionary (Rekhta Foundation, India)", "url": "https://www.rekhtadictionary.com", "languages": ["urd", "eng"], "role": "meaning", "scope": "Trilingual Urdu word meanings, idioms and usage. The foundation is based in India, so use it for meaning and vocabulary, not as evidence of Pakistani usage.", "checked": "2026-12-23", "availability": "active"},
+    {"id": "oxford-english-urdu", "name": "Oxford English-Urdu Dictionary, Shanul Haq Haqqee (Oxford University Press, Karachi, 2014, ISBN 9780195793406)", "url": null, "languages": ["eng", "urd"], "role": "meaning", "scope": "Pakistan-published English-Urdu reference for meanings and Pakistani usage. Print only.", "checked": "2026-12-23", "availability": "print"},
+    {"id": "cn-care-labels", "name": "Supplier garment labels and the Chinese textile care labelling standard (current GB/T edition to be confirmed)", "url": null, "languages": ["cmn"], "role": "primary", "scope": "Chinese shop and care-label wording for shoes and clothing.", "checked": "2026-12-23", "availability": "unverified"}
+  ]
+}

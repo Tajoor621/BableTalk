@@ -1,0 +1,21 @@
+BableTalk: language review system (delta)
+
+NEW
+  docs/LANGUAGE_REVIEW.md                  Process, reviewer rules, dialect policy, commands
+  scripts/language-review.mjs              sync / check / export / import ledger tool
+  scripts/language-review.test.mjs         12 tests for the tool and the committed data
+  src/translate/language-sources.json      Reference registry (BBC Pashto, PTV, Rekhta, Oxford English-Urdu)
+  src/translate/review-ledger.json         Review status for all 1,046 phrasebook translations (all draft)
+
+MODIFIED
+  package.json                             Adds language:sync, language:check, language:release-check,
+                                           language:export, test:language scripts
+  .github/workflows/verify.yml             Runs the language tests and the structural check on every push
+
+UNCHANGED (not in this delta)
+  src/translate/phrases.json               Phrasebook text untouched; the tool reproduces its layout exactly
+
+TO APPLY
+  Copy the files over the repository at the same paths, then run:
+    npm run language:check
+    npm run test:language

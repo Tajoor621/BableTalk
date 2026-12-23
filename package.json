@@ -11,7 +11,12 @@
     "typecheck": "tsc --noEmit",
     "models:download": "python3 scripts/models.py download",
     "models:android": "python3 scripts/models.py install-android",
-    "postinstall": "node scripts/native-compat.cjs"
+    "postinstall": "node scripts/native-compat.cjs && node scripts/check-native-patches.cjs",
+    "language:sync": "node scripts/language-review.mjs sync",
+    "language:check": "node scripts/language-review.mjs check",
+    "language:release-check": "node scripts/language-review.mjs check --release",
+    "language:export": "node scripts/language-review.mjs export",
+    "test:language": "node --test scripts/language-review.test.mjs"
   },
   "dependencies": {
     "@fugood/react-native-audio-pcm-stream": "1.1.4",
