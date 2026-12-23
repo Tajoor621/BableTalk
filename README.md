@@ -164,7 +164,9 @@ source and translation independently. Verify offline playback with an
 installed voice and export only when requested. On Android, approve and
 cancel the system capture prompt, then test permitted media playback and
 stop from the Android screen-sharing controls. Use a local media file so
-the airplane-mode check does not depend on streaming.
+the airplane-mode check does not depend on streaming. The separate web
+translator has online options that are off by default (except the explicit
+browser speech action, which may use the browser vendor).
 
 ## Web translator
 
@@ -182,20 +184,27 @@ phrasebook, and same-device turn-by-turn conversation and export.
   Select **M2M100 multilingual model** and **Prepare offline model** to load
   the pinned, quantized M2M100 model
   using Transformers.js and ONNX/WASM. It supports 100 languages, including
-  Urdu and Pashto. No inference requests are sent to a paid API.
+  Urdu and Pashto. Local inference stays in the browser; opted-in MyMemory has free-service limits.
 - The model download is large (hundreds of MB), needs sufficient RAM/storage,
   and can be slow on mobile devices. After setup, try the same engine offline.
   Browser storage may be cleared or evicted; offline inference is not
   guaranteed just because the app shell is installed.
 - Photo OCR uses Tesseract.js with versioned language packs; prepare the
   selected photo language beforehand. Source text remains editable.
-- The optional pinned Whisper tiny model provides local microphone recordings
-  and audio-file transcription up to 60 seconds. Prepare Whisper speech
-  before dictating or opening a recording. For browser speech recognition
-  the browser must support a local speech pack; browser-managed recognition
-  (which may send audio to the browser vendor) requires an explicit checkbox. Offline playback requires
-  a matching local voice. Native BableTalk is preferable for recordings,
-  screen audio and existing speech language support on mobile.
+- **Record & transcribe** and audio-file import use pinned local Whisper Tiny
+  (smaller) or Base (higher accuracy) for up to 60 seconds; initial model
+  preparation needs a connection. Stopping a recording starts transcription.
+  Automatic translation of recognized text is off by default, with offline
+  voice mode selected. To send recognized text to MyMemory, enable automatic
+  voice translation, choose online voice mode and allow MyMemory.
+  The button **Speak & translate (browser)** (or the corresponding
+  conversation button) is the explicit gate for browser-managed recognition,
+  independent of the MyMemory opt-in. Browser speech may send audio to the
+  browser vendor if a local speech pack has not been prepared. Prepare a
+  supported browser local speech pack if you want browser-local recognition;
+  otherwise use local Whisper for local speech. Offline playback requires
+  a matching installed local voice. Native BableTalk is preferable for
+  recordings, screen audio and existing speech language support on mobile.
 - The offline shell, phrasebook and pins need no neural model. Pins are
   stored in browser local storage and can be removed. Conversation turns
   are in memory until exported. Do not store sensitive material on a shared
@@ -210,8 +219,9 @@ Resources: [M2M100 model and MIT license](https://huggingface.co/facebook/m2m100
 [Tesseract.js](https://github.com/naptha/tesseract.js),
 [Whisper tiny ONNX, Apache-2.0](https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1),
 [Chrome Translator API](https://developer.chrome.com/docs/ai/translator-api).
-The web model receives the selected text and produces a translation on the
-device. Native ML Kit text translation has a different 59-language catalog.
+Prepared web models receive the selected text and produce translations on
+the device. Opted-in MyMemory is a separate network path. Native ML Kit text
+translation has a different 59-language catalog.
 
 ## Languages
 
@@ -224,6 +234,13 @@ device. Native ML Kit text translation has a different 59-language catalog.
 | Pashto | Experimental transcription | Experimental speech to English in the Translate window. Text translation and translation into Pashto are unavailable. |
 
 ## Privacy
+
+The following native-app privacy guarantees describe the installed Android
+and iOS apps. The independent [web translator](#web-translator) can send
+submitted text to MyMemory only after explicit opt-in, and browser-managed
+speech may send audio to the browser vendor when explicitly started without
+a prepared local speech pack. Model/library downloads require a connection
+but do not upload the user’s transcript.
 
 The schema is created by `src/storage/sessions.ts` through native SQLite.
 SQL values are parameterised, and writes are serialised. A crash can leave
@@ -346,7 +363,9 @@ release still allows the explicit first-run model downloads.
 The inference path does not call a model downloader or a cloud translator.
 SDK operational metadata is covered by Google's SDK terms. The app does not
 pass a transcript to a network translation endpoint. Confirm the network
-behaviour during device qualification.
+behaviour during device qualification. The separate web translator has
+MyMemory and automatic voice translation off by default; browser-managed
+speech is available only through an explicit button press.
 
 ## iOS
 

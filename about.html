@@ -7,11 +7,11 @@
     <meta name="theme-color" content="#101c2d">
     <meta name="format-detection" content="telephone=no">
     <title>BableTalk — No more language barrier</title>
-    <meta name="description" content="BableTalk is a face-to-face conversation assistant for Android and iOS. Speech and translation stay on the phone after setup, with no account or API key.">
+    <meta name="description" content="BableTalk native Android and iOS apps keep speech and translation on the phone after setup. The separate web translator offers optional MyMemory online translation, off by default.">
     <meta name="application-name" content="BableTalk">
     <link rel="canonical" href="https://tajoor621.github.io/BableTalk/">
     <meta property="og:title" content="BableTalk — No more language barrier">
-    <meta property="og:description" content="BableTalk is a face-to-face conversation assistant for Android and iOS. Speech and translation stay on the phone after setup, with no account or API key.">
+    <meta property="og:description" content="BableTalk native Android and iOS apps keep speech and translation on the phone after setup. The separate web translator offers optional MyMemory online translation, off by default.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://tajoor621.github.io/BableTalk/">
     <meta property="og:site_name" content="BableTalk">
@@ -22,7 +22,7 @@
     <meta property="og:image:alt" content="BableTalk. No more language barrier. On-device conversation for Android and iOS.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="BableTalk — No more language barrier">
-    <meta name="twitter:description" content="BableTalk is a face-to-face conversation assistant for Android and iOS. Speech and translation stay on the phone after setup, with no account or API key.">
+    <meta name="twitter:description" content="BableTalk native Android and iOS apps keep speech and translation on the phone after setup. The separate web translator offers optional MyMemory online translation, off by default.">
     <meta name="twitter:image" content="https://tajoor621.github.io/BableTalk/assets/og.png">
     <meta name="twitter:image:alt" content="BableTalk. No more language barrier. On-device conversation for Android and iOS.">
     <link rel="icon" href="/BableTalk/assets/favicon.svg" type="image/svg+xml">
@@ -39,7 +39,7 @@
         "applicationCategory": "CommunicationApplication",
         "operatingSystem": "Android, iOS",
         "softwareVersion": "0.0.1",
-        "description": "Face-to-face conversation assistant for Android and iOS. After model setup, speech recognition and translation run on the device. There is no account, API key, or cloud speech and translation call in the conversation.",
+        "description": "Native face-to-face conversation assistant for Android and iOS. After model setup, speech recognition and translation run on the device. The separate web translator offers opted-in MyMemory online translation and explicit browser-managed speech.",
         "url": "https://tajoor621.github.io/BableTalk/",
         "codeRepository": "https://github.com/Tajoor621/BableTalk",
         "isAccessibleForFree": true,
@@ -78,8 +78,9 @@
             <p class="kicker">Android and iOS · on the device</p>
             <h1 id="tagline">No more language barrier.</h1>
             <p class="dek">Two people. One phone. Each turn written down, translated, and spoken only after a person has read it.</p>
-            <p>BableTalk is a face-to-face conversation assistant. You choose a language for each person. They take turns at the phone microphone. The app transcribes the turn and translates it on the device, then shows both languages together.</p>
-            <p>Speech and translation models may need a connection the first time you prepare them. The conversation does not ask for an account or an API key, and it does not call a cloud speech or translation service.</p>
+            <p>The native BableTalk app is a face-to-face conversation assistant. You choose a language for each person. They take turns at the phone microphone. The app transcribes the turn and translates it on the device, then shows both languages together.</p>
+            <p>Speech and translation models may need a connection the first time you prepare them. The native conversation does not ask for an account or an API key, and it does not call a cloud speech or translation service.</p>
+            <p>The separate web/PWA translator keeps MyMemory online translation off by default. If you opt in, submitted text is sent to MyMemory. Browser-managed speech may send audio to the browser vendor when you explicitly press the speak button and no local speech pack has been prepared.</p>
             <div class="actions">
               <a class="button primary" href="web/">Open web translator</a>
               <a class="button ghost" href="https://github.com/Tajoor621/BableTalk">View the source</a>
@@ -237,10 +238,10 @@
         <div class="wrap">
           <p class="index">03</p>
           <h2 id="privacy-title">What stays on the phone</h2>
-          <p class="intro">Ask the other person before you record or save their words. The conversation path is built to keep speech and translation on the device. A network check on a real phone is still part of the open device checklist.</p>
+          <p class="intro">Ask the other person before you record or save their words. The native conversation path is built to keep speech and translation on the device. A network check on a real phone is still part of the open device checklist.</p>
           <div class="split">
             <article class="panel">
-              <h3>During a conversation</h3>
+              <h3>During a native conversation</h3>
               <ul>
                 <li>There is no account to create and no API key to paste in.</li>
                 <li>Audio for the turn is held in memory. It is not written as a recording.</li>
@@ -249,7 +250,7 @@
               </ul>
             </article>
             <article class="panel">
-              <h3>What is stored</h3>
+              <h3>What is stored by the native apps</h3>
               <ul>
                 <li>Transcripts sit in SQLite on the device. Android backup is off. On iOS the database is kept out of backup, with the system’s file protection.</li>
                 <li>The app does not add its own database encryption. A device passcode matters.</li>
@@ -287,7 +288,7 @@
                 <li>A confident language mismatch holds the translation for review. The session pair stays as you set it.</li>
                 <li>Targets for a short wait and a one-hour session are goals. They are not measured results.</li>
                 <li>Android 12 and newer can select a communication device. Android 7 through 11 in this build support explicit wired output. Older Bluetooth routing still needs device-specific work.</li>
-                <li>The <a href="web/">web/PWA translator</a> offers text translation, local recording, conversation turns, and an optional online translator. Native continuous audio capture is separate.</li>
+                <li>The <a href="web/">web/PWA translator</a> offers text translation, local recording, conversation turns, and an optional MyMemory translator (off by default; submitted text is sent when opted in). Explicit browser-managed recognition may send audio to the browser vendor unless a supported local speech pack has been prepared. Native continuous audio capture is separate.</li>
               </ul>
             </article>
           </div>
