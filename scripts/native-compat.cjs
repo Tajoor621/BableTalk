@@ -1,110 +1,177 @@
 // These pinned legacy modules omit the namespace required by AGP 8+.
-// Keep changes local to these two packages and fail if their layout changes.
+// Keep changes local to the pinned packages and fail if their layout changes.
 const fs = require('fs');
 const path = require('path');
-for (const name of [
-  '@fugood/react-native-audio-pcm-stream',
-  'react-native-fs',
-]) {
-  const root = path.dirname(require.resolve(`${name}/package.json`));
-  const gradle = path.join(root, 'android/build.gradle');
-  const manifestPath = path.join(root, 'android/src/main/AndroidManifest.xml');
-  let content = fs.readFileSync(gradle, 'utf8');
-  let manifest = fs.readFileSync(manifestPath, 'utf8');
-  const match = manifest.match(/package="([^"]+)"/);
-  if (!content.includes('namespace ')) {
-    if (!match || !content.includes('android {')) {
-      throw new Error(`${name} layout changed. Review compatibility patch.`);
-    }
-    content = content.replace(
-      'android {',
-      `android {\n    namespace "${match[1]}"`,
-    );
-    fs.writeFileSync(gradle, content);
-  }
-  if (match) {
-    manifest = manifest.replace(/\s+package="[^"]+"/, '');
-    fs.writeFileSync(manifestPath, manifest);
-  }
-}
+const { verifyNativePatches } = require('./check-native-patches.cjs');
 
-// Pinned ONNX bridge: Gradle 9 removed VersionNumber; never resolve a moving native runtime.
-const ortRoot = path.dirname(
-  require.resolve('onnxruntime-react-native/package.json'),
-);
-const ortGradle = path.join(ortRoot, 'android/build.gradle');
-let ortBuild = fs.readFileSync(ortGradle, 'utf8');
-ortBuild = ortBuild.replace(
-  'VersionNumber.parse(REACT_NATIVE_VERSION) < VersionNumber.parse("0.71")',
-  'REACT_NATIVE_MINOR_VERSION < 71',
-);
-ortBuild = ortBuild.replaceAll(
-  'onnxruntime-android:latest.integration@aar',
-  'onnxruntime-android:1.24.3@aar',
-);
-ortBuild = ortBuild
-  .replace('  api "org.mockito:mockito-core:2.28.2"', '')
-  .replace('  implementation "junit:junit:4.12"', '');
-fs.writeFileSync(ortGradle, ortBuild);
-// Process-lifetime opt-out must happen before the first ORT environment is created.
-const envHeader = path.join(ortRoot, 'cpp/Env.h');
-let envSource = fs.readFileSync(envHeader, 'utf8');
-if (!envSource.includes('ORT_DISABLE_TELEMETRY')) {
-  const marker = '    ortEnv_ = std::make_shared<Ort::Env>(logLevel, logid);';
-  if (!envSource.includes(marker)) {
-    throw new Error('ORT environment layout changed; review privacy patch.');
-  }
-  envSource = envSource.replace(
-    '#include <algorithm>',
-    '#include <algorithm>\n#include <cstdlib>',
-  );
-  envSource = envSource.replace(
-    marker,
-    '    ::setenv("ORT_DISABLE_TELEMETRY", "1", 1);\n' +
-      marker +
-      '\n    ortEnv_->DisableTelemetryEvents();',
-  );
-  fs.writeFileSync(envHeader, envSource);
-}
-
-// Capture is always from the phone mic for both explicit turns. A may use the phone
-// mic while wearing headphones; B must never be accidentally captured at A's headset.
-const pcmRoot = path.dirname(
-  require.resolve('@fugood/react-native-audio-pcm-stream/package.json'),
-);
-const pcmJavaPath = path.join(
-  pcmRoot,
-  'android/src/main/java/com/imxiqi/rnliveaudiostream/RNLiveAudioStreamModule.java',
-);
-let pcmJava = fs.readFileSync(pcmJavaPath, 'utf8');
-if (!pcmJava.includes('BABELTALK_PHONE_CAPTURE')) {
-  if (
-    !pcmJava.includes('public void stop()') ||
-    !pcmJava.includes('recorder = new AudioRecord(')
-  ) {
+function checkedReplace(file, content, pattern, replacement, all = false) {
+  const next = all
+    ? content.replaceAll(pattern, replacement)
+    : content.replace(pattern, replacement);
+  if (next === content) {
     throw new Error(
-      'PCM capture layout changed; review phone-microphone patch.',
+      `${file}: native compatibility replacement did not change content; pattern: ${String(
+        pattern,
+      )}`,
     );
   }
-  pcmJava = pcmJava.replace(
-    'import android.media.AudioFormat;',
-    'import android.media.AudioFormat;\nimport android.media.AudioManager;\nimport android.media.AudioDeviceInfo;\nimport android.content.Context;',
+  return next;
+}
+
+function patchNative() {
+  // A fully patched tree is safe to recheck on npm install. Partial patches
+  // must fail; never treat a single marker as proof that the whole patch ran.
+  try {
+    verifyNativePatches();
+    return;
+  } catch (_) {
+    // Clean package layout: apply each guarded replacement below.
+  }
+
+  for (const name of [
+    '@fugood/react-native-audio-pcm-stream',
+    'react-native-fs',
+  ]) {
+    const root = path.dirname(require.resolve(`${name}/package.json`));
+    const gradle = path.join(root, 'android/build.gradle');
+    const manifestPath = path.join(
+      root,
+      'android/src/main/AndroidManifest.xml',
+    );
+    let content = fs.readFileSync(gradle, 'utf8');
+    let manifest = fs.readFileSync(manifestPath, 'utf8');
+    const match = manifest.match(/package="([^"]+)"/);
+    if (!content.includes('namespace ')) {
+      if (!match || !content.includes('android {')) {
+        throw new Error(
+          `${gradle}: expected android { and manifest package in ${manifestPath}`,
+        );
+      }
+      content = checkedReplace(
+        gradle,
+        content,
+        'android {',
+        `android {\n    namespace "${match[1]}"`,
+      );
+      fs.writeFileSync(gradle, content);
+    }
+    if (match) {
+      manifest = checkedReplace(
+        manifestPath,
+        manifest,
+        /\s+package="[^"]+"/,
+        '',
+      );
+      fs.writeFileSync(manifestPath, manifest);
+    }
+  }
+
+  // Pinned ONNX bridge: Gradle 9 removed VersionNumber; never resolve a moving native runtime.
+  const ortRoot = path.dirname(
+    require.resolve('onnxruntime-react-native/package.json'),
   );
-  pcmJava = pcmJava.replace(
-    'private boolean isRecording;',
-    'private volatile boolean isRecording; // BABELTALK_PHONE_CAPTURE\n    private Thread recordingThread;',
+  const ortGradle = path.join(ortRoot, 'android/build.gradle');
+  let ortBuild = fs.readFileSync(ortGradle, 'utf8');
+  ortBuild = checkedReplace(
+    ortGradle,
+    ortBuild,
+    'VersionNumber.parse(REACT_NATIVE_VERSION) < VersionNumber.parse("0.71")',
+    'REACT_NATIVE_MINOR_VERSION < 71',
   );
-  pcmJava = pcmJava.replace(
-    'public void init(ReadableMap options, Promise promise) {',
-    'public void init(ReadableMap options, Promise promise) {\n        if (recordingThread != null && recordingThread.isAlive()) { promise.reject("CAPTURE_BUSY", "Wait for microphone shutdown"); return; }\n        recordingThread = null;',
+  ortBuild = checkedReplace(
+    ortGradle,
+    ortBuild,
+    'onnxruntime-android:latest.integration@aar',
+    'onnxruntime-android:1.24.3@aar',
+    true,
   );
-  pcmJava = pcmJava.replace(
-    `recorder = new AudioRecord(audioSource, sampleRateInHz, channelConfig, audioFormat, recordingBufferSize);`.trim(),
-    'recorder = new AudioRecord(audioSource, sampleRateInHz, channelConfig, audioFormat, recordingBufferSize);',
+  ortBuild = checkedReplace(
+    ortGradle,
+    ortBuild,
+    '  api "org.mockito:mockito-core:2.28.2"',
+    '',
   );
-  pcmJava = pcmJava.replace(
-    `promise.resolve(null);`.trim(),
-    `AudioManager manager = (AudioManager) reactContext.getSystemService(Context.AUDIO_SERVICE);
+  ortBuild = checkedReplace(
+    ortGradle,
+    ortBuild,
+    '  implementation "junit:junit:4.12"',
+    '',
+  );
+  fs.writeFileSync(ortGradle, ortBuild);
+  // Process-lifetime opt-out must happen before the first ORT environment is created.
+  const envHeader = path.join(ortRoot, 'cpp/Env.h');
+  let envSource = fs.readFileSync(envHeader, 'utf8');
+  if (!envSource.includes('ORT_DISABLE_TELEMETRY')) {
+    const marker = '    ortEnv_ = std::make_shared<Ort::Env>(logLevel, logid);';
+    if (!envSource.includes(marker)) {
+      throw new Error(`${envHeader}: missing pattern ${marker}`);
+    }
+    envSource = checkedReplace(
+      envHeader,
+      envSource,
+      '#include <algorithm>',
+      '#include <algorithm>\n#include <cstdlib>',
+    );
+    envSource = checkedReplace(
+      envHeader,
+      envSource,
+      marker,
+      '    ::setenv("ORT_DISABLE_TELEMETRY", "1", 1);\n' +
+        marker +
+        '\n    ortEnv_->DisableTelemetryEvents();',
+    );
+    fs.writeFileSync(envHeader, envSource);
+  }
+
+  // Capture is always from the phone mic for both explicit turns. A may use the phone
+  // mic while wearing headphones; B must never be accidentally captured at A's headset.
+  const pcmRoot = path.dirname(
+    require.resolve('@fugood/react-native-audio-pcm-stream/package.json'),
+  );
+  const pcmJavaPath = path.join(
+    pcmRoot,
+    'android/src/main/java/com/imxiqi/rnliveaudiostream/RNLiveAudioStreamModule.java',
+  );
+  let pcmJava = fs.readFileSync(pcmJavaPath, 'utf8');
+  if (!pcmJava.includes('BABELTALK_PHONE_CAPTURE')) {
+    if (
+      !pcmJava.includes('public void stop()') ||
+      !pcmJava.includes('recorder = new AudioRecord(')
+    ) {
+      throw new Error(
+        `${pcmJavaPath}: missing public void stop() or recorder = new AudioRecord(`,
+      );
+    }
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'import android.media.AudioFormat;',
+      'import android.media.AudioFormat;\nimport android.media.AudioManager;\nimport android.media.AudioDeviceInfo;\nimport android.content.Context;',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'private boolean isRecording;',
+      'private volatile boolean isRecording; // BABELTALK_PHONE_CAPTURE\n    private Thread recordingThread;',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'public void init(ReadableMap options, Promise promise) {',
+      'public void init(ReadableMap options, Promise promise) {\n        if (recordingThread != null && recordingThread.isAlive()) { promise.reject("CAPTURE_BUSY", "Wait for microphone shutdown"); return; }\n        recordingThread = null;',
+    );
+    if (
+      !pcmJava.includes(
+        'recorder = new AudioRecord(audioSource, sampleRateInHz, channelConfig, audioFormat, recordingBufferSize);',
+      )
+    ) {
+      throw new Error(`${pcmJavaPath}: expected exact AudioRecord constructor`);
+    }
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      `promise.resolve(null);`.trim(),
+      `AudioManager manager = (AudioManager) reactContext.getSystemService(Context.AUDIO_SERVICE);
             AudioDeviceInfo phone = null;
             for (AudioDeviceInfo input : manager.getDevices(AudioManager.GET_DEVICES_INPUTS)) {
                 if (input.getType() == AudioDeviceInfo.TYPE_BUILTIN_MIC) { phone = input; break; }
@@ -114,32 +181,42 @@ if (!pcmJava.includes('BABELTALK_PHONE_CAPTURE')) {
                 promise.reject("MIC_ROUTE", "The phone microphone is unavailable"); return;
             }
             promise.resolve(null);`,
-  );
-  pcmJava = pcmJava.replace(
-    'promise.reject("AudioRecord initialization failed");\n            recorder = null;',
-    'promise.reject("CAPTURE_INIT", "AudioRecord initialization failed");\n            recorder.release(); recorder = null;',
-  );
-  pcmJava = pcmJava.replace(
-    'recorder.startRecording();',
-    'try { recorder.startRecording(); } catch (Exception e) { isRecording = false; recorder.release(); recorder = null; return; }',
-  );
-  pcmJava = pcmJava.replace(
-    'Thread recordingThread = new Thread',
-    'recordingThread = new Thread',
-  );
-  pcmJava = pcmJava.replace(
-    'base64Data = Base64.encodeToString(buffer, Base64.NO_WRAP);',
-    `AudioDeviceInfo actualInput = recorder.getRoutedDevice();
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'promise.reject("AudioRecord initialization failed");\n            recorder = null;',
+      'promise.reject("CAPTURE_INIT", "AudioRecord initialization failed");\n            recorder.release(); recorder = null;',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'recorder.startRecording();',
+      'try { recorder.startRecording(); } catch (Exception e) { isRecording = false; recorder.release(); recorder = null; return; }',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'Thread recordingThread = new Thread',
+      'recordingThread = new Thread',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      'base64Data = Base64.encodeToString(buffer, Base64.NO_WRAP);',
+      `AudioDeviceInfo actualInput = recorder.getRoutedDevice();
                             if (actualInput == null || actualInput.getType() != AudioDeviceInfo.TYPE_BUILTIN_MIC) {
                                 throw new IllegalStateException("Phone microphone route was not honoured");
                             }
                             base64Data = Base64.encodeToString(buffer, 0, bytesRead, Base64.NO_WRAP);`,
-  );
-  pcmJava = pcmJava.replace(
-    `public void stop() {
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      `public void stop() {
         isRecording = false;
     }`.trim(),
-    `public void stop(Promise promise) {
+      `public void stop(Promise promise) {
         isRecording = false;
         final Thread previous = recordingThread;
         final AudioRecord current = recorder;
@@ -153,35 +230,45 @@ if (!pcmJava.includes('BABELTALK_PHONE_CAPTURE')) {
             } catch (InterruptedException e) { Thread.currentThread().interrupt(); promise.reject("CAPTURE_STOP", e); }
         }).start();
     }`,
-  );
-  pcmJava = pcmJava.replace(
-    '        int recordingBufferSize = bufferSize * 3;',
-    '        int recordingBufferSize = bufferSize * 3;\n        try {',
-  );
-  pcmJava = pcmJava.replace(
-    '\n    }\n\n    @ReactMethod\n    public void start()',
-    '\n        } catch (Exception error) {\n            if (recorder != null) { try { recorder.release(); } catch (Exception ignored) {} recorder = null; }\n            promise.reject("CAPTURE_INIT", error);\n        }\n    }\n\n    @ReactMethod\n    public void start()',
-  );
-  pcmJava = pcmJava.replace(
-    '                } finally {\n                    recorder.release();',
-    '                } finally {\n                    isRecording = false;\n                    recorder.release();',
-  );
-  pcmJava = pcmJava.replace(
-    '    @Override\n    public String getName()',
-    '    @ReactMethod public void addListener(String eventName) {}\n    @ReactMethod public void removeListeners(double count) {}\n\n    @Override\n    public String getName()',
-  );
-  fs.writeFileSync(pcmJavaPath, pcmJava);
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      '        int recordingBufferSize = bufferSize * 3;',
+      '        int recordingBufferSize = bufferSize * 3;\n        try {',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      '\n    }\n\n    @ReactMethod\n    public void start()',
+      '\n        } catch (Exception error) {\n            if (recorder != null) { try { recorder.release(); } catch (Exception ignored) {} recorder = null; }\n            promise.reject("CAPTURE_INIT", error);\n        }\n    }\n\n    @ReactMethod\n    public void start()',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      '                } finally {\n                    recorder.release();',
+      '                } finally {\n                    isRecording = false;\n                    recorder.release();',
+    );
+    pcmJava = checkedReplace(
+      pcmJavaPath,
+      pcmJava,
+      '    @Override\n    public String getName()',
+      '    @ReactMethod public void addListener(String eventName) {}\n    @ReactMethod public void removeListeners(double count) {}\n\n    @Override\n    public String getName()',
+    );
+    fs.writeFileSync(pcmJavaPath, pcmJava);
+  }
   const pcmIosPath = path.join(pcmRoot, 'ios/RNLiveAudioStream.m');
   let pcmIos = fs.readFileSync(pcmIosPath, 'utf8');
-  const queueMarker = '    _recordState.mIsRunning = true;';
-  if (!pcmIos.includes(queueMarker)) {
-    throw new Error(
-      'iOS PCM capture layout changed; review phone-input patch.',
-    );
-  }
-  pcmIos = pcmIos.replace(
-    queueMarker,
-    `    // BABELTALK_PHONE_CAPTURE: both turns use the phone mic; headphones are output only.
+  if (!pcmIos.includes('BABELTALK_PHONE_CAPTURE')) {
+    const queueMarker = '    _recordState.mIsRunning = true;';
+    if (!pcmIos.includes(queueMarker)) {
+      throw new Error(`${pcmIosPath}: missing ${queueMarker}`);
+    }
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      queueMarker,
+      `    // BABELTALK_PHONE_CAPTURE: both turns use the phone mic; headphones are output only.
     if (![audioSession setActive:YES error:&error]) { RCTLog(@"[BabelTalk] Audio session could not activate"); return; }
     AVAudioSessionPortDescription *phone = nil;
     for (AVAudioSessionPortDescription *input in audioSession.availableInputs) {
@@ -191,36 +278,57 @@ if (!pcmJava.includes('BABELTALK_PHONE_CAPTURE')) {
         RCTLog(@"[BabelTalk] Phone microphone unavailable"); return;
     }
     _recordState.mIsRunning = true;`,
-  );
-  pcmIos = pcmIos.replace(
-    'RCT_EXPORT_METHOD(stop) {',
-    'RCT_EXPORT_METHOD(stop:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {',
-  );
-  pcmIos = pcmIos.replace(
-    'AudioQueueDispose(_recordState.mQueue, true);\n    }\n}',
-    'AudioQueueDispose(_recordState.mQueue, true);\n    }\n    resolve(@YES);\n}',
-  );
-  pcmIos = pcmIos.replace('    _recordState.mIsRunning = true;\n', '');
-  pcmIos = pcmIos.replace(
-    '    for (int i = 0; i < kNumberBuffers; i++) {',
-    '    _recordState.mIsRunning = true;\n    for (int i = 0; i < kNumberBuffers; i++) {',
-  );
-  pcmIos = pcmIos.replace(
-    '    short *samples = (short *) inBuffer->mAudioData;',
-    `    BOOL phoneInput = NO;
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      'RCT_EXPORT_METHOD(stop) {',
+      'RCT_EXPORT_METHOD(stop:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {',
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      'AudioQueueDispose(_recordState.mQueue, true);\n    }\n}',
+      'AudioQueueDispose(_recordState.mQueue, true);\n    }\n    resolve(@YES);\n}',
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      '    _recordState.mIsRunning = true;\n',
+      '',
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      '    for (int i = 0; i < kNumberBuffers; i++) {',
+      '    _recordState.mIsRunning = true;\n    for (int i = 0; i < kNumberBuffers; i++) {',
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      '    short *samples = (short *) inBuffer->mAudioData;',
+      `    BOOL phoneInput = NO;
     for (AVAudioSessionPortDescription *input in AVAudioSession.sharedInstance.currentRoute.inputs) {
         if ([input.portType isEqualToString:AVAudioSessionPortBuiltInMic]) { phoneInput = YES; break; }
     }
     if (!phoneInput) { AudioQueueEnqueueBuffer(inAQ, inBuffer, 0, NULL); return; }
     short *samples = (short *) inBuffer->mAudioData;`,
-  );
-  pcmIos = pcmIos.replace(
-    'AudioQueueDispose(_recordState.mQueue, true);\n    }',
-    'AudioQueueDispose(_recordState.mQueue, true);\n        _recordState.mQueue = NULL;\n    }',
-  );
-  pcmIos = pcmIos.replace(
-    '    AudioQueueDispose(_recordState.mQueue, true);\n}\n\n@end',
-    '    if (_recordState.mQueue != NULL) AudioQueueDispose(_recordState.mQueue, true);\n}\n\n@end',
-  );
-  fs.writeFileSync(pcmIosPath, pcmIos);
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      'AudioQueueDispose(_recordState.mQueue, true);\n    }',
+      'AudioQueueDispose(_recordState.mQueue, true);\n        _recordState.mQueue = NULL;\n    }',
+    );
+    pcmIos = checkedReplace(
+      pcmIosPath,
+      pcmIos,
+      '    AudioQueueDispose(_recordState.mQueue, true);\n}\n\n@end',
+      '    if (_recordState.mQueue != NULL) AudioQueueDispose(_recordState.mQueue, true);\n}\n\n@end',
+    );
+    fs.writeFileSync(pcmIosPath, pcmIos);
+  }
+  verifyNativePatches();
 }
+if (require.main === module) patchNative();
+module.exports = { checkedReplace, patchNative };

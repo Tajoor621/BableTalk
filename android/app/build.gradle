@@ -63,14 +63,36 @@ def enableProguardInReleaseBuilds = false
  * The preferred build flavor of JavaScriptCore (JSC)
  *
  * For example, to use the international variant, you can use:
- * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
+ * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.0.0`
  *
  * The international variant includes ICU i18n library and necessary data
  * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
  * give correct results when using with locales other than en-US. Note that
  * this variant is about 6MiB larger per architecture than default.
  */
-def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.0.1'
+
+// Supply production signing only through local Gradle properties or environment.
+def signingKeys = ['BABELTALK_RELEASE_STORE_FILE', 'BABELTALK_RELEASE_STORE_PASSWORD',
+                   'BABELTALK_RELEASE_KEY_ALIAS', 'BABELTALK_RELEASE_KEY_PASSWORD']
+def signingValues = signingKeys.collectEntries { key ->
+    [(key): providers.gradleProperty(key).orElse(providers.environmentVariable(key)).orNull]
+}
+def missingSigning = signingKeys.findAll { !signingValues[it]?.trim() }
+def allowDebugSigning = providers.gradleProperty('allowDebugSigning').orNull == 'true'
+
+// Do not block debug/offlineQa, Gradle sync, or manifest inspection. Fail before
+// any release packaging/signing task executes when production signing is absent.
+gradle.taskGraph.whenReady { graph ->
+    def releasePackaging = graph.allTasks.any { task ->
+        task.project == project && task.name.endsWith('Release') &&
+            ['assemble', 'bundle', 'package', 'sign', 'validateSigning', 'install', 'publish'].any { task.name.startsWith(it) }
+    }
+    if (releasePackaging && !allowDebugSigning && !missingSigning.isEmpty()) {
+        throw new GradleException("BabelTalk release signing is missing: " + missingSigning.join(', ') +
+            ". Configure the four release signing values, or explicitly use -PallowDebugSigning=true for a development-test APK only.")
+    }
+}
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -92,6 +114,14 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (missingSigning.isEmpty()) {
+                storeFile file(signingValues['BABELTALK_RELEASE_STORE_FILE'])
+                storePassword signingValues['BABELTALK_RELEASE_STORE_PASSWORD']
+                keyAlias signingValues['BABELTALK_RELEASE_KEY_ALIAS']
+                keyPassword signingValues['BABELTALK_RELEASE_KEY_PASSWORD']
+            }
+        }
     }
     sourceSets { main { assets.srcDirs += ["../../generated-assets"] } }
     buildTypes {
@@ -99,9 +129,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Explicit debug-key override is exclusively for development-test builds.
+            signingConfig(allowDebugSigning ? signingConfigs.debug : signingConfigs.release)
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

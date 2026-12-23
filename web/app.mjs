@@ -1,6 +1,6 @@
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-3';
-import {translateWithPolicy} from './translation.mjs?v=20261224-3';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-3';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-4';
+import {translateWithPolicy} from './translation.mjs?v=20261224-4';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-4';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -139,7 +139,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-3'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-3');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-4'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-4');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -391,10 +391,10 @@ $('add-turn').onclick=()=>simpleAction('turn',()=>{turns.push(currentRow());rend
 $('clear-turns').onclick=()=>{cancelScope('turn');turns=[];renderTurns();$('turn-input').value='';status('turn','Conversation cleared.');};
 $('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');else status('turn','No conversation turns to export.',true);};
 $('phrase-search').oninput=renderPhrases;renderPins();renderTurns();
-fetch('../src/translate/phrases.json?v=20261224-3').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{phrases=v;renderPhrases();}).catch(e=>status('main',e.message,true));
+fetch('../src/translate/phrases.json?v=20261224-4').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{phrases=v;renderPhrases();}).catch(e=>status('main',e.message,true));
 function network(){$('network').textContent=navigator.onLine?'Device online':'Offline';}
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-3',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-4',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}

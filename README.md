@@ -270,7 +270,7 @@ The repository, this project page, and the product name are BableTalk.
 The installed label, the npm package, and the application id still use the
 earlier spelling BabelTalk (`com.babeltalk`). The Android development-test
 artifact keeps that spelling in its name:
-`BabelTalk-Android-development-test`.
+`BabelTalk-Android-development-test-debug-signed`.
 
 ## Requirements
 
@@ -288,6 +288,7 @@ engine and screen-audio capture remain native modules.
 
 ```sh
 npm ci
+node scripts/check-native-patches.cjs
 npm run typecheck
 npm run lint -- --max-warnings=0
 npm test
@@ -313,7 +314,11 @@ voice availability in airplane mode.
 `scripts/native-compat.cjs`: Gradle namespaces, pinned native ONNX Runtime,
 telemetry opt-out, explicit phone-input selection, exact PCM byte counts,
 and awaited capture shutdown. The input adapter is pinned. Review those
-patches before changing dependency versions.
+patches before changing dependency versions. Every replacement is checked;
+postinstall and CI fail on an unexpected layout. For production Android
+release signing, set the four private Gradle properties or environment
+variables described in [Android test build](#android-test-build). Never
+commit the signing file or passwords.
 
 ## Models
 
@@ -350,15 +355,31 @@ pinned Tesseract photo models from the project root first.
 ```sh
 python3 scripts/fetch_ocr.py
 cd android
-./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+./gradlew assembleRelease -PallowDebugSigning=true -PreactNativeArchitectures=arm64-v8a
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-The template uses the public development signing key. This is a
-development-test APK. Replace the signing, and finish privacy, licence, and
-device qualification, before public distribution. GitHub Actions uploads
-that test APK when the native workflow succeeds. The artifact is retained
-for seven days.
+The explicit `-PallowDebugSigning=true` flag uses the public template debug
+key for a **development-test APK only**. Debug and offlineQa also use that
+key. Actions uploads `BabelTalk-Android-development-test-debug-signed` when
+the native workflow succeeds (retained seven days). Never distribute it as
+a production release.
+
+For a production release, create and securely retain your own signing
+keystore. Supply the following values from environment variables or private
+Gradle properties (for example in your user-level `~/.gradle/gradle.properties`;
+do not put them in this repository or share them in logs):
+
+- `BABELTALK_RELEASE_STORE_FILE` — absolute path to your private keystore
+- `BABELTALK_RELEASE_STORE_PASSWORD`
+- `BABELTALK_RELEASE_KEY_ALIAS`
+- `BABELTALK_RELEASE_KEY_PASSWORD`
+
+From `android/`, run `./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon`
+**without** the debug-signing flag. Missing credentials fail release
+packaging with a descriptive message. Complete privacy, licence and device
+qualification before public distribution. The committed template debug
+keystore remains; removing it from Git history is an owner decision.
 
 ## Offline check
 

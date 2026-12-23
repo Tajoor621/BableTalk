@@ -312,7 +312,7 @@
             </article>
             <article class="panel">
               <h3>Android test artifact</h3>
-              <p>When the native workflow succeeds, it uploads a development-test APK. The artifact is kept for seven days. It is signed with the public template key. Replace that signing and finish device checks before you share a build as a release.</p>
+              <p>When the native workflow succeeds, it uploads a development-test APK. The artifact is kept for seven days. The workflow explicitly enables debug signing for that development-test APK. Production release packaging requires the owner’s private signing configuration; never publish a debug-signed test build.</p>
               <div class="build-actions">
                 <a class="button ink" href="https://github.com/Tajoor621/BableTalk/actions/workflows/native.yml">Native builds</a>
               </div>
