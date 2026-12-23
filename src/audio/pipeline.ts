@@ -167,60 +167,78 @@ export class Pipeline {
       );
     }
     this.speech.push({ segment, at: Date.now() });
-    if (!this.decoding) {
-      this.decoding = this.decode()
-        .catch(e => this.fail(e))
-        .finally(() => {
-          this.decoding = undefined;
-        });
+    this.startDecode();
+  }
+  private startDecode() {
+    if (!this.decoding && this.speech.length && !this.failed) {
+      // Publish the running promise before decode can synchronously drain the queue.
+      this.decoding = Promise.resolve().then(() => this.decode());
     }
   }
   private async decode() {
-    while (this.speech.length && !this.failed) {
-      const { segment, at } = this.speech.shift()!;
-      // Whisper expects float32 PCM, NOT raw PCM16. Frames have already been normalised.
-      let detectedLanguage: Language | undefined;
-      let warning = '';
-      if (this.lid) {
-        const result = await this.lid.identify(segment.samples);
-        detectedLanguage = result.language;
-        if (!detectedLanguage) {
-          warning =
-            'Audio language identification is uncertain. Confirm the selected language.';
-        }
-      }
-      const selected = this.options.language || 'eng';
-      const route = detectedLanguage || selected;
-      const task = this.whisper!.transcribeData(
-        segment.samples.buffer as ArrayBuffer,
-        { language: this.options.cantonese ? 'yue' : languages[route].tag, translate: false, maxThreads: 2 },
-      );
-      const result = await task.promise;
-      const text = result.result.trim();
-      if (text) {
-        let englishTranslation: string | undefined;
-        if (this.options.translatePashtoSpeech && route === 'pus') {
-          try {
-            englishTranslation = (await this.whisper!.transcribeData(
-              segment.samples.buffer as ArrayBuffer,
-              { language: 'ps', translate: true, maxThreads: 2 },
-            ).promise).result.trim() || undefined;
-          } catch {
-            warning = 'English speech translation failed. The Pashto transcript is available.';
+    try {
+      while (this.speech.length && !this.failed) {
+        const { segment, at } = this.speech.shift()!;
+        // Whisper expects float32 PCM, NOT raw PCM16. Frames have already been normalised.
+        let detectedLanguage: Language | undefined;
+        let warning = '';
+        if (this.lid) {
+          const result = await this.lid.identify(segment.samples);
+          detectedLanguage = result.language;
+          if (!detectedLanguage) {
+            warning =
+              'Audio language identification is uncertain. Confirm the selected language.';
           }
         }
-        this.callbacks.onText({
-          id: this.id++,
-          text,
-          endMs: segment.endSample / 16,
-          processingMs: Date.now() - at,
-          reason: segment.reason,
-          detectedLanguage,
-          languageMethod: detectedLanguage ? 'mms' : 'selected',
-          warning,
-          englishTranslation,
-        });
+        const selected = this.options.language || 'eng';
+        const route = detectedLanguage || selected;
+        const task = this.whisper!.transcribeData(
+          segment.samples.buffer as ArrayBuffer,
+          { language: this.options.cantonese ? 'yue' : languages[route].tag, translate: false, maxThreads: 2 },
+        );
+        const result = await task.promise;
+        const text = result.result.trim();
+        if (text) {
+          let englishTranslation: string | undefined;
+          if (this.options.translatePashtoSpeech && route === 'pus') {
+            try {
+              englishTranslation = (await this.whisper!.transcribeData(
+                segment.samples.buffer as ArrayBuffer,
+                { language: 'ps', translate: true, maxThreads: 2 },
+              ).promise).result.trim() || undefined;
+            } catch {
+              warning = 'English speech translation failed. The Pashto transcript is available.';
+            }
+          }
+          this.callbacks.onText({
+            id: this.id++,
+            text,
+            endMs: segment.endSample / 16,
+            processingMs: Date.now() - at,
+            reason: segment.reason,
+            detectedLanguage,
+            languageMethod: detectedLanguage ? 'mms' : 'selected',
+            warning,
+            englishTranslation,
+          });
+        }
       }
+    } catch (error) {
+      this.fail(error);
+    } finally {
+      // Clear in the same tick as the final queue check, not in a later promise callback.
+      this.decoding = undefined;
+    }
+  }
+  private async drainSpeech() {
+    while (this.decoding || this.speech.length) {
+      if (!this.decoding) {
+        if (this.failed) {
+          throw new Error('Transcription stopped with undecoded speech. Repeat the unfinished turn.');
+        }
+        this.startDecode();
+      }
+      await this.decoding;
     }
   }
   stop(flush = true): Promise<void> {
@@ -268,27 +286,30 @@ export class Pipeline {
           this.enqueue(segment);
         }
       }
-      await this.decoding;
     } finally {
-      await this.decoding;
-      this.frames = [];
-      this.speech = [];
-      const whisper = this.whisper;
-      this.whisper = undefined;
-      const lid = this.lid;
-      this.lid = undefined;
-      const vad = this.vad;
-      this.vad = undefined;
       try {
-        await whisper?.release();
+        await this.drainSpeech();
       } finally {
+        // A failed drain is reported, not silently discarded.
+        this.frames = [];
+        this.speech = [];
+        const whisper = this.whisper;
+        this.whisper = undefined;
+        const lid = this.lid;
+        this.lid = undefined;
+        const vad = this.vad;
+        this.vad = undefined;
         try {
-          await vad?.release();
+          await whisper?.release();
         } finally {
           try {
-            await lid?.release();
+            await vad?.release();
           } finally {
-            setCaptureActive(false);
+            try {
+              await lid?.release();
+            } finally {
+              setCaptureActive(false);
+            }
           }
         }
       }

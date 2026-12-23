@@ -35,7 +35,7 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
   private var previousMode = AudioManager.MODE_NORMAL
   private var previousSpeaker = false
   private var routeActive = false
-  private var sessionActive = false
+  @Volatile private var sessionActive = false
   private var privatePlayback = false
   private val deviceCallback = object : AudioDeviceCallback() {
     override fun onAudioDevicesRemoved(devices: Array<out AudioDeviceInfo>) {
@@ -60,23 +60,49 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
     app.addActivityEventListener(exportListener)
     audio.registerAudioDeviceCallback(deviceCallback, main)
   }
-  private val translators = mutableMapOf<String, Translator>()
+  private class TranslatorEntry(val client: Translator) {
+    var inFlight = 0
+    var retired = false
+  }
+  private val translatorLock = Any()
+  private val translators = mutableMapOf<String, TranslatorEntry>()
+  private var translatorsInvalidated = false
   override fun getName() = "BabelLocal"
   private fun valid(code: String) = TranslateLanguage.fromLanguageTag(code) == code
-  private fun translator(a: String, b: String): Translator {
+  // Retain at most three cached pairs. Evicted clients finish their outstanding
+  // downloads/translations before closing; active work may temporarily exceed the cap.
+  private fun retire(entry: TranslatorEntry) {
+    entry.retired = true
+    if (entry.inFlight == 0) entry.client.close()
+  }
+  private fun acquireTranslator(a: String, b: String): TranslatorEntry = synchronized(translatorLock) {
+    check(!translatorsInvalidated) { "Translation module is closed" }
     require(valid(a) && valid(b) && a != b) { "Unsupported translation pair" }
     val key = "$a:$b"
     if (key !in translators && translators.size >= 3) {
-      translators.keys.firstOrNull()?.let { translators.remove(it)?.close() }
+      translators.keys.firstOrNull()?.let { translators.remove(it)?.let(::retire) }
     }
-    return translators.getOrPut(key) { Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(a).setTargetLanguage(b).build()) }
+    translators.getOrPut(key) {
+      TranslatorEntry(Translation.getClient(TranslatorOptions.Builder().setSourceLanguage(a).setTargetLanguage(b).build()))
+    }.also { it.inFlight++ }
+  }
+  private fun releaseTranslator(entry: TranslatorEntry) = synchronized(translatorLock) {
+    entry.inFlight--
+    if (entry.retired && entry.inFlight == 0) entry.client.close()
   }
   @ReactMethod fun preparePair(a: String, b: String, promise: Promise) {
     if (sessionActive) { promise.reject("BUSY", "End the session before downloading models"); return }
     try {
-      translator(a,b).downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build())
-        .addOnSuccessListener { promise.resolve(true) }
-        .addOnFailureListener { promise.reject("MODEL_DOWNLOAD", it) }
+      val entry = acquireTranslator(a,b)
+      try {
+        entry.client.downloadModelIfNeeded(DownloadConditions.Builder().requireWifi().build())
+          .addOnCompleteListener { task ->
+            try {
+              if (task.isSuccessful) promise.resolve(true)
+              else promise.reject("MODEL_DOWNLOAD", task.exception ?: IllegalStateException("Model download cancelled"))
+            } finally { releaseTranslator(entry) }
+          }
+      } catch (e: Exception) { releaseTranslator(entry); throw e }
     } catch (e: Exception) { promise.reject("PAIR", e) }
   }
   @ReactMethod fun pairReady(a: String, b: String, promise: Promise) {
@@ -93,8 +119,15 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
     if (a == b && valid(a)) { promise.resolve(text); return }
     try {
       // Deliberately no downloadModelIfNeeded call here.
-      translator(a,b).translate(text).addOnSuccessListener { promise.resolve(it) }
-        .addOnFailureListener { promise.reject("TRANSLATION", "Offline translation failed. Prepare the pair in Models first.", it) }
+      val entry = acquireTranslator(a,b)
+      try {
+        entry.client.translate(text).addOnCompleteListener { task ->
+          try {
+            if (task.isSuccessful) promise.resolve(task.result)
+            else promise.reject("TRANSLATION", "Offline translation failed. Prepare the pair in Models first.", task.exception)
+          } finally { releaseTranslator(entry) }
+        }
+      } catch (e: Exception) { releaseTranslator(entry); throw e }
     } catch (e: Exception) { promise.reject("TRANSLATION", e) }
   }
   @ReactMethod fun setSessionActive(active: Boolean, promise: Promise) {
@@ -214,7 +247,12 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
   override fun invalidate() {
     app.removeActivityEventListener(exportListener)
     audio.unregisterAudioDeviceCallback(deviceCallback)
-    main.post { app.currentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); tts?.stop(); finishSpeech("App closed"); tts?.shutdown(); tts = null; translators.values.forEach { it.close() }; translators.clear() }
+    synchronized(translatorLock) {
+      translatorsInvalidated = true
+      translators.values.forEach(::retire)
+      translators.clear()
+    }
+    main.post { app.currentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); tts?.stop(); finishSpeech("App closed"); tts?.shutdown(); tts = null }
     super.invalidate()
   }
 }

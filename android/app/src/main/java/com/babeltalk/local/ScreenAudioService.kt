@@ -25,36 +25,51 @@ class ScreenAudioService : Service() {
   companion object {
     private const val CHANNEL = "babeltalk_screen_audio"
     private const val STOP = "com.babeltalk.STOP_SCREEN_AUDIO"
+    // All companion state is owned by the main thread; only running is read by the PCM loop.
+    private val control = Handler(Looper.getMainLooper())
     private var pending: Promise? = null
-    @Volatile private var bridge: ReactApplicationContext? = null
+    private var bridge: ReactApplicationContext? = null
     private var captureRequested = false
     private var active: ScreenAudioService? = null
+    private var nextRequest = 0L
+    private var pendingRequest = 0L
 
-    fun launch(context: ReactApplicationContext, result: Int, token: Intent, promise: Promise) {
+    private fun onMain(action: () -> Unit) {
+      if (Looper.myLooper() == Looper.getMainLooper()) action() else control.post { action() }
+    }
+
+    fun launch(context: ReactApplicationContext, result: Int, token: Intent, promise: Promise) = onMain {
       if (captureRequested || active != null) {
         promise.reject("CAPTURE_BUSY", "Stop the active screen audio session first.")
-        return
-      }
-      pending = promise
-      bridge = context
-      captureRequested = true
-      try {
-        context.startForegroundService(Intent(context, ScreenAudioService::class.java)
-          .putExtra("result", result).putExtra("consent", token))
-      } catch (error: Exception) {
-        captureRequested = false
-        pending = null
-        bridge = null
-        promise.reject("SCREEN_AUDIO", error)
+      } else {
+        pending = promise
+        bridge = context
+        captureRequested = true
+        pendingRequest = ++nextRequest
+        try {
+          context.startForegroundService(Intent(context, ScreenAudioService::class.java)
+            .putExtra("result", result).putExtra("consent", token).putExtra("request", pendingRequest))
+        } catch (error: Exception) {
+          captureRequested = false
+          pendingRequest = 0
+          pending = null
+          bridge = null
+          promise.reject("SCREEN_AUDIO", error)
+        }
       }
     }
 
-    fun halt() {
-      captureRequested = false
-      pending?.reject("CAPTURE_CANCELLED", "Screen audio sharing was stopped.")
-      pending = null
-      active?.stopCapture(null)
-      bridge = null
+    fun halt() = onMain {
+      val service = active
+      if (service != null) {
+        service.stopCapture(null)
+      } else {
+        captureRequested = false
+        pendingRequest = 0
+        pending?.reject("CAPTURE_CANCELLED", "Screen audio sharing was stopped.")
+        pending = null
+        bridge = null
+      }
       // A queued service start must still enter foreground before it stops.
     }
   }
@@ -87,13 +102,19 @@ class ScreenAudioService : Service() {
       .setOngoing(true)
       .addAction(Notification.Action.Builder(null, "Stop", stop).build())
       .build()
+    val request = intent?.getLongExtra("request", 0L) ?: 0L
+    val ownsRequest = captureRequested && request != 0L && request == pendingRequest && active == null
     try {
       startForeground(6212, notice)
-      if (Build.VERSION.SDK_INT < 29 || !captureRequested || intent == null) {
-        stopCapture(null)
+      if (!ownsRequest || intent == null) {
+        if (active !== this) {
+          stopForeground(STOP_FOREGROUND_REMOVE)
+          stopSelf(startId)
+        }
         return START_NOT_STICKY
       }
       active = this
+      check(Build.VERSION.SDK_INT >= 29) { "Screen playback requires Android 10." }
       @Suppress("DEPRECATION")
       val consent = intent.getParcelableExtra<Intent>("consent") ?: error("Screen capture consent is missing.")
       val manager = getSystemService(MediaProjectionManager::class.java)
@@ -122,9 +143,14 @@ class ScreenAudioService : Service() {
       pending?.resolve(null)
       pending = null
     } catch (error: Exception) {
-      pending?.reject("SCREEN_AUDIO", error)
-      pending = null
-      stopCapture(null)
+      if (ownsRequest) {
+        active = this
+        pending?.reject("SCREEN_AUDIO", error)
+        pending = null
+        stopCapture(null)
+      } else if (active !== this) {
+        stopSelf(startId)
+      }
     }
     return START_NOT_STICKY
   }
@@ -152,12 +178,17 @@ class ScreenAudioService : Service() {
           }
         }
         if (offset > 0 && running) {
-          bridge?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-            ?.emit("BabelScreenPcm", Base64.encodeToString(output, 0, offset, Base64.NO_WRAP))
+          val encoded = Base64.encodeToString(output, 0, offset, Base64.NO_WRAP)
+          main.post {
+            if (running && active === this && !stopping) {
+              bridge?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+                ?.emit("BabelScreenPcm", encoded)
+            }
+          }
         }
       }
     } catch (error: Exception) {
-      main.post { stopCapture(error.message ?: "Screen audio capture ended.") }
+      main.post { if (active === this && running) stopCapture(error.message ?: "Screen audio capture ended.") }
     } finally {
       audio.release()
     }
@@ -174,23 +205,29 @@ class ScreenAudioService : Service() {
       runCatching { audio.stop() }
       if (!wasRunning) audio.release()
     }
-    projection?.stop()
+    runCatching { projection?.stop() }
     projection = null
-    if (message != null) {
-      bridge?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-        ?.emit("BabelScreenEnded", message)
+    if (active === this) {
+      val owner = bridge
+      val waiting = pending
+      pending = null
+      pendingRequest = 0
+      captureRequested = false
+      bridge = null
+      waiting?.reject("CAPTURE_STOPPED", message ?: "Screen audio sharing stopped.")
+      if (message != null) {
+        owner?.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          ?.emit("BabelScreenEnded", message)
+      }
+      // Keep the service identity until onDestroy, preventing overlapping captures.
     }
-    pending?.reject("CAPTURE_STOPPED", message ?: "Screen audio sharing stopped.")
-    pending = null
-    captureRequested = false
-    bridge = null
-    if (active === this) active = null
     stopForeground(STOP_FOREGROUND_REMOVE)
     stopSelf()
   }
 
   override fun onDestroy() {
     stopCapture("Screen audio sharing ended.")
+    if (active === this) active = null
     super.onDestroy()
   }
 }

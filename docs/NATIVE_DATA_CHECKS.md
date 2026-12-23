@@ -67,3 +67,23 @@ database.
 
 Native device and compiled APK/IPA checks are pending where SDKs/devices
 are unavailable; JS and SQLite checks do not prove native file protection.
+
+## Phase 5 concurrency
+
+- Regression tests were run against the original JS: the decode test expected
+  two transcriptions but got one, and the conversation warning test lost the
+  caller warning. Both now pass. The full TypeScript suite passed (51 tests,
+  one pre-existing skip), as did strict lint and typecheck.
+- Translation cache: on Android, prepare four or more distinct language pairs,
+  launch overlapping translations using prepared pairs, alternate pairs, and
+  invalidate/recreate the bridge during a task. Confirm each task settles
+  without a closed-client error. A retired translator is held only until its
+  last in-flight download/translation completes; the cache cap remains three.
+- Screen capture: start, cancel before service startup, restart, stop via
+  notification, stop via UI, revoke projection, and repeat. Confirm only the
+  current capture emits PCM, no PCM after stop, no stale consent/promise,
+  and no overlap during teardown. The 48 kHz mono PCM16 / three-sample
+  averaging to 16 kHz format is unchanged. Main-thread ownership serializes
+  stop/start and guards queued PCM callbacks.
+- Android compile and real-device concurrency checks remain unverified here:
+  the Android SDK and device are absent. These are not covered by Jest mocks.

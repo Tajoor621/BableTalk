@@ -142,8 +142,9 @@ export class Conversation {
         throw new Error('No speech recognised. Repeat this turn.');
       }
       if (detected && detected !== source) {
-        value.warning =
-          'Detected language differs from the selected speaker language. Confirm or correct before playback.';
+        value.warning = [value.warning, 'Detected language differs from the selected speaker language. Confirm or correct before playback.']
+          .filter(Boolean)
+          .join(' ');
       }
       value.warning = [value.warning, scriptNotice(value.original_text, source)]
         .filter(Boolean)

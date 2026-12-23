@@ -228,3 +228,14 @@ it('finalises the saved session when playback shutdown fails', async () => {
   expect(engine.session).toBeUndefined();
   expect(api.setSessionActive).toHaveBeenLastCalledWith(false);
 });
+
+it('keeps the caller warning along with mismatched-language review warnings', async () => {
+  const { api, engine, db } = fixture();
+  await engine.start('eng', 'urd');
+  const row = await engine.receive('B', 'مرحبا', 'ara', 'Low speech confidence.');
+  expect(row.warning).toContain('Low speech confidence.');
+  expect(row.warning).toContain('Detected language differs');
+  expect(row.warning).toContain('Confirm or correct');
+  expect(db.update).toHaveBeenLastCalledWith(row);
+  expect(api.translate).not.toHaveBeenCalled();
+});

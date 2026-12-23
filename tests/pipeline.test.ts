@@ -192,3 +192,28 @@ it('uses the dedicated model and Cantonese token for an explicit Cantonese captu
   expect(verifyModels).toHaveBeenCalledWith('cantonese');
   expect(mockTranscribe.mock.calls[0][1]).toMatchObject({ language: 'yue', translate: false });
 });
+
+it('drains a segment enqueued in the microtask after the decode loop observes an empty queue', async () => {
+  const { pipeline, onText } = setup();
+  await pipeline.start();
+  // Inject at the queue boundary rather than depending on nondeterministic
+  // native VAD timing. The first callback enqueues in the next microtask,
+  // after decode sees an empty queue but before the old .finally cleared it.
+  const queue = pipeline as unknown as {
+    enqueue(segment: import('../src/audio/segmenter').SpeechSegment): void;
+  };
+  const segment = (endSample: number) => ({
+    samples: new Float32Array(512),
+    endSample,
+    reason: 'silence' as const,
+  });
+  onText.mockImplementationOnce(() => {
+    void Promise.resolve().then(() => queue.enqueue(segment(1024)));
+  });
+  queue.enqueue(segment(512));
+  await settle();
+  await pipeline.stop();
+  expect(mockTranscribe).toHaveBeenCalledTimes(2);
+  expect(onText.mock.calls.map(([value]) => value.endMs)).toEqual([32, 64]);
+  expect(mockWhisperRelease).toHaveBeenCalledTimes(1);
+});
