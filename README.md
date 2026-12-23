@@ -248,12 +248,19 @@ an open session and a pending utterance. Those remain visible in saved
 history.
 
 Android backup is disabled. iOS stores the database in an Application
-Support folder excluded from backup and uses OS file protection. The app
-does not add its own database encryption. Protect the device with a screen
-lock. Conversation audio stays in memory. The most recent 500 turns are shown during a
+Support folder excluded from backup with `NSFileProtectionComplete` on
+the directory, database and existing SQLite sidecars. The database cannot
+be read while the device is locked; return to the app after unlocking.
+The app already stops recording in the background. Temporary iOS export
+and camera OCR files also use complete file protection; locking the device
+can interrupt work or sharing until it is unlocked. The app does not add
+its own database encryption. Protect the device with a screen lock. Conversation audio stays in memory. The most recent 500 turns are shown during a
 session. The database retains the session record. The saved-session list
 shows the latest 200. Only an explicit Export action opens the system
-share sheet.
+share sheet. Android exports are swept at module initialization and before
+the next export, not while a chooser is open. Camera captures are removed
+when recognition finishes or fails, and stale camera files are swept when
+the module starts. See [native data checks](docs/NATIVE_DATA_CHECKS.md).
 
 Ask both people before recording or saving their words.
 

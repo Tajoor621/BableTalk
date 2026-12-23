@@ -59,24 +59,31 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
           }
         }
         6212 -> {
-          val promise = selection ?: return
+          val promise = selection
           selection = null
           val photo = cameraFile
           cameraFile = null
+          if (promise == null) { photo?.delete(); return }
           val selectedLanguage = language
           if (resultCode != Activity.RESULT_OK || photo == null) {
             photo?.delete()
             promise.resolve(null)
             return
           }
-          worker.execute {
-            try {
-              promise.resolve(recognisePhoto(Uri.fromFile(photo), selectedLanguage))
-            } catch (error: Exception) {
-              promise.reject("CAMERA_OCR", error)
-            } finally {
-              photo.delete()
+          try {
+            worker.execute {
+              try {
+                val result = recognisePhoto(Uri.fromFile(photo), selectedLanguage)
+                promise.resolve(result)
+              } catch (error: Exception) {
+                promise.reject("CAMERA_OCR", error)
+              } finally {
+                photo.delete()
+              }
             }
+          } catch (error: Exception) {
+            photo.delete()
+            promise.reject("CAMERA_OCR", error)
           }
         }
         6211 -> {
@@ -92,7 +99,13 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
     }
   }
 
-  init { app.addActivityEventListener(listener) }
+  init {
+    // Sweep captures left by a previous process; never sweep another active capture.
+    File(app.cacheDir, "camera").listFiles()?.forEach { file ->
+      check(file.delete() || !file.exists()) { "Could not remove an old private camera file." }
+    }
+    app.addActivityEventListener(listener)
+  }
   override fun getName() = "BabelMedia"
 
   private fun choose(type: String, operation: String, code: String, promise: Promise) {
@@ -130,8 +143,6 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
       }
       try {
         val directory = File(app.cacheDir, "camera").apply { mkdirs() }
-        // Clean up pictures left by an interrupted capture.
-        directory.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86400000 }?.forEach { it.delete() }
         val photo = File.createTempFile("ocr-", ".jpg", directory)
         cameraFile = photo
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.exports", photo)

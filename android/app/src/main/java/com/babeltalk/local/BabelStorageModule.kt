@@ -3,6 +3,7 @@ package com.babeltalk.local
 import android.database.sqlite.SQLiteDatabase
 import com.facebook.react.bridge.*
 import java.util.concurrent.Executors
+import java.util.Locale
 
 /** Serial, parameterised SQLite connection in app-private storage. */
 class BabelStorageModule(private val app: ReactApplicationContext) : ReactContextBaseJavaModule(app) {
@@ -17,9 +18,28 @@ class BabelStorageModule(private val app: ReactApplicationContext) : ReactContex
     }
     return db!!
   }
+  // Reject comments/prefixes rather than allowing them to hide a forbidden first keyword.
+  private fun guardSql(sql: String) {
+    require(!Regex(";\\s*\\S").containsMatchIn(sql)) { "SQLITE_GUARD: only one SQL statement is allowed" }
+    val body = sql.trim().removeSuffix(";").trim()
+    val keyword = Regex("^[A-Za-z]+\\b").find(body)?.value?.uppercase(Locale.ROOT)
+      ?: throw IllegalArgumentException("SQLITE_GUARD: SQL must start with a keyword")
+    require(keyword !in setOf("ATTACH", "DETACH") &&
+      (keyword != "VACUUM" || body.equals("VACUUM", true))) {
+      "SQLITE_GUARD: attaching, detaching or exporting databases is forbidden"
+    }
+    if (keyword == "PRAGMA") {
+      // Only bare reads and the exact schema-v1 initialization already used by Sessions.init.
+      require(Regex("^PRAGMA\\s+(user_version|foreign_keys|secure_delete)$", RegexOption.IGNORE_CASE).matches(body) ||
+        Regex("^PRAGMA\\s+user_version\\s*=\\s*1$", RegexOption.IGNORE_CASE).matches(body)) {
+        "SQLITE_GUARD: PRAGMA not allowed"
+      }
+    }
+  }
   @ReactMethod fun execute(sql: String, params: ReadableArray, promise: Promise) {
     worker.execute {
       try {
+        guardSql(sql)
         val connection = database()
         val values = (0 until params.size()).map { i -> when(params.getType(i)) {
           ReadableType.Null -> null

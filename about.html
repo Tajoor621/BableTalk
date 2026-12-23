@@ -252,9 +252,9 @@
             <article class="panel">
               <h3>What is stored by the native apps</h3>
               <ul>
-                <li>Transcripts sit in SQLite on the device. Android backup is off. On iOS the database is kept out of backup, with the system’s file protection.</li>
+                <li>Transcripts sit in SQLite on the device. Android backup is off. On iOS the database is kept out of backup, with complete file protection (not readable while locked). Temporary iOS export and camera OCR files use the same protection. Recording already stops in the background.</li>
                 <li>The app does not add its own database encryption. A device passcode matters.</li>
-                <li>Export JSON and Export text are explicit. They open the system share sheet.</li>
+                <li>Export JSON and Export text are explicit. They open the system share sheet. Android clears prior temporary exports at app launch or the next export, and removes temporary camera captures after OCR or failure.</li>
                 <li>The live view shows the latest 500 turns. The saved-session list shows the latest 200. The database keeps the session record.</li>
               </ul>
             </article>

@@ -950,7 +950,7 @@ function BabelTalk() {
             route. Test your Bluetooth/headset combination. Losing a private
             route must show an error, never switch to speaker.{'\n\n'}If
             interrupted by a call or backgrounding, recording stops. Saved open
-            sessions remain available for recovery/export. Ask both speakers
+            sessions remain available for recovery/export. On iOS, unlock the device to access saved sessions. Android clears old temporary exports at the next launch or export. Ask both speakers
             before recording or saving their words.
           </Text>
         </ScrollView>

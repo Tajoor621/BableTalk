@@ -132,7 +132,11 @@ RCT_EXPORT_METHOD(exportTranscript:(NSString *)content format:(NSString *)format
   if (!presenter) { reject(@"EXPORT", @"Open BabelTalk to export", nil); return; }
   NSURL *url = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"BabelTalk-%@.%@", NSUUID.UUID.UUIDString, format]]];
   NSError *error = nil;
-  if (![content writeToURL:url atomically:YES encoding:NSUTF8StringEncoding error:&error]) { reject(@"EXPORT", error.localizedDescription, error); return; }
+  NSData *data = [content dataUsingEncoding:NSUTF8StringEncoding];
+  if (![data writeToURL:url options:NSDataWritingAtomic|NSDataWritingFileProtectionComplete error:&error]) {
+    [[NSFileManager defaultManager] removeItemAtURL:url error:nil];
+    reject(@"EXPORT", error.localizedDescription, error); return;
+  }
   UIActivityViewController *sheet = [[UIActivityViewController alloc] initWithActivityItems:@[url] applicationActivities:nil];
   if (sheet.popoverPresentationController) { sheet.popoverPresentationController.sourceView = presenter.view; sheet.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(presenter.view.bounds),CGRectGetMidY(presenter.view.bounds),1,1); }
   sheet.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *failure) {

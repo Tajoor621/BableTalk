@@ -1,5 +1,6 @@
 package com.babeltalk.local
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -41,7 +42,24 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
       if (privatePlayback && speechPromise != null) { tts?.stop(); finishSpeech("Headphone output changed. Playback stopped to protect privacy.") }
     }
   }
-  init { audio.registerAudioDeviceCallback(deviceCallback, main) }
+  private var exportOpen = false // accessed on the main thread
+  private val exportListener = object : BaseActivityEventListener() {
+    override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+      if (requestCode == 6213) exportOpen = false
+    }
+  }
+  private fun sweepExports() {
+    val directory = File(app.cacheDir, "exports")
+    directory.listFiles()?.forEach { file ->
+      check(file.delete() || !file.exists()) { "Could not remove an old private export." }
+    }
+  }
+  init {
+    // A previous process's temporary exports never survive the next launch.
+    sweepExports()
+    app.addActivityEventListener(exportListener)
+    audio.registerAudioDeviceCallback(deviceCallback, main)
+  }
   private val translators = mutableMapOf<String, Translator>()
   override fun getName() = "BabelLocal"
   private fun valid(code: String) = TranslateLanguage.fromLanguageTag(code) == code
@@ -174,17 +192,27 @@ class BabelLocalModule(private val app: ReactApplicationContext) : ReactContextB
       try {
         require(format in setOf("json", "txt")) { "Unsupported export format" }
         val activity = app.currentActivity ?: throw IllegalStateException("Open BabelTalk to export")
+        check(!exportOpen) { "Close the current share sheet before exporting again." }
+        sweepExports()
         val directory = File(app.cacheDir, "exports"); directory.mkdirs()
-        directory.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 86400000 }?.forEach { it.delete() }
         val file = File(directory, "BabelTalk-${System.currentTimeMillis()}.$format"); file.writeText(content, Charsets.UTF_8)
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.exports", file)
         val intent = Intent(Intent.ACTION_SEND).setType(if (format == "json") "application/json" else "text/plain")
           .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        activity.startActivity(Intent.createChooser(intent, "Export BabelTalk session")); promise.resolve(true)
+        exportOpen = true
+        try {
+          activity.startActivityForResult(Intent.createChooser(intent, "Export BabelTalk session"), 6213)
+        } catch (error: Exception) {
+          exportOpen = false
+          file.delete()
+          throw error
+        }
+        promise.resolve(true)
       } catch (e: Exception) { promise.reject("EXPORT", e) }
     }
   }
   override fun invalidate() {
+    app.removeActivityEventListener(exportListener)
     audio.unregisterAudioDeviceCallback(deviceCallback)
     main.post { app.currentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); tts?.stop(); finishSpeech("App closed"); tts?.shutdown(); tts = null; translators.values.forEach { it.close() }; translators.clear() }
     super.invalidate()

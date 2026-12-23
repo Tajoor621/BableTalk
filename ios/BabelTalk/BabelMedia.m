@@ -282,7 +282,7 @@ RCT_EXPORT_METHOD(takePhoto:(NSString *)code resolver:(RCTPromiseResolveBlock)re
     NSError *error = nil;
     NSString *result = nil;
     NSData *data = UIImageJPEGRepresentation(image, 0.95);
-    if (data && [data writeToURL:url options:NSDataWritingAtomic error:&error]) {
+    if (data && [data writeToURL:url options:NSDataWritingAtomic|NSDataWritingFileProtectionComplete error:&error]) {
       result = RecognisePhoto(url, language, &error);
     }
     [[NSFileManager defaultManager] removeItemAtURL:url error:nil];

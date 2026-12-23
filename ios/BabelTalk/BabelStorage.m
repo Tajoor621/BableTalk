@@ -1,5 +1,26 @@
 #import <React/RCTBridgeModule.h>
 #import <sqlite3.h>
+static NSString *BabelSqlGuard(NSString *sql) {
+  NSCharacterSet *whitespace = NSCharacterSet.whitespaceAndNewlineCharacterSet;
+  if ([sql rangeOfString:@";\\s*\\S" options:NSRegularExpressionSearch].location != NSNotFound)
+    return @"SQLITE_GUARD: only one SQL statement is allowed";
+  NSString *body = [sql stringByTrimmingCharactersInSet:whitespace];
+  if ([body hasSuffix:@";"]) body = [[body substringToIndex:body.length-1] stringByTrimmingCharactersInSet:whitespace];
+  NSRange first = [body rangeOfString:@"^[A-Za-z]+\\b" options:NSRegularExpressionSearch];
+  if (first.location == NSNotFound) return @"SQLITE_GUARD: SQL must start with a keyword";
+  NSString *keyword = [[body substringWithRange:first] uppercaseString];
+  if ([keyword isEqualToString:@"ATTACH"] || [keyword isEqualToString:@"DETACH"] ||
+      ([keyword isEqualToString:@"VACUUM"] && [body caseInsensitiveCompare:@"VACUUM"] != NSOrderedSame))
+    return @"SQLITE_GUARD: attaching, detaching or exporting databases is forbidden";
+  if ([keyword isEqualToString:@"PRAGMA"]) {
+    // Preserve the exact existing schema-v1 initializer; other writes are forbidden.
+    NSString *allowed = @"^PRAGMA\\s+(user_version|foreign_keys|secure_delete)$|^PRAGMA\\s+user_version\\s*=\\s*1$";
+    if ([body rangeOfString:allowed options:NSRegularExpressionSearch|NSCaseInsensitiveSearch].location == NSNotFound)
+      return @"SQLITE_GUARD: PRAGMA not allowed";
+  }
+  return nil;
+}
+
 @interface BabelStorage : NSObject <RCTBridgeModule> { sqlite3 *_db; dispatch_queue_t _queue; }
 @end
 @implementation BabelStorage
@@ -10,14 +31,28 @@ RCT_EXPORT_MODULE();
   if (_db) return YES;
   NSURL *directory = [[[NSFileManager defaultManager] URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask] firstObject];
   directory = [directory URLByAppendingPathComponent:@"BabelTalk" isDirectory:YES];
-  if (![[NSFileManager defaultManager] createDirectoryAtURL:directory withIntermediateDirectories:YES attributes:@{NSFileProtectionKey:NSFileProtectionCompleteUntilFirstUserAuthentication} error:error]) return NO;
+  if (![[NSFileManager defaultManager] createDirectoryAtURL:directory withIntermediateDirectories:YES attributes:@{NSFileProtectionKey:NSFileProtectionComplete} error:error]) return NO;
+  NSFileManager *manager = NSFileManager.defaultManager;
+  NSDictionary *protection = @{NSFileProtectionKey:NSFileProtectionComplete};
+  // Existing directories and SQLite journals may predate this protection policy.
+  if (![manager setAttributes:protection ofItemAtPath:directory.path error:error]) return NO;
+  NSArray<NSString *> *files = [manager contentsOfDirectoryAtPath:directory.path error:error];
+  if (!files) return NO;
+  for (NSString *name in files) {
+    if ([name isEqualToString:@"babeltalk.sqlite"] || [name hasPrefix:@"babeltalk.sqlite-"]) {
+      if (![manager setAttributes:protection ofItemAtPath:[directory.path stringByAppendingPathComponent:name] error:error]) return NO;
+    }
+  }
   [directory setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
   NSString *path = [[directory URLByAppendingPathComponent:@"babeltalk.sqlite"] path];
   if (sqlite3_open(path.UTF8String, &_db) != SQLITE_OK) { if (_db) sqlite3_close(_db); _db = NULL; return NO; }
+  if (![manager setAttributes:protection ofItemAtPath:path error:error]) { sqlite3_close(_db); _db = NULL; return NO; }
   sqlite3_exec(_db, "PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;", NULL, NULL, NULL);
   return YES;
 }
 RCT_EXPORT_METHOD(execute:(NSString *)sql params:(NSArray *)params resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  NSString *guard = BabelSqlGuard(sql);
+  if (guard) { reject(@"SQLITE_GUARD", guard, nil); return; }
   NSError *error = nil;
   if (![self open:&error]) { reject(@"SQLITE", @"Cannot open private session database", error); return; }
   sqlite3_stmt *statement = NULL;
