@@ -2,10 +2,10 @@
   "name": "BableTalk",
   "short_name": "BableTalk",
   "description": "On-device text, voice, photo and face-to-face translation.",
-  "start_url": "/BableTalk/web/?v=20261224-11",
+  "start_url": "/BableTalk/web/?v=20261224-12",
   "scope": "/BableTalk/",
   "display": "standalone",
-  "background_color": "#f3efe6",
+  "background_color": "#f3f6f8",
   "theme_color": "#101c2d",
   "lang": "en",
   "icons": [
@@ -20,6 +20,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/BableTalk/assets/maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "id": "/BableTalk/",
@@ -32,7 +38,166 @@
   "shortcuts": [
     {
       "name": "Translate",
-      "url": "/BableTalk/web/?v=20261224-11",
+      "short_name": "Translate",
+      "description": "Translate text and photos",
+      "url": "/BableTalk/web/#translator-workspace",
+      "icons": [
+        {
+          "src": "/BableTalk/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Conversation",
+      "short_name": "Conversation",
+      "description": "Take turns speaking",
+      "url": "/BableTalk/web/#conversation-workspace",
+      "icons": [
+        {
+          "src": "/BableTalk/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Phrasebook",
+      "short_name": "Phrasebook",
+      "description": "Find saved phrases and words",
+      "url": "/BableTalk/web/#phrasebook-workspace",
+      "icons": [
+        {
+          "src": "/BableTalk/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "New note",
+      "short_name": "New note",
+      "description": "Write a translation note",
+      "url": "/BableTalk/web/#new-note",
+      "icons": [
+        {
+          "src": "/BableTalk/assets/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ],
+  "dir": "ltr",
+  "display_override": [
+    "window-controls-overlay",
+    "tabbed",
+    "standalone"
+  ],
+  "prefer_related_applications": false,
+  "screenshots": [
+    {
+      "src": "/BableTalk/assets/narrow.png",
+      "sizes": "412x915",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "BableTalk on a phone"
+    },
+    {
+      "src": "/BableTalk/assets/wide.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Text and photo translator on desktop"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/BableTalk/web/?open=file",
+      "accept": {
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/webp": [
+          ".webp"
+        ],
+        "text/plain": [
+          ".txt"
+        ],
+        "application/pdf": [
+          ".pdf"
+        ]
+      },
+      "launch_type": "multiple-clients"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-new"
+  },
+  "protocol_handlers": [
+    {
+      "protocol": "web+babletalk",
+      "url": "/BableTalk/web/?action=%s"
+    }
+  ],
+  "share_target": {
+    "action": "/BableTalk/web/share",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url",
+      "files": [
+        {
+          "name": "file",
+          "accept": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "text/plain",
+            "application/pdf"
+          ]
+        }
+      ]
+    }
+  },
+  "edge_side_panel": {
+    "preferred_width": 420
+  },
+  "note_taking": {
+    "new_note_url": "/BableTalk/web/#new-note"
+  },
+  "tab_strip": {
+    "home_tab": {
+      "scope_patterns": [
+        {
+          "pathname": "/BableTalk/web/"
+        }
+      ]
+    },
+    "new_tab_button": {
+      "url": "/BableTalk/web/#translator-workspace"
+    }
+  },
+  "widgets": [
+    {
+      "name": "Travel phrases",
+      "description": "Read a common English and Urdu phrase and open the phrasebook.",
+      "tag": "travel-phrases",
+      "template": "travel-phrases",
+      "ms_ac_template": "/BableTalk/web/card.json",
+      "data": "/BableTalk/web/phrase.json",
+      "type": "application/json",
       "icons": [
         {
           "src": "/BableTalk/assets/icon-192.png",

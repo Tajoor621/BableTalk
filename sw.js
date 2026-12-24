@@ -1,9 +1,9 @@
 /* eslint-env serviceworker */
 /* BableTalk's offline web app. Never cache user text, audio or image input. */
-const SHELL = 'babletalk-shell-v20';
+const SHELL = 'babletalk-shell-v21';
 const RUNTIME = 'babletalk-runtime-v1';
 const root = new URL('./', self.location.href);
-const files = ['./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261224-11','web/','web/?v=20261224-11','web/index.html','web/styles.css?v=20261224-11','web/app.mjs?v=20261224-11','web/ocr.mjs?v=20261224-11','web/model-worker.mjs?v=20261224-11','web/speech-worker.mjs?v=20261224-11','web/languages.mjs?v=20261224-11','web/translation.mjs?v=20261224-11','web/operations.mjs?v=20261224-11','src/translate/phrases.json?v=20261224-11','web/dictionary.mjs?v=20261224-11','web/imports.mjs?v=20261224-11','web/dictionaries/manifest.json?v=20261224-11','web/dictionaries/ATTRIBUTION.html','web/dictionaries/ps-01.json?v=20261224-11','web/dictionaries/ps-02.json?v=20261224-11','web/dictionaries/ur-01.json?v=20261224-11','web/dictionaries/ur-02.json?v=20261224-11','web/dictionaries/ur-03.json?v=20261224-11','web/dictionaries/ur-04.json?v=20261224-11','web/dictionaries/ur-05.json?v=20261224-11','web/dictionaries/ur-06.json?v=20261224-11','web/dictionaries/ur-07.json?v=20261224-11','web/dictionaries/ur-08.json?v=20261224-11','web/dictionaries/ur-09.json?v=20261224-11','web/dictionaries/ur-10.json?v=20261224-11','web/dictionaries/ur-11.json?v=20261224-11','web/dictionaries/ur-12.json?v=20261224-11','web/dictionaries/ur-13.json?v=20261224-11'];
+const files = ['web/card.json','web/phrase.json','assets/maskable.png','./','index.html','about.html','assets/site.css','assets/favicon-32.png','assets/icon-192.png','assets/icon-512.png','assets/apple-touch-icon.png','site.webmanifest?v=20261224-12','web/','web/?v=20261224-12','web/index.html','web/styles.css?v=20261224-12','web/app.mjs?v=20261224-12','web/ocr.mjs?v=20261224-12','web/model-worker.mjs?v=20261224-12','web/speech-worker.mjs?v=20261224-12','web/languages.mjs?v=20261224-12','web/translation.mjs?v=20261224-12','web/operations.mjs?v=20261224-12','src/translate/phrases.json?v=20261224-12','web/dictionary.mjs?v=20261224-12','web/imports.mjs?v=20261224-12','web/dictionaries/manifest.json?v=20261224-12','web/dictionaries/ATTRIBUTION.html','web/dictionaries/ps-01.json?v=20261224-12','web/dictionaries/ps-02.json?v=20261224-12','web/dictionaries/ur-01.json?v=20261224-12','web/dictionaries/ur-02.json?v=20261224-12','web/dictionaries/ur-03.json?v=20261224-12','web/dictionaries/ur-04.json?v=20261224-12','web/dictionaries/ur-05.json?v=20261224-12','web/dictionaries/ur-06.json?v=20261224-12','web/dictionaries/ur-07.json?v=20261224-12','web/dictionaries/ur-08.json?v=20261224-12','web/dictionaries/ur-09.json?v=20261224-12','web/dictionaries/ur-10.json?v=20261224-12','web/dictionaries/ur-11.json?v=20261224-12','web/dictionaries/ur-12.json?v=20261224-12','web/dictionaries/ur-13.json?v=20261224-12'];
 const shellUrls = new Set(files.map(path => new URL(path, root).href));
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...shellUrls])).then(()=>self.skipWaiting()));
@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
   if (request.mode==='navigate' && url.origin===root.origin && url.pathname.startsWith(root.pathname)) {
     event.respondWith((async()=>{
       try {const response=await fetch(request,{cache:'no-cache'});if(response.ok)return response;throw new Error('Navigation failed');}
-      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261224-11',root).href) || Response.error();}
+      catch {return await caches.match(request) || await caches.match(new URL('web/?v=20261224-12',root).href) || Response.error();}
     })());
   } else if (shellUrls.has(url.href)) {
     event.respondWith((async()=>{
@@ -58,4 +58,42 @@ self.addEventListener('fetch', event => {
       return response;
     })());
   }
+});
+
+// One-use handoff. Never put content in navigation URLs, storage or logs.
+const shares=new Map();
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='POST'||request.url!==new URL('web/share',root).href)return;
+  event.respondWith((async()=>{
+    const destination=new URL('web/',root);
+    try{
+      if(shares.size>=4)throw new Error();
+      const data=await request.formData();
+      const file=data.get('file');
+      const text=['title','text','url'].map(key=>data.get(key)).filter(v=>typeof v==='string'&&v).join('\n');
+      if(data.getAll('file').length>1||file?.size>20000000||text.length>4000||(!file&&!text))throw new Error();
+      const id=crypto.randomUUID();
+      shares.set(id,{text,file:file instanceof File?file:null});
+      setTimeout(()=>shares.delete(id),60000);
+      destination.hash='share-'+id;
+    }catch{destination.hash='share-error';}
+    return Response.redirect(destination,303);
+  })());
+});
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='read-share'||!event.source?.url.startsWith(new URL('web/',root).href))return;
+  const id=event.data.id;
+  event.ports[0]?.postMessage(shares.get(id)||null);
+  shares.delete(id);
+});
+self.addEventListener('widgetinstall',event=>{
+  if(event.widget.definition.tag!=='travel-phrases')return;
+  event.waitUntil((async()=>{
+    const read=async path=>{
+      const url=new URL(path,root).href;
+      return (await caches.match(url)||await fetch(url)).text();
+    };
+    await self.widgets.updateByTag('travel-phrases',{template:await read('web/card.json'),data:await read('web/phrase.json')});
+  })());
 });

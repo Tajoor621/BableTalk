@@ -1,0 +1,9 @@
+{
+  "type":"AdaptiveCard","version":"1.4",
+  "body":[
+    {"type":"TextBlock","text":"BableTalk · Travel phrases","weight":"Bolder"},
+    {"type":"TextBlock","text":"${original}","wrap":true},
+    {"type":"TextBlock","text":"${translation}","wrap":true,"horizontalAlignment":"Right"}
+  ],
+  "actions":[{"type":"Action.OpenUrl","title":"More phrases","url":"https://tajoor621.github.io/BableTalk/web/#phrasebook-workspace"}]
+}

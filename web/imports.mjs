@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20261224-11';
+import {abortable} from './operations.mjs?v=20261224-12';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;

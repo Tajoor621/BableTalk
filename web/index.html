@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261224-11">
+<link rel="manifest" href="../site.webmanifest?v=20261224-12">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261224-11">
+<link rel="stylesheet" href="styles.css?v=20261224-12">
 <title>BableTalk · Translate</title>
 </head>
 <body>
 <header class="top"><a href="./" class="brand"><img src="../assets/icon-192.png" alt="" width="40" height="40"> BableTalk</a><div class="top-actions"><span id="network" class="connection" role="status"></span><button id="install" hidden>Install</button><a href="../about.html#build">Native app</a></div></header>
 <main>
+  <details id="new-note"><summary>Translation notes</summary>
+    <label>Private note on this device<textarea id="draft" dir="auto" maxlength="4000"></textarea></label>
+    <div class="small-actions"><button id="save-note">Save note</button><button id="use-note">Use as original</button><button id="remove-note">Delete saved note</button></div>
+    <p id="note-state" role="status"></p>
+  </details>
   <div class="intro"><h1>Make yourself understood.</h1><p>Translate text, speech and photos in your browser or installed app.</p></div>
   <nav class="small-actions workspace-nav" aria-label="Workspaces"><a class="button" href="#translator-workspace">Translate</a><a class="button" href="#conversation-workspace">Conversation</a><a class="button" href="#phrasebook-workspace">Phrases &amp; words</a><a class="button" href="#models-workspace">Offline models</a></nav>
   <section id="translator-workspace" class="workspace" aria-label="Translator">
@@ -85,8 +90,8 @@
   <section class="workspace" aria-label="Pinned translations">
     <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
   </section>
-  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-11</span> · <a href="./?v=20261224-11">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
+  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-12</span> · <a href="./?v=20261224-12">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261224-11"></script>
+<script type="module" src="app.mjs?v=20261224-12"></script>
 </body></html>

@@ -1,9 +1,9 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-11';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-11';
-import {translateWithPolicy} from './translation.mjs?v=20261224-11';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-11';
-import {loadDictionary} from './dictionary.mjs?v=20261224-11';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-11';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-12';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-12';
+import {translateWithPolicy} from './translation.mjs?v=20261224-12';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-12';
+import {loadDictionary} from './dictionary.mjs?v=20261224-12';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-12';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -203,7 +203,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-11'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-11');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-12'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-12');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -683,7 +683,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-11').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-12').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
@@ -694,7 +694,7 @@ window.addEventListener('online',network);window.addEventListener('offline',netw
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-11',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-12',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
 
 const pad=$('pad'),ink=pad.getContext('2d');
 let pen=null,marked=false;
@@ -732,3 +732,58 @@ $('read-pad').onclick=()=>{
     else importStatus('Unable to read the drawing. Try again.',true);
   });
 };
+
+// Installed entry points use the same input validation as the file picker.
+const noteKey='BableTalk:note:1';
+try{$('draft').value=localStorage.getItem(noteKey)||'';}catch{}
+function storeNote(remove){
+  try{
+    if(remove){localStorage.removeItem(noteKey);$('draft').value='';}
+    else localStorage.setItem(noteKey,$('draft').value);
+    $('note-state').textContent=remove?'Note deleted.':'Saved on this device.';
+  }catch{$('note-state').textContent='Device storage unavailable. Copy your note before closing.';}
+}
+$('save-note').onclick=()=>storeNote(false);
+$('remove-note').onclick=()=>storeNote(true);
+function receiveText(text){
+  cancelScope('main');
+  newInput(text);
+  input.focus();
+  status('main','Review the text and tap Translate.');
+}
+$('use-note').onclick=()=>receiveText($('draft').value);
+function openNote(){
+  $('new-note').open=true;
+  $('draft').focus();
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#new-note')openNote();});
+window.addEventListener('pageshow',()=>{if(location.hash==='#new-note')openNote();});
+const action=new URL(location.href).searchParams.get('action');
+if(action!==null){
+  const route=new Map([['web+babletalk:translate','translator-workspace'],['web+babletalk:conversation','conversation-workspace'],['web+babletalk:phrases','phrasebook-workspace']]).get(action);
+  history.replaceState(null,'',location.pathname+(route?'#'+route:''));
+  if(route)$(route).scrollIntoView();
+  else importStatus('Unknown BableTalk action.',true);
+}
+window.launchQueue?.setConsumer?.(async launch=>{
+  if(!launch.files?.length)return;
+  try{
+    if(launch.files.length!==1)throw new Error('Open one file at a time.');
+    await importAny(await launch.files[0].getFile());
+  }catch(error){importStatus(error.message,true);}
+});
+if(location.hash.startsWith('#share-')){
+  const id=location.hash.slice(7);
+  history.replaceState(null,'',location.pathname);
+  const channel=new MessageChannel();
+  const failed=()=>{channel.port1.close();importStatus('Share expired or too large. Paste text or choose one file up to 20 MB.',true);};
+  const timer=setTimeout(failed,5000);
+  channel.port1.onmessage=({data})=>{
+    clearTimeout(timer);
+    channel.port1.close();
+    if(data?.file)void importAny(data.file);
+    else if(data?.text)receiveText(data.text);
+    else failed();
+  };
+  navigator.serviceWorker?.controller?.postMessage({type:'read-share',id},[channel.port2]);
+}

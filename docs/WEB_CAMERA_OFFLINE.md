@@ -1,6 +1,6 @@
 # Web camera / file and offline conversation follow-up
 
-Web release: `20261224-11`, offline shell v20. This follows the import and
+Web release: `20261224-12`, offline shell v21. This follows the import and
 dictionary release documented in [WEB_IMPORTS.md](WEB_IMPORTS.md).
 
 ## Changes
@@ -85,7 +85,7 @@ Enable **Select text area** before choosing a photo or capturing a still. Drag o
 
 For Urdu Nastaliq, verify the recognized words against the poster before using a translation. A confidence check can catch some errors but cannot verify the wording. The poster test uses browser-rendered text and a contrasting URL band, not an original photograph.
 
-## Photo troubleshooting for build 20261224-11
+## Photo troubleshooting for build 20261224-12
 
 Check the build number at the top of the translator. A website running an older release needs deployment before a reload will include the changes.
 

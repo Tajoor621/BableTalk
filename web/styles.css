@@ -53,3 +53,14 @@ label.file-button:focus-within{outline:3px solid #6bcbbd;outline-offset:2px}
 #region-picker::backdrop{background:#000b}
 #region-picker canvas{display:block;max-width:82vw;max-height:58vh;width:auto;height:auto;margin:12px auto;touch-action:none;cursor:crosshair}
 #region-picker small{display:block}
+#new-note{margin:1rem auto;max-width:72rem}
+#new-note summary{cursor:pointer;color:#176e62;font-weight:650}
+#new-note textarea{display:block;width:100%;min-height:6rem;margin:.6rem 0}
+@media(display-mode:window-controls-overlay){
+  body{padding-top:env(titlebar-area-height,0px)}
+  body::before{content:"BableTalk";position:fixed;z-index:50;top:env(titlebar-area-y);left:env(titlebar-area-x);width:env(titlebar-area-width);height:env(titlebar-area-height);background:#101c2d;color:white;text-indent:1rem;app-region:drag;-webkit-app-region:drag}
+}
+@media(max-width:460px){
+  .workspace-nav,.top-actions,.top{flex-wrap:wrap}
+  .small-actions>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}

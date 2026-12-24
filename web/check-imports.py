@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-11')
+    expect(page.locator('#build-version')).to_have_text('20261224-12')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())

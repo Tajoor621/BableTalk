@@ -528,3 +528,13 @@ and the app does not bridge a transcript to a laptop or a LAN service.
 This repository does not include a licence file. Publishing the source does
 not, by itself, grant a licence to reuse it. Bundled and downloaded models
 keep the terms named in the lock files and in the sections above.
+
+## Installed web app · 20261224-12
+
+Install from https://tajoor621.github.io/BableTalk/ over HTTPS. The root and web entry points serve the same translator. The web app includes local OCR assets for English, Urdu and Pashto. Read one photo while connected before testing offline. Complex Nastaliq lettering needs human review.
+
+Where the OS supports them, use the app shortcuts, open one image, PDF or text file, or share a short message or one file into the app. Shared files take precedence over accompanying text. The service worker hands off shared content in memory for up to one minute. The file picker and paste remain available. Notes are saved explicitly in local browser storage. Delete a saved note on shared devices. Browser speech and opt-in online translation can use external services.
+
+Supported custom links are `web+babletalk:translate`, `web+babletalk:conversation` and `web+babletalk:phrases`. The travel phrase widget, Edge side panel, tabbed mode, new-note shortcut and desktop title bar depend on platform support. Unsupported modes fall back to the standalone app. There is no push server or scheduled background download.
+
+With the repository mounted at /BableTalk/ on localhost port 8765, run `python3 web/check-pwa.py` with Playwright Chromium. Use --capture to regenerate screenshots from the app. Set CHROMIUM_EXECUTABLE for a system browser.
