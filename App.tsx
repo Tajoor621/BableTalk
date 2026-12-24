@@ -127,6 +127,8 @@ function BabelTalk() {
   const [voices, setVoices] = useState<Voice[]>([]);
   const [editing, setEditing] = useState<string>();
   const [draft, setDraft] = useState('');
+  const [opposite, setOpposite] = useState(false);
+  const latestTurn = rows[rows.length - 1];
   const [typed, setTyped] = useState('');
   const recorder = useRef<Pipeline | undefined>(undefined);
   const pending = useRef<Promise<unknown>[]>([]);
@@ -588,6 +590,18 @@ function BabelTalk() {
               speaker. A headphone routing failure never falls back to speaker.
             </Text>
           </View>
+          {!session && (
+            <View style={styles.card}>
+              <Text style={styles.note}>
+                First use · Download your language pair on Wi-Fi. For microphone
+                turns, also install speech recognition (about 63 MB).
+              </Text>
+              <Button secondary label="Download language pair" disabled={busyUi || !languages[a].translation || !languages[b].translation}
+                onPress={() => { void preparePair(); }} />
+              <Button secondary label="Set up microphone models" disabled={busyUi}
+                onPress={() => confirmDownload()} />
+            </View>
+          )}
           {!session ? (
             <Button
               label="Start session"
@@ -598,6 +612,16 @@ function BabelTalk() {
             />
           ) : (
             <View style={styles.card}>
+              <View style={styles.wrap}>
+                <Text style={styles.note}>Face the other speaker</Text>
+                <Switch accessibilityLabel="Rotate latest translation"
+                  value={opposite} onValueChange={setOpposite} />
+              </View>
+              {opposite && !!latestTurn?.translated_text && (
+                <Text selectable style={[styles.translation, styles.opposite]}>
+                  {latestTurn.translated_text}
+                </Text>
+              )}
               <Text accessibilityLiveRegion="polite" style={styles.label}>
                 {work === 'recording'
                   ? `Recording speaker ${speaker} · VAD ${Math.round(
@@ -966,6 +990,7 @@ export default function App() {
   );
 }
 const styles = StyleSheet.create({
+  opposite: { transform: [{ rotate: '180deg' }], paddingVertical: 16 },
   screen: { flex: 1, backgroundColor: '#101c2d', paddingHorizontal: 18 },
   header: { paddingVertical: 16 },
   eyebrow: { color: '#76e4cc', fontSize: 11, letterSpacing: 1.1 },

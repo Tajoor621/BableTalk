@@ -11,7 +11,7 @@ with sync_playwright() as pw:
   page.add_init_script("Object.defineProperty(window, 'Translator', {value: undefined, configurable: true})")
   page.add_init_script("""
     window.SpeechRecognition=class {
-      start(){this.timer=setTimeout(()=>{const r=[{transcript:this.lang.startsWith('ps')?'سلامونه':'A browser speech test'}];r.isFinal=true;this.onresult?.({results:[r]});this.onend?.();},250)}
+      start(){this.timer=setTimeout(()=>{const r=[{transcript:this.lang.startsWith('ps')?'سلامونه':'A browser speech test'}];r.isFinal=true;this.onresult?.({results:[r]});if(!this.continuous)this.onend?.();},250)}
       stop(){clearTimeout(this.timer);this.onend?.()}
       abort(){clearTimeout(this.timer)}
     }
@@ -34,8 +34,12 @@ with sync_playwright() as pw:
   expect(page.locator('#source')).to_have_value('en')
   expect(page.locator('#phrases .entry').first).to_be_visible()
   expect(page.locator('#allow-online-translation')).not_to_be_checked()
-  expect(page.locator('#auto-voice-translation')).not_to_be_checked()
+  expect(page.locator('#auto-voice-translation')).to_be_checked()
   expect(page.locator('#voice-translation-mode')).to_have_value('offline')
+  page.locator('#dictate').click()
+  expect(page.locator('#input')).to_have_value('A browser speech test')
+  page.locator('#dictate').click()
+  expect(page.locator('#dictate')).to_have_text('Live transcription (browser)')
   page.locator('#input').fill('Thank you')
   page.locator('#translate').click()
   expect(page.locator('#output')).to_have_value('شکریہ')
@@ -80,6 +84,7 @@ with sync_playwright() as pw:
   expect(page.locator('#cancel')).to_be_visible()
   expect(page.locator('#cancel-main')).to_be_hidden()
   page.locator('#turn-target').select_option('ps')
+  page.locator('#turn-online').check()
   page.locator('#turn-input').fill('A typed turn')
   page.locator('#translate').click()
   page.locator('#turn-a').click()
@@ -95,6 +100,8 @@ with sync_playwright() as pw:
   page.locator('#turn-b').click()
   expect(page.locator('#turns .entry')).to_have_count(2)
   expect(page.locator('#turns .entry').last).to_contain_text('This is a test')
+  page.locator('#opposite').check()
+  expect(page.locator('#partner')).to_have_text('This is a test')
   # Record both times; Stop must automatically invoke ASR and append a turn.
   for count in [3,4]:
     page.locator('#record-turn-b').click()
@@ -136,8 +143,10 @@ with sync_playwright() as pw:
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   assert not errors,errors
   page.reload()
+  expect(page.locator('#turn-online')).not_to_be_checked()
+  expect(page.locator('#photo-online')).not_to_be_checked()
   expect(page.locator('#allow-online-translation')).not_to_be_checked()
-  expect(page.locator('#auto-voice-translation')).not_to_be_checked()
+  expect(page.locator('#auto-voice-translation')).to_be_checked()
   expect(page.locator('#voice-translation-mode')).to_have_value('offline')
   print('PASS: premise translation, active controls during stalled model preparation, independent tasks, explicit offline translation, repeated conversation, real fake-device capture -> mock ASR and mock browser speech.')
   ctx.close()
@@ -148,6 +157,8 @@ with sync_playwright() as pw:
   page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
   ctx.set_offline(True)
   page.reload()
+  expect(page.locator('#turn-online')).not_to_be_checked()
+  expect(page.locator('#photo-online')).not_to_be_checked()
   expect(page.locator('#source')).to_have_value('en')
   expect(page.locator('#phrases .entry').first).to_be_visible()
   page.locator('#target').select_option('fa')

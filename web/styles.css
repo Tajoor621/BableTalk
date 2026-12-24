@@ -46,3 +46,6 @@ label.file-button:focus-within{outline:3px solid #6bcbbd;outline-offset:2px}
 .visible-file::file-selector-button{min-height:38px;font:inherit;cursor:pointer}
 #file-drop{padding:.8rem;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--muted)}
 #file-drop.drag-over{background:#dbf4ef;border-color:var(--accent)}
+#pad{display:block;width:100%;height:auto;background:white;touch-action:none;border-radius:12px;margin:12px 0}
+#partner:not([hidden]){display:block;transform:rotate(180deg);font-size:1.65rem;line-height:1.4;padding:1rem;overflow-wrap:anywhere}
+#scan-result:not(:empty){display:block;padding:.75rem;font-size:1.35rem;overflow-wrap:anywhere}

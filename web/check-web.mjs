@@ -134,9 +134,9 @@ test('timed out or aborted external operations reject without poisoning later op
 });
 
 import {translateWithPolicy} from './translation.mjs';
-test('privacy default is opt-in, voice translation off, and offline voice mode selected',()=>{
+test('privacy default is opt-in, automatic offline voice translation, and offline voice mode selected',()=>{
   const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
-  for(const id of ['allow-online-translation','auto-voice-translation']){
+  for(const id of ['allow-online-translation','turn-online','photo-online']){
     const input=html.match(new RegExp('<input\\b[^>]*id="'+id+'"[^>]*>'))?.[0];
     assert.ok(input,id);assert.doesNotMatch(input,/\bchecked\b/i);
   }

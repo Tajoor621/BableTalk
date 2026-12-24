@@ -1,13 +1,15 @@
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-7';
-import {translateWithPolicy} from './translation.mjs?v=20261224-7';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-7';
-import {loadDictionary} from './dictionary.mjs?v=20261224-7';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-7';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-8';
+import {translateWithPolicy} from './translation.mjs?v=20261224-8';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-8';
+import {loadDictionary} from './dictionary.mjs?v=20261224-8';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-8';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
 $('allow-online-translation').checked=false;
-$('auto-voice-translation').checked=false;
+$('auto-voice-translation').checked=true;
+$('turn-online').checked=false;
+$('photo-online').checked=false;
 $('voice-translation-mode').value='offline';
 let phrases=[],turns=[],lastRecord=null,lastTurnRecord=null,capture=null,nextId=0,tesseract=null;
 let liveCamera=null;
@@ -19,7 +21,7 @@ function status(scope,message,error=false) {
 }
 function refreshControls(){
   for(const [scope,id] of [['main','cancel-main'],['turn','cancel-turn'],['models','cancel']])$(id).hidden=!(jobs.active(scope)||capture?.scope===scope);
-  const labels={mic:'🎙 Record & transcribe','browser-mic':'Speak & translate (browser)','record-turn-a':'🎙 Record '+languageName($('turn-source').value||'en'),'record-turn-b':'🎙 Record '+languageName($('turn-target').value||'ur'),'browser-turn-a':'Speak '+languageName($('turn-source').value||'en')+' (browser)','browser-turn-b':'Speak '+languageName($('turn-target').value||'ur')+' (browser)'};
+  const labels={dictate:'Live transcription (browser)',mic:'🎙 Record & transcribe','browser-mic':'Speak & translate (browser)','record-turn-a':'🎙 Record '+languageName($('turn-source').value||'en'),'record-turn-b':'🎙 Record '+languageName($('turn-target').value||'ur'),'browser-turn-a':'Speak '+languageName($('turn-source').value||'en')+' (browser)','browser-turn-b':'Speak '+languageName($('turn-target').value||'ur')+' (browser)'};
   for(const [id,label] of Object.entries(labels)){
     const button=$(id);button.disabled=!!capture&&capture.buttonId!==id;
     button.textContent=capture?.buttonId===id?(capture.pending?'Cancel microphone':'■ Stop '+(capture.kind==='browser'?'speaking':'recording')):label;
@@ -111,7 +113,12 @@ function addEntry(parent,row,removable){
   entry.append(label,a,b,actions);parent.appendChild(entry);
 }
 function renderPins(){const parent=$('pins');parent.replaceChildren();const rows=readPins();if(!rows.length)parent.textContent='No pinned translations yet.';for(const row of rows)addEntry(parent,row,true);}
-function renderTurns(){const parent=$('turns');parent.replaceChildren();for(const row of turns)addEntry(parent,row,false);}
+$('opposite').onchange=renderTurns;
+function renderTurns(){
+  const partner=$('partner');
+  partner.hidden=!$('opposite').checked||!turns.length;
+  partner.textContent=turns.at(-1)?.output||'';
+  const parent=$('turns');parent.replaceChildren();for(const row of turns)addEntry(parent,row,false);}
 function renderPhrases(){
   const parent=$('phrases');parent.replaceChildren();
   const a=phraseKeys[source.value],b=phraseKeys[target.value],query=normalizeLookup($('phrase-search').value),category=$('phrase-category').value;
@@ -191,7 +198,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-7'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-7');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-8'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-8');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -227,7 +234,7 @@ async function localTranslation(job,text,a,b){
 async function translateText(job,text,a,b,mode='auto'){
   await abortable(phraseReady,job.signal,8000,'').catch(()=>{});job.check();
   return translateWithPolicy(text,a,b,{
-    mode,allowOnline:()=>$('allow-online-translation').checked,
+    mode,allowOnline:()=>$(job.scope==='turn'?'turn-online':job.photo?'photo-online':'allow-online-translation').checked,
     preset:(value,from,to)=>matchPhrase(phrases,value,from,to),
     local:(value,from,to)=>localTranslation(job,value,from,to),
     hasPrepared:()=>translationWorker.ready||wasPrepared('translation')||wasPrepared('browser:'+a+':'+b),
@@ -319,7 +326,7 @@ async function localSpeech(job,type,quality,payload={}){
     const text=await speechWorker.request(job,type,{quality,...payload});rememberReady('speech-'+quality);return text;
   });
 }
-function speechSpec(scope,direction='a'){return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$('auto-voice-translation').checked,mode:$('voice-translation-mode').value};}
+function speechSpec(scope,direction='a'){return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$(scope==='turn'?'turn-auto':'auto-voice-translation').checked,mode:scope==='turn'?'auto':$('voice-translation-mode').value};}
 async function completeTranscript(job,spec,text){
   job.check();text=text.trim().slice(0,4000);if(!text)throw new Error('No speech recognized. Try again.');
   if(spec.scope==='main')newInput(text);else $('turn-input').value=text;
@@ -347,7 +354,7 @@ function saveRecording(spec,blob){
   $(spec.scope==='main'?'record-preview':'turn-preview').hidden=false;
 }
 function endCapture(item){
-  clearTimeout(item.timer);item.stream?.getTracks().forEach(track=>track.stop());
+  clearTimeout(item.debounce);clearTimeout(item.timer);item.stream?.getTracks().forEach(track=>track.stop());
   if(capture===item){capture=null;refreshControls();}
 }
 function stopCapture(discard=false){
@@ -398,13 +405,20 @@ function browserVoice(buttonId,scope,direction='a'){
   // The explicitly labelled browser speech button may send audio to the OS/browser service.
   const item=beginCapture(buttonId,spec,'browser');if(!item)return;
   let recognition;try{recognition=new Recognition();}catch(e){endCapture(item);status(scope,e.message,true);return;}
-  item.recognition=recognition;recognition.lang=spec.locale;recognition.continuous=false;recognition.interimResults=true;
+  item.recognition=recognition;recognition.lang=spec.locale;const live=buttonId==='dictate';recognition.continuous=live;recognition.interimResults=true;
   if('processLocally' in recognition)recognition.processLocally=false;
   let final='',interim='',failed=false;
   recognition.onresult=e=>{
     if(capture!==item)return;
     final='';interim='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)final+=r[0].transcript+' ';else interim+=r[0].transcript+' ';}
     tellBrowser((final+interim).trim());
+    if(live && final.trim() && final!==item.previous){
+      item.previous=final;
+      clearTimeout(item.debounce);
+      item.debounce=setTimeout(()=>{
+        if(capture===item)void run(scope,job=>completeTranscript(job,spec,final));
+      },650);
+    }
   };
   function tellBrowser(text){status(scope,text?'Recognized: '+text:'Listening…');}
   recognition.onerror=e=>{
@@ -413,11 +427,11 @@ function browserVoice(buttonId,scope,direction='a'){
   };
   recognition.onend=()=>{
     if(capture!==item)return;endCapture(item);if(failed||item.discard)return;
-    const text=final.trim();if(!text){status(scope,'No final speech recognized. Try again or record locally.',true);return;}
+    const text=final.trim();if(live&&text&&input.value===text&&item.previous===final&&output.value)return;if(!text){status(scope,'No final speech recognized. Try again or record locally.',true);return;}
     void run(scope,job=>completeTranscript(job,spec,text));
   };
   if('processLocally' in recognition&&wasPrepared('speech-pack:'+spec.locale))recognition.processLocally=true;
-  try{recognition.start();item.pending=false;refreshControls();status(scope,'Listening through browser speech service…');item.timer=setTimeout(()=>{if(capture===item){item.discard=true;recognition.abort?.();endCapture(item);status(scope,'Speech recognition timed out. Try recording locally.',true);}},65000);}
+  try{recognition.start();item.pending=false;refreshControls();status(scope,'Listening through browser speech service…');item.timer=setTimeout(()=>{if(capture===item){stopCapture();}},65000);}
   catch(error){endCapture(item);status(scope,error.message,true);}
 }
 async function prepareSpeech(job){
@@ -446,6 +460,7 @@ $('clear').onclick=()=>{cancelScope('main');newInput('');status('main','');};
 $('translate').onclick=()=>translateMain();$('translate-offline').onclick=()=>translateMain('offline');
 $('turn-a').onclick=()=>translateTurn('a');$('turn-b').onclick=()=>translateTurn('b');
 $('turn-offline').onclick=()=>translateTurn('a','offline');$('turn-offline-b').onclick=()=>translateTurn('b','offline');
+$('dictate').onclick=()=>browserVoice('dictate','main');
 $('mic').onclick=()=>recordVoice('mic','main');$('browser-mic').onclick=()=>browserVoice('browser-mic','main');
 $('record-turn-a').onclick=()=>recordVoice('record-turn-a','turn','a');$('record-turn-b').onclick=()=>recordVoice('record-turn-b','turn','b');
 $('browser-turn-a').onclick=()=>browserVoice('browser-turn-a','turn','a');$('browser-turn-b').onclick=()=>browserVoice('browser-turn-b','turn','b');
@@ -491,7 +506,10 @@ function onFile(id,handle){
 // must not reopen the camera or leave a stream running after cancellation.
 function closeCamera(){
   const item=liveCamera;liveCamera=null;
-  if(item){clearTimeout(item.timer);item.stream?.getTracks().forEach(track=>track.stop());}
+  if(item?.scan?.current())jobs.cancel('main');
+  $('scan-loop').disabled=true;
+  $('scan-result').textContent='';
+  if(item){clearTimeout(item.debounce);clearTimeout(item.timer);item.stream?.getTracks().forEach(track=>track.stop());}
   $('camera-video').srcObject=null;$('camera-panel').hidden=true;$('camera-capture').disabled=true;
 }
 async function openCamera(){
@@ -510,11 +528,52 @@ async function openCamera(){
     clearTimeout(item.timer);
     importStatus('Point the camera at clear text, then tap Capture & read text.');
     $('camera-capture').disabled=false;
+    $('scan-loop').disabled=false;
     for(const track of stream.getVideoTracks())track.addEventListener('ended',()=>{if(liveCamera===item){closeCamera();importStatus('Camera stopped. Reopen it or choose a photo.',true);}},{once:true});
   }catch(error){
     if(liveCamera===item){closeCamera();importStatus('Camera unavailable: '+(error.name==='NotAllowedError'?'permission denied':error.message)+'. Allow access in browser settings, use the camera picker or open directly in Safari or Chrome.',true);}
   }
 }
+$('scan-loop').onclick=()=>{
+  const item=liveCamera,video=$('camera-video');
+  if(!item||!video.videoWidth)return;
+  const {a,b}=pair('main');
+  $('scan-loop').disabled=true;
+  $('camera-capture').disabled=true;
+  void run('main',async job=>{
+    job.check();
+    item.scan=job;
+    const frame=document.createElement('canvas');
+    const scale=Math.min(1,1440/Math.max(video.videoWidth,video.videoHeight));
+    frame.width=Math.round(video.videoWidth*scale);
+    frame.height=Math.round(video.videoHeight*scale);
+    const context=frame.getContext('2d');
+    let last='';
+    while(item===liveCamera&&job.current()){
+      context.drawImage(video,0,0,frame.width,frame.height);
+      const text=await ocr(job,a,null,frame);
+      job.check();
+      if(!text){
+        last='';
+        $('scan-result').textContent='Hold steady over clear text…';
+      }else if(text!==last){
+        last=text;
+        newInput(text);
+        $('scan-result').textContent=input.value;
+        const result=await translateText(job,input.value,a,b,'offline');
+        job.check();
+        showMain(job,input.value,result);
+        $('scan-result').textContent=result.text;
+      }
+      await new Promise(resolve=>setTimeout(resolve,1500));
+    }
+  },true).finally(()=>{
+    if(liveCamera===item){
+      $('scan-loop').disabled=false;
+      $('camera-capture').disabled=false;
+    }
+  });
+};
 function capturePhoto(){
   const item=liveCamera,video=$('camera-video');if(!item)return;
   if(!video.videoWidth||!video.videoHeight){importStatus('Camera is not ready yet. Wait a moment and try again.');return;}
@@ -533,7 +592,22 @@ function capturePhoto(){
 }
 function importPhoto(file){
   closeCamera();if(capture?.scope==='main')stopCapture(true);
-  const tag=source.value;return run('main',job=>ocr(job,tag,file),true);
+  const {a,b}=pair('main');
+  return run('main',async job=>{
+    job.photo=true;
+    await ocr(job,a,file);
+    job.check();
+    // Release the OCR queue before requesting the shared translation engine.
+    const text=input.value;
+    try{
+      const result=await translateText(job,text,a,b);
+      showMain(job,text,result);
+      tell(job,'Photo text recognized · '+result.engine+'. Review the translation.');
+    }catch(error){
+      job.check();
+      tell(job,'Photo text recognized. '+error.message+' Review the text and tap Translate to retry.',true);
+    }
+  },true);
 }
 function importTextFile(file){
   closeCamera();if(capture?.scope==='main')stopCapture(true);
@@ -581,7 +655,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-7').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-8').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
@@ -592,4 +666,41 @@ window.addEventListener('online',network);window.addEventListener('offline',netw
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-7',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-8',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+
+const pad=$('pad'),ink=pad.getContext('2d');
+let pen=null,marked=false;
+function erasePad(){
+  ink.fillStyle='white';
+  ink.fillRect(0,0,pad.width,pad.height);
+  marked=false;
+}
+erasePad();
+$('erase-pad').onclick=erasePad;
+function drawPoint(e){
+  const box=pad.getBoundingClientRect();
+  const x=(e.clientX-box.left)*pad.width/box.width;
+  const y=(e.clientY-box.top)*pad.height/box.height;
+  ink.lineWidth=9;
+  ink.lineCap='round';
+  ink.beginPath();
+  ink.moveTo(pen?.x??x,pen?.y??y);
+  ink.lineTo(x,y);
+  ink.stroke();
+  pen={x,y,id:e.pointerId};
+  marked=true;
+}
+pad.onpointerdown=e=>{
+  if(pen)return;
+  pad.setPointerCapture(e.pointerId);
+  drawPoint(e);
+};
+pad.onpointermove=e=>{if(pen?.id===e.pointerId)drawPoint(e);};
+pad.onlostpointercapture=e=>{if(pen?.id===e.pointerId)pen=null;};
+$('read-pad').onclick=()=>{
+  if(!marked)return importStatus('Write on the pad first.',true);
+  pad.toBlob(blob=>{
+    if(blob)void importPhoto(new File([blob],'Handwriting.png',{type:'image/png'}));
+    else importStatus('Unable to read the drawing. Try again.',true);
+  });
+};

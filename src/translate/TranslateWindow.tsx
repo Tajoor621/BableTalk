@@ -273,6 +273,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
       return;
     }
     if (mode === 'Photo' && !photoInput) { throw new Error('Photo recognition is unavailable for this language.'); }
+    if (mode === 'Photo') { setStatus('Choose a clear photo. Reading text can take a moment…'); }
     const value = mode === 'Photo' ? await pickPhoto(source, chineseScript, camera) : await pickText();
     if (value === null) {
       setStatus('');
@@ -282,7 +283,13 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
       throw new Error('No readable text was found in the selected file.');
     }
     updateInput(value);
-    setStatus('Review the recognised text, then translate.');
+    if (mode === 'Photo' && canTranslate) {
+      setStatus('Photo text recognized. Translating…');
+      setOutput(await translateDocument(value, source, target));
+      setStatus('Review the photo text and translation below.');
+    } else {
+      setStatus('Review the imported text below.');
+    }
   }
 
   async function play(value: string, language: Language) {

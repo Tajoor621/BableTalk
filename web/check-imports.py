@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-7')
+    expect(page.locator('#build-version')).to_have_text('20261224-8')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -196,8 +196,36 @@ with sync_playwright() as pw:
     upload(page,'photo','greeting.jpg','image/jpeg',jpg)
     expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
     expect(page.locator('#input')).to_have_value('Good morning')
-    page.locator('#translate-offline').click()
     expect(page.locator('#output')).to_have_value('سهار مو پخیر')
+    # Send a known frame through a real MediaStream and the live OCR path.
+    page.evaluate("""()=>{
+      const frame=document.createElement('canvas'); frame.width=900;frame.height=220;
+      const ctx=frame.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,900,220);
+      ctx.fillStyle='black';ctx.font='80px Arial';ctx.fillText('Good morning',40,140);
+      window.feed=setInterval(()=>ctx.fillText('Good morning',40,140),250);
+      navigator.mediaDevices.getUserMedia=async()=>frame.captureStream(4);
+    }""")
+    page.locator('#live-camera').click()
+    page.locator('#scan-loop').click()
+    expect(page.locator('#scan-result')).to_have_text('سهار مو پخیر',timeout=120000)
+    page.locator('#camera-close').click()
+    expect(page.locator('#camera-panel')).to_be_hidden()
+    page.evaluate("()=>{clearInterval(window.feed);navigator.mediaDevices.getUserMedia=window.realGUM;}")
+    page.locator('#ink summary').click()
+    page.locator('#read-pad').click()
+    expect(page.locator('#import-status')).to_contain_text('Write on the pad')
+    page.locator('#pad').evaluate("""pad=>{
+      const ctx=pad.getContext('2d');ctx.font='90px sans-serif';ctx.fillStyle='black';
+      ctx.fillText('Good morning',80,230);
+    }""")
+    # The pad uses pointer capture. Exercise writing and erasing with a real pointer.
+    page.locator('#pad').hover(position={'x':10,'y':10})
+    page.mouse.down()
+    page.mouse.up()
+    page.locator('#read-pad').click()
+    expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=120000)
+    expect(page.locator('#output')).to_have_value('سهار مو پخیر')
+    page.locator('#erase-pad').click()
     # Pasted photo, local extraction with the actual engine.
     page.locator('#input').evaluate("""(el,b64)=>{const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const dt=new DataTransfer();dt.items.add(new File([bytes],'pasted.jpg',{type:'image/jpeg'}));el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));}""",base64.b64encode(jpg).decode())
     expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
