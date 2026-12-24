@@ -332,3 +332,10 @@ test('mixed OCR and fragmented text safeguards',()=>{
   assert.equal(assess({text:'AEN: db 3% Mini\n» *»\nFy ry ey & °\n7 & .\n/, HW) y/ 1 -\n4 a4 oY — / ™~ -',confidence:75}).review,true);
   assert.equal(assess({text:'Clear heading\nSU',confidence:89,blocks:[{paragraphs:[{lines:[{text:'SU',confidence:15}]}]}]}).review,true);
 });
+
+test('both entry points declare an unambiguous project manifest without base tag resolution',()=>{
+  for(const file of ['../index.html','index.html']){
+    const html=readFileSync(new URL(file,import.meta.url),'utf8');
+    assert.match(html,/rel="manifest" href="\/BableTalk\/site\.webmanifest\?v=/);
+  }
+});
