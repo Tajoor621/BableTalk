@@ -24,9 +24,11 @@ export function pickText() {
   return media().pickText();
 }
 export type ChineseScript = 'simplified' | 'traditional';
-export function pickPhoto(language: Language, script: ChineseScript, camera = false) {
+export function pickPhoto(language: Language, script: ChineseScript, camera = false, mixed = true) {
   const model = language === 'cmn'
     ? script === 'traditional' ? 'chi_tra' : 'chi_sim'
+    : mixed && language === 'eng' ? 'eng+urd'
+    : mixed && ['urd', 'ara', 'pus'].includes(language) ? language + '+eng'
     : language;
   return camera ? media().takePhoto(model) : media().pickPhoto(model);
 }

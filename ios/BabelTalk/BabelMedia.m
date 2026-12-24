@@ -156,7 +156,7 @@ static NSString *RecogniseWithVision(CGImageRef image, NSString *language) {
 }
 
 static NSString *RecogniseWithTesseract(CGImageRef image, NSString *language, NSError **error) {
-  NSString *model = [NSBundle.mainBundle pathForResource:language ofType:@"traineddata" inDirectory:@"tessdata"];
+  NSString *model = [NSBundle.mainBundle pathForResource:[language componentsSeparatedByString:@"+"].firstObject ofType:@"traineddata" inDirectory:@"tessdata"];
   if (!model) {
     *error = MediaError(@"The offline photo recognition pack is missing. Install a build with the photo models.");
     return nil;
@@ -194,7 +194,7 @@ static NSString *RecogniseWithTesseract(CGImageRef image, NSString *language, NS
 }
 
 static NSString *RecognisePhoto(NSURL *url, NSString *language, NSError **error) {
-  if (![@[@"eng", @"urd", @"ara", @"pus", @"chi_sim", @"chi_tra"] containsObject:language]) {
+  if (![@[@"eng", @"urd", @"ara", @"pus", @"eng+urd", @"urd+eng", @"ara+eng", @"pus+eng", @"chi_sim", @"chi_tra"] containsObject:language]) {
     *error = MediaError(@"Choose a supported photo language.");
     return nil;
   }
@@ -213,7 +213,7 @@ static NSString *RecognisePhoto(NSURL *url, NSString *language, NSError **error)
     *error = MediaError(@"Could not decode the photo.");
     return nil;
   }
-  NSString *result = RecogniseWithVision(image, language);
+  NSString *result = [language containsString:@"+"] ? nil : RecogniseWithVision(image, language);
   if (![result stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length) {
     result = RecogniseWithTesseract(image, language, error);
   }

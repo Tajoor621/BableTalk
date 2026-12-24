@@ -1,6 +1,6 @@
 # Web camera / file and offline conversation follow-up
 
-Web release: `20261224-8`, offline shell v17. This follows the import and
+Web release: `20261224-9`, offline shell v18. This follows the import and
 dictionary release documented in [WEB_IMPORTS.md](WEB_IMPORTS.md).
 
 ## Changes
@@ -72,3 +72,9 @@ dictionary, preset conversation and text file import were also tested.
   review for register, gender and regional variants.
 - General free-form offline translation and local speech still require the
   prepared pinned models; the phrasebook is not a language model.
+
+## Mixed print
+
+Select the main source language. Mixed print is enabled by default for English with Urdu, and for Urdu, Arabic, Pashto or Persian with English on web. For single-language pages or limited storage, uncheck Mixed print. Prepare photo OCR again while connected after changing languages. Mixed mode uses Tesseract's per-language CDN defaults and local model cache. Recognition runs on the device. Translation still uses the selected source and target.
+
+The browser retries difficult layouts and checks line confidence and fragmented text. If a photo is flagged, inspect the editable text before tapping Translate. Continuous scanning skips unreliable frames. Android and iOS source supports mixed English with Urdu, Arabic or Pashto and checks for fragmented text. Verify on physical phones before release.

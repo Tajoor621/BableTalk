@@ -60,6 +60,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
 }) {
   const [mode, setMode] = useState<Mode>(chineseNote ? 'Photo' : 'Text');
   const [cantonese, setCantonese] = useState(false);
+  const [mixedPrint, setMixedPrint] = useState(true);
   const [chineseScript, setChineseScript] = useState<ChineseScript>('simplified');
   const [source, setSource] = useState(initialSource);
   const [target, setTarget] = useState(initialTarget);
@@ -274,7 +275,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
     }
     if (mode === 'Photo' && !photoInput) { throw new Error('Photo recognition is unavailable for this language.'); }
     if (mode === 'Photo') { setStatus('Choose a clear photo. Reading text can take a moment…'); }
-    const value = mode === 'Photo' ? await pickPhoto(source, chineseScript, camera) : await pickText();
+    const value = mode === 'Photo' ? await pickPhoto(source, chineseScript, camera, mixedPrint) : await pickText();
     if (value === null) {
       setStatus('');
       return;
@@ -284,6 +285,17 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
     }
     updateInput(value);
     if (mode === 'Photo' && canTranslate) {
+      const visible = value.replace(/\s/g, '');
+      const content = visible.match(/[\p{L}\p{N}]/gu)?.length || 0;
+      const lines = value.trim().split(/\n+/);
+      const fragmented = lines.filter(line => {
+        const words = line.trim().split(/\s+/);
+        return words.length >= 4 && words.filter(word => word.length === 1).length > words.length / 2;
+      });
+      if (content < visible.length * 0.58 || (lines.length >= 3 && fragmented.length >= lines.length * 0.3)) {
+        setStatus('Some text looks unclear. Review it before translating, or retake a closer photo with the page flat.');
+        return;
+      }
       setStatus('Photo text recognized. Translating…');
       setOutput(await translateDocument(value, source, target));
       setStatus('Review the photo text and translation below.');
@@ -460,6 +472,12 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
                 ? 'Android captures permitted media playback after you approve sharing. Captions appear here.'
                 : 'Screen audio is available on Android 10 and later. Import a saved screen recording or use Live voice on this device.'}
             </Text>
+          )}
+          {mode === 'Photo' && photoInput && source !== 'cmn' && (
+            <Choice label={mixedPrint
+              ? 'Mixed print · ' + (source === 'eng' ? 'English + Urdu' : languages[source].name + ' + English')
+              : 'Single language · ' + languages[source].name}
+              selected={mixedPrint} disabled={locked} onPress={() => setMixedPrint(!mixedPrint)} />
           )}
           {mode === 'Photo' && !photoInput && <Text style={styles.note}>Photo recognition supports English, Urdu, Arabic, Chinese and Pashto. Use text for this language.</Text>}
           {['Recording', 'Live voice', 'Screen audio'].includes(mode) && speechInput && !(coreLanguages as readonly Language[]).includes(source) && <Text style={styles.note}>Multilingual Whisper speech for this language is enabled but has not completed device validation. Review the transcript.</Text>}

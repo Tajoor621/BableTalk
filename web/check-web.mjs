@@ -321,3 +321,14 @@ test('OCR mappings use selectable languages and preserve script choices',()=>{
   assert.equal(ocrTags.zh,'chi_sim');
   assert.equal(ocrTags.ps,'pus');
 });
+
+import {assess,secondaryPack} from './ocr.mjs';
+test('mixed OCR and fragmented text safeguards',()=>{
+  assert.equal(secondaryPack('eng'),'urd');
+  assert.equal(secondaryPack('urd'),'eng');
+  assert.equal(secondaryPack('chi_sim'),null);
+  assert.equal(assess({text:'پانی',confidence:91}).review,false);
+  assert.equal(assess({text:'Ministry of IT & Telecom\nhttps://portal-attestation.mofa.gov.pk/login',confidence:89}).review,false);
+  assert.equal(assess({text:'AEN: db 3% Mini\n» *»\nFy ry ey & °\n7 & .\n/, HW) y/ 1 -\n4 a4 oY — / ™~ -',confidence:75}).review,true);
+  assert.equal(assess({text:'Clear heading\nSU',confidence:89,blocks:[{paragraphs:[{lines:[{text:'SU',confidence:15}]}]}]}).review,true);
+});

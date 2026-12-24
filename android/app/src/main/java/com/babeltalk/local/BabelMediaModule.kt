@@ -207,7 +207,7 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
   }
 
   private fun recognisePhoto(uri: Uri, code: String): String {
-    require(code in setOf("eng", "urd", "ara", "pus", "chi_sim", "chi_tra")) { "Choose a supported photo language." }
+    require(code in setOf("eng", "urd", "ara", "pus", "eng+urd", "urd+eng", "ara+eng", "pus+eng", "chi_sim", "chi_tra")) { "Choose a supported photo language." }
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
     require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Choose a readable image." }
@@ -250,16 +250,18 @@ class BabelMediaModule(private val app: ReactApplicationContext) : ReactContextB
   private fun recogniseWithTesseract(bitmap: Bitmap, code: String): String {
     val root = File(app.filesDir, "ocr-v1")
     val folder = File(root, "tessdata").apply { mkdirs() }
-    val model = File(folder, "$code.traineddata")
-    if (!model.exists()) {
-      val temporary = File(folder, "$code.tmp")
-      try {
-        app.assets.open("tessdata/$code.traineddata").use { input ->
-          temporary.outputStream().use { input.copyTo(it) }
+    for (pack in code.split('+')) {
+      val model = File(folder, "$pack.traineddata")
+      if (!model.exists()) {
+        val temporary = File(folder, "$pack.tmp")
+        try {
+          app.assets.open("tessdata/$pack.traineddata").use { input ->
+            temporary.outputStream().use { input.copyTo(it) }
+          }
+          check(temporary.renameTo(model)) { "Could not install the photo recognition model." }
+        } finally {
+          temporary.delete()
         }
-        check(temporary.renameTo(model)) { "Could not install the photo recognition model." }
-      } finally {
-        temporary.delete()
       }
     }
     val engine = TessBaseAPI()

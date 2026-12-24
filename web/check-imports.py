@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-8')
+    expect(page.locator('#build-version')).to_have_text('20261224-9')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -233,6 +233,20 @@ with sync_playwright() as pw:
     upload(page,'camera','greeting-camera.jpg','image/jpeg',jpg)
     expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
     expect(page.locator('#input')).to_have_value('Good morning')
+    mixed=page.evaluate("""()=>{
+      const c=document.createElement('canvas');c.width=1700;c.height=520;
+      const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);
+      x.fillStyle='black';x.font='60px sans-serif';
+      x.fillText('Ministry of IT & Telecom',50,90);
+      x.fillText('https://portal-attestation.mofa.gov.pk/login',50,200);
+      x.font='100px "Noto Naskh Arabic", serif';x.fillText('پانی',500,400);
+      return c.toDataURL().split(',')[1];
+    }""")
+    upload(page,'photo','mixed.png','image/png',base64.b64decode(mixed))
+    expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=120000)
+    result=page.locator('#input').input_value()
+    print('Mixed print:',repr(result),flush=True)
+    assert 'Ministry' in result and 'پانی' in result and 'portal-attestation.mofa.gov.pk/login' in result,result
     # OCR with the actual priority language packs, not simulated translations.
     for tag,text in [('ur','پانی'),('ps','اوبه')]:
         page.locator('#source').select_option(tag)
