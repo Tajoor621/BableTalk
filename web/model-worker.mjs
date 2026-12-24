@@ -1,4 +1,4 @@
-import { modelTags, textChunks } from './languages.mjs?v=20261224-6';
+import { modelTags, textChunks } from './languages.mjs?v=20261224-7';
 let loading = null;
 async function prepare() {
   if (!loading) loading = (async () => {

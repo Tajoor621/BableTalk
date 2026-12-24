@@ -20,7 +20,7 @@ MIMES = {'.mjs': 'text/javascript', '.js': 'text/javascript',
          '.bcmap': 'application/octet-stream', '.pfb': 'application/octet-stream'}
 
 
-def fixture_pdf():
+def fixture_pdf(scan=None):
     stream = b'BT /F1 32 Tf 72 700 Td (Good morning) Tj ET'
     objects = [
         b'<< /Type /Catalog /Pages 2 0 R >>',
@@ -29,6 +29,12 @@ def fixture_pdf():
         b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
         b'<< /Length ' + str(len(stream)).encode() + b' >>\nstream\n' + stream + b'\nendstream',
     ]
+    if scan:
+        stream = b'q 600 0 0 128 6 500 cm /Photo Do Q'
+        objects[2] = objects[2].replace(b'/Font << /F1', b'/XObject << /Photo')
+        objects[3] = (b'<< /Type /XObject /Subtype /Image /Width 1500 /Height 320 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '
+                      + str(len(scan)).encode()+b' >>\nstream\n'+scan+b'\nendstream')
+        objects[4] = b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream'
     pdf = b'%PDF-1.4\n'
     offsets = [0]
     for i, obj in enumerate(objects, 1):
@@ -93,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-6')
+    expect(page.locator('#build-version')).to_have_text('20261224-7')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -149,8 +155,24 @@ with sync_playwright() as pw:
     first=page.locator('#input').input_value()
     page.locator('#import-next').click()
     assert page.locator('#input').input_value() != first or page.locator('#import-page-label').inner_text()=='Part 2 of 2'
+    last=page.locator('#input').input_value()
+    page.locator('#input').fill('Unknown sentence 78524')
     page.locator('#import-prev').click()
     expect(page.locator('#input')).to_have_value(first)
+    page.locator('#translate-all').click()
+    expect(page.locator('#status')).to_contain_text('Stopped at part 2')
+    expect(page.locator('#save-all')).to_be_disabled()
+    page.locator('#input').fill(last)
+    page.locator('#translate-all').click()
+    expect(page.locator('#save-all')).to_be_enabled()
+    with page.expect_download() as saved:
+        page.locator('#save-all').click()
+    assert len(saved.value.path().read_text().strip().splitlines()) == 500
+    page.locator('#import-prev').click()
+    assert page.locator('#output').input_value()
+    page.locator('#target').select_option('ps')
+    expect(page.locator('#save-all')).to_be_disabled()
+    expect(page.locator('#output')).to_have_value('')
     page.locator('#source').select_option('ur')
     page.locator('#target').select_option('ps')
     upload(page,'document','message.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document',fixture_docx())
@@ -162,6 +184,11 @@ with sync_playwright() as pw:
     expect(page.locator('#input')).to_have_value('Good morning',timeout=90000)
     page.locator('#translate-offline').click()
     expect(page.locator('#output')).to_have_value('سهار مو پخیر')
+    page.locator('#clear').click()
+    upload(page,'document','scan.pdf','application/pdf',fixture_pdf(image_bytes(page,'Good morning')))
+    expect(page.locator('#input')).to_have_value('Good morning',timeout=120000)
+    expect(page.locator('#import-status')).to_contain_text('Document imported',timeout=120000)
+    expect(page.locator('#input')).to_have_value('Good morning')
     # A corrupted photo must fail and a valid file must work immediately after.
     upload(page,'photo','broken.jpg','image/jpeg',b'not an image')
     expect(page.locator('#import-status')).to_contain_text('photo format cannot be decoded',timeout=35000)
