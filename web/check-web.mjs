@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {modelTags,tags,speechTags,matchPhrase,textChunks,languageName} from './languages.mjs';
+import {ocrTags,modelTags,tags,speechTags,matchPhrase,textChunks,languageName} from './languages.mjs';
 const phrases=JSON.parse(readFileSync(new URL('../src/translate/phrases.json',import.meta.url),'utf8'));
 test('100 unique real multilingual model tags including Urdu, Pashto and Punjabi',()=>{
   assert.equal(new Set(modelTags).size,100);
@@ -312,4 +312,12 @@ test('universal file picker recognizes iOS filenames without MIME and rejects un
     assert.equal(importKind({name,type}),expected,name);
   }
   assert.throws(()=>importKind({name:'malware.exe',type:'application/octet-stream'}),/Unsupported file type/);
+});
+
+test('OCR mappings use selectable languages and preserve script choices',()=>{
+  assert.equal(Object.keys(ocrTags).length,82);
+  for(const tag of Object.keys(ocrTags))assert.ok(tags.includes(tag));
+  assert.equal(ocrTags.pa,'pan');
+  assert.equal(ocrTags.zh,'chi_sim');
+  assert.equal(ocrTags.ps,'pus');
 });

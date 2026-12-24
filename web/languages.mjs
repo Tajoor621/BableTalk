@@ -4,7 +4,17 @@ export const modelTags = 'af am ar ast az ba be bg bn br bs ca ceb cs cy da de e
 export const speechTags = 'af am ar az ba be bg bn br bs ca cs cy da de el en es et fa fi fr gl gu ha he hi hr ht hu hy id is it ja ka kk km kn ko lb ln lo lt lv mg mk ml mn mr ms my ne nl no oc pa ps pl pt ro ru sd si sk sl so sq sr su sv sw ta th tl tr uk ur uz vi yi yo zh mt te'.split(' ');
 export const tags = [...new Set([...modelTags, 'eo', 'mt', 'te'])];
 export const phraseKeys = { en:'eng', ur:'urd', ar:'ara', zh:'cmn', ps:'pus', hi:'hin', es:'spa', fa:'fas' };
-export const ocrTags = { en:'eng', ur:'urd', ar:'ara', zh:'chi_sim', ps:'pus', hi:'hin', es:'spa', fr:'fra', de:'deu', it:'ita', pt:'por', ru:'rus', ja:'jpn', ko:'kor', fa:'fas', tr:'tur', nl:'nld', bn:'ben', he:'heb', th:'tha', vi:'vie', uk:'ukr', pl:'pol', ta:'tam', te:'tel' };
+export const ocrTags = { en:'eng', ur:'urd', ar:'ara', zh:'chi_sim', ps:'pus', hi:'hin', es:'spa', fr:'fra', de:'deu', it:'ita', pt:'por', ru:'rus', ja:'jpn', ko:'kor', fa:'fas', tr:'tur', nl:'nld', bn:'ben', he:'heb', th:'tha', vi:'vie', uk:'ukr', pl:'pol', ta:'tam', te:'tel',
+  af:'afr', am:'amh', az:'aze', be:'bel', bs:'bos', bg:'bul', ca:'cat',
+  ceb:'ceb', cs:'ces', cy:'cym', da:'dan', el:'ell', eo:'epo', et:'est',
+  fi:'fin', fy:'fry', gd:'gla', ga:'gle', gl:'glg', gu:'guj', ht:'hat',
+  hr:'hrv', hu:'hun', hy:'hye', id:'ind', is:'isl', jv:'jav', kn:'kan',
+  ka:'kat', kk:'kaz', km:'khm', lo:'lao', lv:'lav', lt:'lit', ml:'mal',
+  mr:'mar', mk:'mkd', mt:'mlt', mn:'mon', ms:'msa', my:'mya', ne:'nep',
+  no:'nor', or:'ori', pa:'pan', ro:'ron', si:'sin', sk:'slk', sl:'slv',
+  sd:'snd', sq:'sqi', sr:'srp', su:'sun', sw:'swa', tl:'tgl', uz:'uzb',
+  yi:'yid'
+};
 const names = new Intl.DisplayNames(['en'], {type:'language'});
 export function languageName(tag) { return tag === 'zh' ? 'Chinese (Simplified)' : names.of(tag) || tag; }
 // Keep letters and word order intact. Only presentation differences are ignored.
@@ -36,6 +46,10 @@ function phraseIndex(rows,source,target){
 export function matchPhrase(rows,text,source,target) {
   if(!phraseKeys[source]||!phraseKeys[target]||!normalizeLookup(text))return null;
   const index=phraseIndex(rows,source,target);
+  if(text.trim().includes('\n')){
+    const lines=text.trim().split('\n').map(line=>line.trim()?matchPhrase(rows,line,source,target):'');
+    return lines.includes(null)?null:lines.join('\n');
+  }
   const exact=index.get(normalizeLookup(text));if(exact)return exact;
   // Translate a conversation of known sentences only if every complete sentence
   // matches. Never stitch individual dictionary words into invented grammar.

@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20261224-6';
+import {abortable} from './operations.mjs?v=20261224-7';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;
@@ -21,6 +21,8 @@ export function splitImportText(text,limit=4000){
     // Never cut a surrogate pair; prefer a nearby word or line boundary.
     if(end<text.length){
       if(/[\uD800-\uDBFF]/u.test(text[end-1]))end--;
+      const lineEnd=text.lastIndexOf("\n",end-1)+1;
+      if(lineEnd>start+Math.floor(limit*.65))end=lineEnd;
       let boundary=end;
       while(boundary>start+Math.floor(limit*.65)&&!/\s/u.test(text[boundary-1]))boundary--;
       if(boundary>start+Math.floor(limit*.65))end=boundary;
@@ -87,7 +89,7 @@ export function wordText(xml){
   return paragraphs.map(p=>Array.from(p.getElementsByTagNameNS(ns,'t')).map(t=>t.textContent).join('')).join('\n');
 }
 let pdfLibrary;
-async function pdfText(buffer,job,progress){
+async function pdfText(buffer,job,progress,readScan){
   if(!pdfLibrary)pdfLibrary=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs').catch(error=>{pdfLibrary=null;throw error;});
   let pdf;
   try{
@@ -103,16 +105,35 @@ async function pdfText(buffer,job,progress){
         job.check();progress('Reading PDF page '+page+' of '+pdf.numPages+'…');
         const p=await abortable(pdf.getPage(page),job.signal,15000,'PDF page could not be opened.');
         const content=await abortable(p.getTextContent(),job.signal,20000,'PDF text extraction timed out.');
-        pages.push(content.items.map(i=>typeof i.str==='string'?i.str+(i.hasEOL?'\n':' '):'').join('').trim());
+        let text=content.items.map(i=>typeof i.str==='string'?i.str+(i.hasEOL?'\n':' '):'').join('').trim();
+        if(!text&&readScan){
+          progress('Scanning PDF page '+page+'…');
+          const size=p.getViewport({scale:1});
+          const [width,height]=scaledPhotoDimensions(size.width*3,size.height*3);
+          const viewport=p.getViewport({scale:Math.min(width/size.width,height/size.height)});
+          const canvas=document.createElement('canvas');
+          canvas.width=width;canvas.height=height;
+          const render=p.render({canvasContext:canvas.getContext('2d'),viewport});
+          try{
+            await abortable(render.promise,job.signal,30000,'Scan rendering timed out.');
+            job.check();
+            text=await readScan(canvas);
+          }catch(error){
+            job.check();
+            throw new Error('PDF page '+page+': '+error.message);
+          }finally{render.cancel();canvas.width=canvas.height=1;}
+        }
+        pages.push(text);
         p.cleanup();
       }
       const text=pages.join('\n\n');
+      if(!text.trim()&&readScan)throw new Error('No readable text in the PDF. Check the source language and scan quality.');
       if(!text.trim())throw new Error('This PDF has no selectable text. Use Photo OCR on a screenshot of a page.');
       return text;
     }finally{await task.destroy().catch(()=>{});}
   }catch(e){job.check();throw new Error(e.message||'PDF reader unavailable. Try TXT or DOCX.');}
 }
-export async function importDocument(file,job,progress=()=>{}){
+export async function importDocument(file,job,progress=()=>{},readScan){
   if(!file?.size)throw new Error('Choose a nonempty document.');
   const name=file.name||'';
   const pdf=/\.pdf$/i.test(name)||file.type==='application/pdf';
@@ -121,7 +142,7 @@ export async function importDocument(file,job,progress=()=>{}){
   progress('Reading '+(name||'document')+' locally…');
   const data=await abortable(file.arrayBuffer(),job.signal,10000,'File could not be read. Re-select it.');
   job.check();
-  if(pdf)return splitImportText(await pdfText(data,job,progress));
+  if(pdf)return splitImportText(await pdfText(data,job,progress,readScan));
   if(word)return splitImportText(wordText(await abortable(wordXml(data),job.signal,15000,'Word extraction timed out.')));
   if(!textExtensions.test(name)&&!file.type.startsWith('text/')&&file.type!=='application/json')throw new Error('Choose TXT, CSV, MD, JSON, SRT, VTT, selectable PDF or DOCX.');
   return splitImportText(decodeText(data));
