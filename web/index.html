@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261224-10">
+<link rel="manifest" href="../site.webmanifest?v=20261224-11">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261224-10">
+<link rel="stylesheet" href="styles.css?v=20261224-11">
 <title>BableTalk · Translate</title>
 </head>
 <body>
@@ -40,7 +40,7 @@
           <canvas width="1000" height="420" id="pad" aria-label="Write here with a finger or stylus"></canvas>
           <div class="small-actions"><button id="read-pad">Read &amp; translate</button><button id="erase-pad">Erase</button></div>
           <p class="hint">Uses photo recognition. Check the recognized letters before relying on the translation.</p></details>
-        <details id="import-options"><summary>More import options (Photos / Files / paste)</summary><label for="any-file">Choose an image, document or recording</label><input type="file" id="any-file" class="visible-file"><div id="file-drop" tabindex="0">Drop a file here or paste a copied image</div><p class="hint">If the camera or picker does not open inside another app, open this page directly in Safari or Chrome and allow camera access. On iPhone, select Camera Formats → Most Compatible if a HEIC photo cannot be read.</p></details><p id="import-status" class="hint" aria-live="polite" hidden></p><div id="import-pages" class="small-actions" hidden><button id="import-prev" aria-label="Previous imported text part">Previous</button><span id="import-page-label"></span><button id="import-next" aria-label="Next imported text part">Next</button><button id="translate-all">Translate all parts</button><button id="save-all" disabled>Save full translation (.txt)</button></div><button id="save-source" hidden>Save extracted text (.txt)</button><p class="hint">Images and documents are read on your device. Photo OCR needs its first language-pack download; Scanned PDF pages use the selected source language. The PDF reader needs its first library download. Use clear, well-lit JPEG/PNG photos, select a text document, or try the live camera. Imported text remains on your device until you explicitly opt in to online translation.</p></div>
+        <details id="import-options"><summary>More import options (Photos / Files / paste)</summary><label for="any-file">Choose an image, document or recording</label><input type="file" id="any-file" class="visible-file"><div id="file-drop" tabindex="0">Drop a file here or paste a copied image</div><p class="hint">If the camera or picker does not open inside another app, open this page directly in Safari or Chrome and allow camera access. On iPhone, select Camera Formats → Most Compatible if a HEIC photo cannot be read.</p></details><button hidden id="prioritize-photo">Cancel model preparation and read photo now</button><p id="import-status" class="hint" aria-live="polite" hidden></p><div id="import-pages" class="small-actions" hidden><button id="import-prev" aria-label="Previous imported text part">Previous</button><span id="import-page-label"></span><button id="import-next" aria-label="Next imported text part">Next</button><button id="translate-all">Translate all parts</button><button id="save-all" disabled>Save full translation (.txt)</button></div><button id="save-source" hidden>Save extracted text (.txt)</button><p class="hint">Images and documents are read on your device. Photo OCR needs its first language-pack download; Scanned PDF pages use the selected source language. The PDF reader needs its first library download. Use clear, well-lit JPEG/PNG photos, select a text document, or try the live camera. Imported text remains on your device until you explicitly opt in to online translation.</p></div>
       <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
         <div class="small-actions"><button id="speak-target">Listen</button><button id="copy">Copy</button><button id="save-output">Save TXT</button><button id="share">Share</button><button id="pin">Pin</button><button id="large">Large text</button></div></div>
     </div>
@@ -85,8 +85,8 @@
   <section class="workspace" aria-label="Pinned translations">
     <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
   </section>
-  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-10</span> · <a href="./?v=20261224-10">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
+  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-11</span> · <a href="./?v=20261224-11">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261224-10"></script>
+<script type="module" src="app.mjs?v=20261224-11"></script>
 </body></html>

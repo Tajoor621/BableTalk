@@ -1,6 +1,6 @@
 # Web camera / file and offline conversation follow-up
 
-Web release: `20261224-10`, offline shell v19. This follows the import and
+Web release: `20261224-11`, offline shell v20. This follows the import and
 dictionary release documented in [WEB_IMPORTS.md](WEB_IMPORTS.md).
 
 ## Changes
@@ -75,7 +75,7 @@ dictionary, preset conversation and text file import were also tested.
 
 ## Mixed print
 
-Select the main source language. Mixed print is enabled by default for English with Urdu, and for Urdu, Arabic, Pashto or Persian with English on web. For single-language pages or limited storage, uncheck Mixed print. Prepare photo OCR again while connected after changing languages. Mixed mode uses Tesseract's per-language CDN defaults and local model cache. Recognition runs on the device. Translation still uses the selected source and target.
+Select the main source language. Mixed print is enabled by default for English with Urdu, and for Urdu, Arabic, Pashto or Persian with English on web. For single-language pages or limited storage, uncheck Mixed print. Prepare photo OCR again while connected after changing languages. The app serves the OCR engine and English, Urdu and Pashto models from its own site. Other languages still require a CDN on first use. Recognition runs on the device. Translation still uses the selected source and target.
 
 The browser retries difficult layouts and checks line confidence and fragmented text. If a photo is flagged, inspect the editable text before tapping Translate. Continuous scanning skips unreliable frames. Android and iOS source supports mixed English with Urdu, Arabic or Pashto and checks for fragmented text. Verify on physical phones before release.
 
@@ -84,3 +84,11 @@ The browser retries difficult layouts and checks line confidence and fragmented 
 Enable **Select text area** before choosing a photo or capturing a still. Drag over the announcement, leaving logos and decorative illustrations outside the box. For white lettering on a blue or red band, select only that band and enable **Light text on a dark or colored background**. Tap **Read selection**. The selection is processed locally. Continuous scanning still uses the full frame.
 
 For Urdu Nastaliq, verify the recognized words against the poster before using a translation. A confidence check can catch some errors but cannot verify the wording. The poster test uses browser-rendered text and a contrasting URL band, not an original photograph.
+
+## Photo troubleshooting for build 20261224-11
+
+Check the build number at the top of the translator. A website running an older release needs deployment before a reload will include the changes.
+
+Photo reading and large offline model downloads share a queue to limit memory pressure on mobile devices. If a download is blocking recognition, choose **Cancel model preparation and read photo now**. Retry the download later. Preparing photo OCR or reading a photo once while online and under service worker control warms the offline cache. Browser storage eviction can require another download.
+
+A low confidence warning pauses automatic translation. Review editable text and use Translate manually. Urdu Nastaliq may still have recognition errors even with a clear image.

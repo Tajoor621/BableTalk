@@ -1,9 +1,9 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-10';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-10';
-import {translateWithPolicy} from './translation.mjs?v=20261224-10';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-10';
-import {loadDictionary} from './dictionary.mjs?v=20261224-10';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-10';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-11';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-11';
+import {translateWithPolicy} from './translation.mjs?v=20261224-11';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-11';
+import {loadDictionary} from './dictionary.mjs?v=20261224-11';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-11';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -20,7 +20,11 @@ const statusIds={main:'status',turn:'turn-status',models:'model-status'};
 function status(scope,message,error=false) {
   const node=$(statusIds[scope]);node.textContent=message;node.classList.toggle('error',error);
 }
+$('prioritize-photo').onclick=()=>{
+  if(jobs.active('main')?.waitingForPhoto)cancelScope('models');
+};
 function refreshControls(){
+  $('prioritize-photo').hidden=!(jobs.active('main')?.waitingForPhoto && jobs.active('models'));
   for(const [scope,id] of [['main','cancel-main'],['turn','cancel-turn'],['models','cancel']])$(id).hidden=!(jobs.active(scope)||capture?.scope===scope);
   const labels={dictate:'Live transcription (browser)',mic:'🎙 Record & transcribe','browser-mic':'Speak & translate (browser)','record-turn-a':'🎙 Record '+languageName($('turn-source').value||'en'),'record-turn-b':'🎙 Record '+languageName($('turn-target').value||'ur'),'browser-turn-a':'Speak '+languageName($('turn-source').value||'en')+' (browser)','browser-turn-b':'Speak '+languageName($('turn-target').value||'ur')+' (browser)'};
   for(const [id,label] of Object.entries(labels)){
@@ -199,7 +203,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-10'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-10');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-11'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-11');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -274,9 +278,10 @@ async function prepareModel(job){
     else{speechWorker.close();speechQuality='';await translationWorker.request(job,'prepare');rememberReady('translation');}
   });tell(job,'Offline translation model ready.');
 }
+const ocrRoot=new URL('./vendor/ocr-6/',import.meta.url).href;
 async function getOcr(){
   if(!tesseract)tesseract=new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+    const script=document.createElement('script');script.src=ocrRoot+'tesseract.min.js';
     const timer=setTimeout(()=>{script.remove();reject(new Error('Photo engine download timed out.'));},30000);
     script.onload=()=>{clearTimeout(timer);if(window.Tesseract?.createWorker)resolve(window.Tesseract);else {script.remove();reject(new Error('Photo engine failed to initialize. Retry while connected.'));}};script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('Photo engine download failed.'));};document.head.append(script);
   }).catch(e=>{tesseract=null;throw e;});
@@ -285,17 +290,28 @@ async function getOcr(){
 async function ocr(job,tag,file,scan){
   const lang=ocrTags[tag];if(!lang)throw new Error('Photo recognition is unavailable for '+languageName(tag)+'. Choose a supported source language.');
   const image=file?await normalizePhoto(file,job,message=>tell(job,message),$('select-region').checked?selectRegion:null):scan;
-  tell(job,'Waiting for the photo engine. Other controls remain available; cancel another model preparation if needed.');
+  job.check();
+  job.waitingForPhoto=true;
+  refreshControls();
+  tell(job,'Waiting for the photo engine. Other controls remain available.');
   return localQueue.run(job,async()=>{
+    job.waitingForPhoto=false;
+    refreshControls();
     translationWorker.close();speechWorker.close();speechQuality='';
     tell(job,'Loading '+languageName(tag)+' photo recognition. First use requires a connection.');
     const lib=await abortable(getOcr(),job.signal,35000);job.check();
     if(!lib?.createWorker)throw new Error('Photo engine could not start. Reconnect and retry.');
     const extra=$('mixed-print').checked?secondaryPack(lang):null;
     const packs=extra?[lang,extra]:[lang];
-    // Tesseract resolves each language from its own data package in mixed mode.
-    const langPath=extra?undefined:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+lang+'@1.0.0/4.0.0_best_int';
-    const creating=lib.createWorker(packs,1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0',langPath,logger:m=>tell(job,m.status+' · '+Math.round((m.progress||0)*100)+'%')});
+    const bundled=packs.every(code=>['eng','urd','pus'].includes(code));
+    const langPath=bundled?ocrRoot:extra?undefined:
+      'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+lang+'@1.0.0/4.0.0_best_int';
+    const creating=lib.createWorker(packs,1,{
+      workerPath:ocrRoot+'worker.min.js',workerBlobURL:false,
+      corePath:ocrRoot.slice(0,-1),langPath,
+      errorHandler:()=>tell(job,'Photo engine error. Retry with a smaller photo or check the language download.',true),
+      logger:m=>tell(job,m.status+' · '+Math.round((m.progress||0)*100)+'%')
+    });
     let engine;
     const terminate=e=>abortable(e.terminate(),null,5000,'Photo engine cleanup timed out.').catch(()=>{});
     try{
@@ -667,7 +683,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-10').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-11').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
@@ -678,7 +694,7 @@ window.addEventListener('online',network);window.addEventListener('offline',netw
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-10',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-11',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
 
 const pad=$('pad'),ink=pad.getContext('2d');
 let pen=null,marked=false;
