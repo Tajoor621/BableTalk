@@ -1,6 +1,6 @@
 # Web camera / file and offline conversation follow-up
 
-Web release: `20261224-12`, offline shell v22. This follows the import and
+Web release: `20261224-12`, offline shell v23. This follows the import and
 dictionary release documented in [WEB_IMPORTS.md](WEB_IMPORTS.md).
 
 ## Changes

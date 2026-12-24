@@ -79,7 +79,7 @@ test('release-versioned app, imports, manifest and cache keys agree',()=>{
   const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
   const version=html.match(/app\.mjs\?v=([^"]+)/)[1];
   for(const path of ['web/app.mjs','web/languages.mjs','web/translation.mjs','web/operations.mjs','web/model-worker.mjs','web/speech-worker.mjs','web/styles.css','src/translate/phrases.json'])assert.ok(shell.includes(path+'?v='+version),path);
-  for(const path of ['languages.mjs','translation.mjs','operations.mjs','model-worker.mjs','speech-worker.mjs','sw.js'])assert.ok(app.includes(path+'?v='+version),path);
+  for(const path of ['languages.mjs','translation.mjs','operations.mjs','model-worker.mjs','speech-worker.mjs'])assert.ok(app.includes(path+'?v='+version),path);
   assert.ok(JSON.parse(readFileSync(new URL('../site.webmanifest',import.meta.url),'utf8')).start_url.endsWith('?v='+version));
 });
 
@@ -336,6 +336,7 @@ test('mixed OCR and fragmented text safeguards',()=>{
 test('both entry points declare an unambiguous project manifest without base tag resolution',()=>{
   for(const file of ['../index.html','index.html']){
     const html=readFileSync(new URL(file,import.meta.url),'utf8');
+    assert.ok(html.includes("navigator.serviceWorker.register('/BableTalk/sw.js'"));
     assert.match(html,/rel="manifest" href="\/BableTalk\/site\.webmanifest\?v=/);
   }
 });

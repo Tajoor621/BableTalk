@@ -205,6 +205,13 @@
           "type": "image/png",
           "purpose": "any"
         }
+      ],
+      "screenshots": [
+        {
+          "src": "/BableTalk/assets/widget.png",
+          "sizes": "720x366",
+          "label": "BableTalk travel phrase in English and Urdu"
+        }
       ]
     }
   ]

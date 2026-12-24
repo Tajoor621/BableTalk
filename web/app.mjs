@@ -694,7 +694,7 @@ window.addEventListener('online',network);window.addEventListener('offline',netw
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-12',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});window.bableRegistration?.then(result=>{if(result.error)status('models','Offline shell setup failed: '+result.error.message,true);});}
 
 const pad=$('pad'),ink=pad.getContext('2d');
 let pen=null,marked=false;

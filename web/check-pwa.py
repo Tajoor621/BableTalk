@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             page.evaluate("""() => document.querySelector('.editors').scrollIntoView({block:'center',behavior:'instant'})""")
             page.evaluate('document.activeElement.blur()')
             page.screenshot(path=str(root/entry['src'].removeprefix('/BableTalk/')))
-    for asset in manifest['icons']+manifest['screenshots']:
+    for asset in manifest['icons']+manifest['screenshots']+manifest['widgets'][0]['screenshots']:
         body=(root/asset['src'].removeprefix('/BableTalk/')).read_bytes()
         assert body.startswith(b'\x89PNG') and '%dx%d'%struct.unpack('>II',body[16:24])==asset['sizes']
     page.goto(base+'web/#new-note')

@@ -11,6 +11,12 @@
 <link rel="apple-touch-icon" href="/BableTalk/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/BableTalk/web/styles.css?v=20261224-12">
 <title>BableTalk · Translate</title>
+<script>
+if ('serviceWorker' in navigator) {
+  window.bableRegistration = navigator.serviceWorker.register('/BableTalk/sw.js', {updateViaCache:'none'})
+    .catch(error => ({error}));
+}
+</script>
 </head>
 <body>
 <header class="top"><a href="./" class="brand"><img src="../assets/icon-192.png" alt="" width="40" height="40"> BableTalk</a><div class="top-actions"><span id="network" class="connection" role="status"></span><button id="install" hidden>Install</button><a href="../about.html#build">Native app</a></div></header>
