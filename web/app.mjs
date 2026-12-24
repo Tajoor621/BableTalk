@@ -1,9 +1,9 @@
-import {secondaryPack,readPage} from './ocr.mjs?v=20261224-9';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-9';
-import {translateWithPolicy} from './translation.mjs?v=20261224-9';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-9';
-import {loadDictionary} from './dictionary.mjs?v=20261224-9';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-9';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-10';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-10';
+import {translateWithPolicy} from './translation.mjs?v=20261224-10';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-10';
+import {loadDictionary} from './dictionary.mjs?v=20261224-10';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-10';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -199,7 +199,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-9'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-9');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-10'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-10');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -284,7 +284,7 @@ async function getOcr(){
 }
 async function ocr(job,tag,file,scan){
   const lang=ocrTags[tag];if(!lang)throw new Error('Photo recognition is unavailable for '+languageName(tag)+'. Choose a supported source language.');
-  const image=file?await normalizePhoto(file,job,message=>tell(job,message)):scan;
+  const image=file?await normalizePhoto(file,job,message=>tell(job,message),$('select-region').checked?selectRegion:null):scan;
   tell(job,'Waiting for the photo engine. Other controls remain available; cancel another model preparation if needed.');
   return localQueue.run(job,async()=>{
     translationWorker.close();speechWorker.close();speechQuality='';
@@ -667,7 +667,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-9').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-10').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
@@ -678,7 +678,7 @@ window.addEventListener('online',network);window.addEventListener('offline',netw
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-9',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});navigator.serviceWorker.register('../sw.js?v=20261224-10',{updateViaCache:'none'}).catch(e=>status('models','Offline shell setup failed: '+e.message,true));}
 
 const pad=$('pad'),ink=pad.getContext('2d');
 let pen=null,marked=false;

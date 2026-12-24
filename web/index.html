@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="../site.webmanifest?v=20261224-9">
+<link rel="manifest" href="../site.webmanifest?v=20261224-10">
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=20261224-9">
+<link rel="stylesheet" href="styles.css?v=20261224-10">
 <title>BableTalk · Translate</title>
 </head>
 <body>
@@ -28,6 +28,12 @@
     <p class="hint" id="quick-mode"><strong>Quick translation:</strong> tap Translate for a preset or prepared local model. Allow MyMemory explicitly if you want online translation.</p><p class="hint" id="support" aria-live="polite"></p><div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
         <div class="small-actions"><button id="speak-source">Listen</button><button id="mic" class="record">🎙 Record &amp; transcribe</button><button id="dictate">Live transcription (browser)</button><button id="browser-mic">Speak &amp; translate (browser)</button><label class="button file-button"><span>Audio file</span><input type="file" id="recording" aria-label="Import audio file" accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.ogg,.webm"></label><label class="button file-button"><span>Camera picker</span><input type="file" id="camera" aria-label="Take photo with camera" accept="image/*" capture="environment"></label><button id="live-camera">Open live camera</button><label class="button file-button"><span>Photo</span><input type="file" id="photo" aria-label="Choose photo" accept="image/*,.heic,.heif,.jpg,.jpeg,.png,.webp"></label><label class="button file-button"><span>Document</span><input type="file" id="document" aria-label="Import document" accept=".txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.pdf,.docx,text/*,application/json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button id="clear">Clear</button></div><div id="camera-panel" hidden><video id="camera-video" playsinline muted autoplay aria-label="Live camera preview"></video><output id="scan-result" dir="auto" aria-live="polite"></output><div class="small-actions"><button id="camera-capture" class="primary" disabled>Capture &amp; read text</button><button id="scan-loop" disabled>Scan continuously</button><button id="camera-close">Close camera</button></div></div>
+        <label class="hint"><input type="checkbox" id="select-region"> Select text area before reading a photo or camera capture</label>
+        <dialog id="region-picker" aria-label="Select text area">
+          <small></small><canvas aria-label="Drag to select text"></canvas>
+          <label><input type="checkbox"> Light text on a dark or colored background</label>
+          <div class="small-actions"><button class="primary">Read selection</button><button data-close>Cancel</button></div>
+        </dialog>
         <label class="hint"><input type="checkbox" id="mixed-print" checked> Mixed print · English with Urdu, or add English to Urdu, Pashto, Arabic or Persian. Choose the main language above.</label>
         <label class="hint"><input type="checkbox" id="photo-online" autocomplete="off"> Allow MyMemory to translate extracted photo and handwriting text online. Continuous scanning stays offline.</label>
         <details id="ink"><summary>Handwriting · print letters clearly</summary>
@@ -79,8 +85,8 @@
   <section class="workspace" aria-label="Pinned translations">
     <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
   </section>
-  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-9</span> · <a href="./?v=20261224-9">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
+  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261224-10</span> · <a href="./?v=20261224-10">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="app.mjs?v=20261224-9"></script>
+<script type="module" src="app.mjs?v=20261224-10"></script>
 </body></html>

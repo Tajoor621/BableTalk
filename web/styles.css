@@ -49,3 +49,7 @@ label.file-button:focus-within{outline:3px solid #6bcbbd;outline-offset:2px}
 #pad{display:block;width:100%;height:auto;background:white;touch-action:none;border-radius:12px;margin:12px 0}
 #partner:not([hidden]){display:block;transform:rotate(180deg);font-size:1.65rem;line-height:1.4;padding:1rem;overflow-wrap:anywhere}
 #scan-result:not(:empty){display:block;padding:.75rem;font-size:1.35rem;overflow-wrap:anywhere}
+#region-picker{background:#102538;color:white;border:1px solid #63788a;border-radius:16px;max-width:94vw;padding:14px}
+#region-picker::backdrop{background:#000b}
+#region-picker canvas{display:block;max-width:82vw;max-height:58vh;width:auto;height:auto;margin:12px auto;touch-action:none;cursor:crosshair}
+#region-picker small{display:block}

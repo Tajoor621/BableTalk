@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20261224-9';
+import {abortable} from './operations.mjs?v=20261224-10';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;
@@ -156,7 +156,7 @@ export function scaledPhotoDimensions(width,height){
   const scale=Math.min(1,3000/Math.max(width,height),Math.sqrt(8_000_000/(width*height)));
   return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
-export async function normalizePhoto(file,job,progress=()=>{}){
+export async function normalizePhoto(file,job,progress=()=>{},select=null){
   validatePhoto(file);progress('Opening and correcting photo orientation…');
   let bitmap,url,image;
   try{
@@ -176,6 +176,7 @@ export async function normalizePhoto(file,job,progress=()=>{}){
     const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Photo processing is unavailable in this browser.');
     ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap||image,0,0,width,height);
+    if(select)return await select(canvas,job.signal);
     const blob=await abortable(new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Could not prepare image for OCR.')),'image/png')),job.signal,12000,'Photo conversion timed out.');
     canvas.width=canvas.height=1;return blob;
   }finally{bitmap?.close();if(url)URL.revokeObjectURL(url);}

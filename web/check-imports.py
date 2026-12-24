@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-9')
+    expect(page.locator('#build-version')).to_have_text('20261224-10')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -247,6 +247,40 @@ with sync_playwright() as pw:
     result=page.locator('#input').input_value()
     print('Mixed print:',repr(result),flush=True)
     assert 'Ministry' in result and 'پانی' in result and 'portal-attestation.mofa.gov.pk/login' in result,result
+    poster=page.evaluate("""()=>{
+      const c=document.createElement('canvas');c.width=1024;c.height=900;
+      const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);
+      x.fillStyle='#154956';x.font='48px "Noto Nastaliq Urdu"';x.textAlign='center';
+      x.fillText('لمبی قطاروں میں کھڑے ہو کر سارا دن',512,170);
+      x.fillStyle='#bd2534';x.fillText('ضائع کرنا کسے پسند ہے؟',512,300);
+      x.fillStyle='#30398a';x.fillRect(40,400,944,120);
+      x.fillStyle='white';x.font='36px sans-serif';
+      x.fillText('https://portal-attestation.mofa.gov.pk/login',512,474);
+      x.fillStyle='black';x.fillText('Unrelated text',512,800);
+      return c.toDataURL().split(',')[1];
+    }""")
+    page.locator('#select-region').check()
+    for y1,y2,light in [(0.04,0.41,False),(0.46,0.56,True)]:
+        upload(page,'camera','poster.png','image/png',base64.b64decode(poster))
+        canvas=page.locator('#region-picker canvas')
+        expect(canvas).to_be_visible()
+        rect=canvas.bounding_box()
+        page.mouse.move(rect['x']+rect['width']*.055,rect['y']+rect['height']*y1)
+        page.mouse.down()
+        page.mouse.move(rect['x']+rect['width']*.945,rect['y']+rect['height']*y2,steps=8)
+        page.mouse.up()
+        if light: page.locator('#region-picker input').check()
+        page.locator('#region-picker .primary').click()
+        expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=90000)
+        text=page.locator('#input').input_value()
+        print('Poster selection:',repr(text),flush=True)
+        assert 'Unrelated' not in text
+        if not light:
+            assert 'قطاروں' in text,text
+            expect(page.locator('#status')).to_contain_text('low confidence')
+            expect(page.locator('#output')).to_have_value('')
+        if light: assert text=='https://portal-attestation.mofa.gov.pk/login',text
+    page.locator('#select-region').uncheck()
     # OCR with the actual priority language packs, not simulated translations.
     for tag,text in [('ur','پانی'),('ps','اوبه')]:
         page.locator('#source').select_option(tag)
