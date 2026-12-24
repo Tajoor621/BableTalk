@@ -2,7 +2,7 @@
   "name": "BableTalk",
   "short_name": "BableTalk",
   "description": "On-device text, voice, photo and face-to-face translation.",
-  "start_url": "/BableTalk/web/?v=20261224-12",
+  "start_url": "/BableTalk/web/?v=20261224-13",
   "scope": "/BableTalk/",
   "display": "standalone",
   "background_color": "#f3f6f8",

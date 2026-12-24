@@ -1,9 +1,9 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-12';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-12';
-import {translateWithPolicy} from './translation.mjs?v=20261224-12';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-12';
-import {loadDictionary} from './dictionary.mjs?v=20261224-12';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-12';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-13';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-13';
+import {translateWithPolicy} from './translation.mjs?v=20261224-13';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-13';
+import {loadDictionary} from './dictionary.mjs?v=20261224-13';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-13';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
@@ -16,7 +16,8 @@ let phrases=[],turns=[],lastRecord=null,lastTurnRecord=null,capture=null,nextId=
 let liveCamera=null;
 let phraseLimit=24,dictionary=null,dictionaryError='',importedParts=[],importedIndex=0,importedName='';
 const ASR_LIMIT=60,storageKey='BableTalk:pins:v1';
-const statusIds={main:'status',turn:'turn-status',models:'model-status'};
+const statusIds={main:'status',turn:'turn-status',models:'model-status',dictionary:'dictionary-status'};
+const DICTIONARY_LANGS=['en','ur','ps','fa','ar'];
 function status(scope,message,error=false) {
   const node=$(statusIds[scope]);node.textContent=message;node.classList.toggle('error',error);
 }
@@ -144,7 +145,7 @@ function renderPhrases(){
 function renderDictionary(){
   const parent=$('dictionary-results');parent.replaceChildren();
   const text=$('dictionary-search').value.trim(),{a,b}=pair('main');
-  if(!['en','ur','ps'].includes(a)||!['en','ur','ps'].includes(b)||a===b){$('dictionary-status').textContent='Choose English, Urdu or Pashto in two different translator languages.';return;}
+  if(!DICTIONARY_LANGS.includes(a)||!DICTIONARY_LANGS.includes(b)||a===b){$('dictionary-status').textContent='Choose two different languages from English, Urdu, Pashto, Persian or Arabic for the dictionary.';return;}
   if(!dictionary){$('dictionary-status').textContent=dictionaryError||'Loading offline dictionaries…';return;}
   if(!text){$('dictionary-status').textContent='Search a word or short expression in '+languageName(a)+'.';return;}
   const results=dictionary.find(text,a,b);
@@ -155,8 +156,14 @@ function renderDictionary(){
     const translated=document.createElement('strong');translated.dir='auto';translated.className='translation';translated.textContent=row.translation;
     const detail=document.createElement('small');detail.dir='auto';detail.textContent=row.pos+' · '+row.definition+(row.pivot?' · possible match via English':'');
     const link=document.createElement('a');link.href='https://en.wiktionary.org/wiki/'+encodeURIComponent(row.word)+'#'+languageName(row.lang);link.textContent='Source entry';link.target='_blank';link.rel='noopener';
+    if([a,b].some(code=>code==='fa'||code==='ar')){
+      link.href='./dictionaries/ATTRIBUTION.html';
+      link.textContent='BableTalk draft · sources';
+    }
     const apply=document.createElement('button');apply.textContent='Use this meaning';apply.onclick=()=>{jobs.cancel('main');newInput(row.original);output.value=row.translation;status('main','Dictionary meaning selected · not a full-sentence translation. Review context.');};
-    entry.append(original,translated,detail,link,apply);parent.append(entry);
+    const listenSource=document.createElement('button');listenSource.textContent='Listen '+languageName(a);listenSource.setAttribute('aria-label','Listen to '+languageName(a)+': '+row.original);listenSource.onclick=()=>speak(row.original,a,a,'dictionary');
+    const listenTarget=document.createElement('button');listenTarget.textContent='Listen '+languageName(b);listenTarget.setAttribute('aria-label','Listen to '+languageName(b)+': '+row.translation);listenTarget.onclick=()=>speak(row.translation,b,b,'dictionary');
+    entry.append(original,translated,detail,link,listenSource,listenTarget,apply);parent.append(entry);
   }
 }
 function currentRow(){if(!input.value.trim()||!output.value.trim())throw new Error('Complete a translation first.');return {source:source.value,target:target.value,input:input.value,output:output.value};}
@@ -203,7 +210,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-12'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-12');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-13'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-13');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -252,7 +259,7 @@ function translateMain(mode='auto'){
   closeCamera();
   if(capture?.scope==='main')stopCapture(true);
   const text=input.value,{a,b}=pair('main');
-  return run('main',async job=>{clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&['en','ur','ps'].includes(a)&&['en','ur','ps'].includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
+  return run('main',async job=>{clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
       const meanings=dictionary?.find(text,a,b,12,true)||[];
     if(meanings.length){
       $('dictionary-search').value=text;renderDictionary();
@@ -683,7 +690,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-12').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261224-13').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();

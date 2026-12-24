@@ -1,4 +1,4 @@
-import {normalizeLookup} from './languages.mjs?v=20261224-12';
+import {normalizeLookup} from './languages.mjs?v=20261224-13';
 
 // A dictionary is a lookup aid, not an engine that guesses sentence grammar.
 export class OfflineDictionary {
@@ -61,8 +61,12 @@ export async function loadDictionary(fetcher=fetch){
     return response.json();
   };
   const manifest=await get('manifest.json');
+  // Core Persian and Arabic packs are listed in a separate manifest, so rebuilding the Kaikki
+  // packs never removes them. Overlapping language codes are rejected rather than merged silently.
+  const core=await get('core-manifest.json');
+  for(const lang of Object.keys(core))if(lang in manifest)throw new Error('Dictionary manifests overlap for '+lang+'.');
   const packs={};
-  await Promise.all(Object.entries(manifest).map(async([lang,pack])=>{
+  await Promise.all(Object.entries({...manifest,...core}).map(async([lang,pack])=>{
     const rows=(await Promise.all(pack.files.map(get))).flat();
     if(rows.length!==pack.entries)throw new Error('Dictionary pack is incomplete. Reload while connected.');
     packs[lang]=rows;

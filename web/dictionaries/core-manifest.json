@@ -1,0 +1,22 @@
+{
+  "fa": {
+    "source": "scripts/core-lexicon.tsv",
+    "sourceSha256": "9d98e33c407dfc8c8eb2ffa417822bab1176663795aca5e91bbb9165cc4c44c8",
+    "license": "BableTalk-authored draft; owner licence decision pending",
+    "status": "draft",
+    "entries": 133,
+    "files": [
+      "core-fa-01.json"
+    ]
+  },
+  "ar": {
+    "source": "scripts/core-lexicon.tsv",
+    "sourceSha256": "9d98e33c407dfc8c8eb2ffa417822bab1176663795aca5e91bbb9165cc4c44c8",
+    "license": "BableTalk-authored draft; owner licence decision pending",
+    "status": "draft",
+    "entries": 135,
+    "files": [
+      "core-ar-01.json"
+    ]
+  }
+}

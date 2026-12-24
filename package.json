@@ -16,7 +16,10 @@
     "language:check": "node scripts/language-review.mjs check",
     "language:release-check": "node scripts/language-review.mjs check --release",
     "language:export": "node scripts/language-review.mjs export",
-    "test:language": "node --test scripts/language-review.test.mjs"
+    "test:language": "node --test scripts/language-review.test.mjs",
+    "dictionary:core-build": "node scripts/build-core-dictionary.mjs",
+    "dictionary:core-check": "node scripts/build-core-dictionary.mjs --check",
+    "test:core-dictionary": "node --test scripts/core-dictionary.test.mjs"
   },
   "dependencies": {
     "@fugood/react-native-audio-pcm-stream": "1.1.4",
