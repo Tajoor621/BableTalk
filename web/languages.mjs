@@ -23,6 +23,10 @@ export function normalizeLookup(value) {
     .replace(/[’‘]/gu,"'").replace(/[،,;؛:]+/gu,' ').replace(/[.!?。？！؟۔]+$/gu,'')
     .replace(/\s+/gu,' ').trim().toLowerCase();
 }
+export function phraseNormalize(value,source){
+  const text=normalizeLookup(value);
+  return source==='zh'?text.replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu,''):text;
+}
 const phraseIndexes=new WeakMap();
 function phraseIndex(rows,source,target){
   let indexes=phraseIndexes.get(rows);
@@ -36,7 +40,7 @@ function phraseIndex(rows,source,target){
     // Curated spelling, colloquial and Roman-script variants map to the
     // canonical target; a collision remains ambiguous instead of guessing.
     for(const variant of [original,...(row.aliases?.[phraseKeys[source]]||[])]){
-      const from=normalizeLookup(variant);if(!from)continue;
+      const from=phraseNormalize(variant,source);if(!from)continue;
       if(index.has(from)&&normalizeLookup(index.get(from))!==normalizeLookup(to))index.set(from,null);
       else if(!index.has(from))index.set(from,to);
     }
@@ -50,12 +54,12 @@ export function matchPhrase(rows,text,source,target) {
     const lines=text.trim().split('\n').map(line=>line.trim()?matchPhrase(rows,line,source,target):'');
     return lines.includes(null)?null:lines.join('\n');
   }
-  const exact=index.get(normalizeLookup(text));if(exact)return exact;
+  const exact=index.get(phraseNormalize(text,source));if(exact)return exact;
   // Translate a conversation of known sentences only if every complete sentence
   // matches. Never stitch individual dictionary words into invented grammar.
-  const parts=text.trim().split(/(?<=[.!?。？！؟۔])\s+|\n+/u).filter(p=>p.trim());
+  const parts=text.trim().split(/(?<=[.!?。？！؟۔])\s+|(?<=[。？！])(?=\p{Script=Han})|\n+/u).filter(p=>p.trim());
   if(parts.length<2)return null;
-  const translated=parts.map(part=>index.get(normalizeLookup(part)));
+  const translated=parts.map(part=>index.get(phraseNormalize(part,source)));
   return translated.every(Boolean)?translated.join(' '):null;
 }
 export function textChunks(text, max = 240) {
@@ -82,6 +86,7 @@ export const regionalSpeech = {
   ur:[['ur-PK','Pakistan Urdu'],['ur-IN','Indian Urdu']],
   ar:[['ar-SA','Saudi / Gulf Arabic'],['ar-AE','UAE Arabic'],['ar-EG','Egyptian Arabic'],['ar-IQ','Iraqi Arabic'],['ar-LB','Levantine Arabic'],['ar-MA','Moroccan Arabic'],['ar-DZ','Algerian Arabic'],['ar-TN','Tunisian Arabic']],
   fa:[['fa-IR','Iranian Persian'],['fa-AF','Afghan Persian / Dari']],
+  zh:[['zh-CN','Mandarin (mainland China)'],['zh-TW','Mandarin (Taiwan)']],
   en:[['en-US','US English'],['en-GB','UK English'],['en-AU','Australian English'],['en-IN','Indian English'],['en-PK','Pakistani English'],['en-ZA','South African English']]
 };
 export function speechLocales(tag) { return regionalSpeech[tag] || [[tag,languageName(tag)]]; }

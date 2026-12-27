@@ -99,7 +99,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20261224-13')
+    expect(page.locator('#build-version')).to_have_text('20261227-1')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -211,12 +211,18 @@ with sync_playwright() as pw:
       const frame=document.createElement('canvas'); frame.width=900;frame.height=220;
       const ctx=frame.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,900,220);
       ctx.fillStyle='black';ctx.font='80px Arial';ctx.fillText('Good morning',40,140);
-      window.feed=setInterval(()=>ctx.fillText('Good morning',40,140),250);
+      window.frameText='An unlisted example';window.feed=setInterval(()=>{ctx.fillStyle='white';ctx.fillRect(0,0,900,220);ctx.fillStyle='black';ctx.fillText(window.frameText,40,140);},250);
       navigator.mediaDevices.getUserMedia=async()=>frame.captureStream(4);
     }""")
     page.locator('#live-camera').click()
     page.locator('#scan-loop').click()
+    expect(page.locator('#scan-result')).to_contain_text('An unlisted example',timeout=120000)
+    expect(page.locator('#status')).to_contain_text('continuing to scan')
+    page.evaluate("window.frameText='Good morning'")
     expect(page.locator('#scan-result')).to_have_text('سهار مو پخیر',timeout=120000)
+    page.locator('#scan-stop').click()
+    expect(page.locator('#camera-capture')).to_be_enabled(timeout=10000)
+    expect(page.locator('#camera-panel')).to_be_visible()
     page.locator('#camera-close').click()
     expect(page.locator('#camera-panel')).to_be_hidden()
     page.evaluate("()=>{clearInterval(window.feed);navigator.mediaDevices.getUserMedia=window.realGUM;}")

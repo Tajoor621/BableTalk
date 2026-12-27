@@ -224,7 +224,7 @@ import {deflateRawSync} from 'node:zlib';
 test('340 trilingual presets and complete known sentences work bidirectionally without a model',()=>{
   const trio=phrases.filter(p=>p.eng&&p.urd&&p.pus);
   assert.equal(trio.length,340);
-  assert.equal(phrases.reduce((n,row)=>n+Object.values(row.aliases||{}).flat().length,0),93);
+  assert.equal(phrases.reduce((n,row)=>n+Object.values(row.aliases||{}).flat().length,0),123);
   for(const row of trio)for(const [from,fromKey] of [['en','eng'],['ur','urd'],['ps','pus']])
     for(const [to,toKey] of [['en','eng'],['ur','urd'],['ps','pus']])
       if(from!==to)assert.equal(matchPhrase(phrases,row[fromKey],from,to),row[toKey],row.eng+' '+from+'→'+to);
@@ -339,4 +339,35 @@ test('both entry points declare an unambiguous project manifest without base tag
     assert.ok(html.includes("navigator.serviceWorker.register('/BableTalk/sw.js'"));
     assert.match(html,/rel="manifest" href="\/BableTalk\/site\.webmanifest\?v=/);
   }
+});
+
+import {inkLines,prepareLine,decodeCTC,CHINESE_ASSET} from './chinese-ocr.mjs';
+test('Chinese handwriting assets, CTC repeat handling, bounded preprocessing and offline shell',()=>{
+  const dict=JSON.parse(readFileSync(new URL('chinese-characters.json',import.meta.url),'utf8'));
+  assert.equal(dict.length,18383);
+  assert.ok(dict.includes('你')&&dict.includes('好')&&dict.includes('國'));
+  assert.equal(CHINESE_ASSET.bytes,16534782);
+  const img={width:64,height:64,data:new Uint8ClampedArray(64*64*4).fill(255)};
+  assert.deepEqual(inkLines(img).lines,[]);
+  for(let y=20;y<44;y++)for(let x=14;x<50;x++)img.data.fill(0,(y*64+x)*4,(y*64+x)*4+3);
+  const {lines,invert}=inkLines(img);assert.equal(lines.length,1);assert.equal(invert,false);
+  const prepared=prepareLine(img,lines[0]);assert.deepEqual(prepared.dims,[1,3,48,320]);
+  assert.ok(prepared.values.every(v=>v>=-1&&v<=1));
+  assert.deepEqual(decodeCTC(new Float32Array([0,1,0,0,1,0,1,0,0,0,0,1]),[1,4,3],['你','好']),{text:'你好',confidence:1});
+  const shell=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  for(const file of ['chinese-ocr.mjs','chinese-worker.mjs','chinese-characters.json'])assert.match(shell,new RegExp('web/'+file.replace('.','\\.')+'\\?v='));
+});
+test('expanded offline Chinese phrases work with English, Urdu and Pashto, including Chinese punctuation',()=>{
+  const rows=phrases.filter(row=>row.cmn);
+  assert.equal(rows.length,240);
+  for(const row of rows.filter(row=>row.eng&&row.urd&&row.pus)){
+    for(const [tag,key] of [['en','eng'],['ur','urd'],['ps','pus']]){
+      assert.equal(matchPhrase(phrases,row.cmn,'zh',tag),row[key],row.cmn);
+      assert.equal(matchPhrase(phrases,row[key],tag,'zh'),row.cmn,row[key]);
+    }
+  }
+  assert.equal(matchPhrase(phrases,'你 好！','zh','en'),'Hello');
+  assert.equal(matchPhrase(phrases,'謝謝！','zh','en'),'Thank you');
+  assert.equal(matchPhrase(phrases,'你好。谢谢！','zh','en'),'Hello Thank you');
+  assert.equal(matchPhrase(phrases,'无法确定的随机文本','zh','en'),null);
 });

@@ -64,3 +64,11 @@ label.file-button:focus-within{outline:3px solid #6bcbbd;outline-offset:2px}
   .workspace-nav,.top-actions,.top{flex-wrap:wrap}
   .small-actions>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 }
+
+.image-controls label{flex:1;min-width:150px}
+.image-controls select,#chinese-options select{display:block;width:100%;margin-top:4px}
+#chinese-options{margin:.75rem 0;border:1px solid var(--line);border-radius:10px;padding:.6rem}
+#chinese-options button{margin-top:.5rem}
+#turn-direction-a[aria-pressed=true],#turn-direction-b[aria-pressed=true]{background:#176e62;color:white}
+#phrases .entry .small-actions{margin-top:.35rem}
+#phrasebook-workspace .langbar{margin:.5rem 0}

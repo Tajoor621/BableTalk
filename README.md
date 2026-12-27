@@ -180,7 +180,7 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   **Allow online translation by MyMemory** to opt in. Submitted text is sent to
   MyMemory when opted in and connected (unless a preset matches); the choice
   resets on reload. **Translate offline** never sends submitted text to MyMemory.
-  Automatic voice translation is off by default and its mode defaults to offline.
+  Automatic voice translation is on by default and its mode defaults to offline; online consent is off.
   Select **M2M100 multilingual model** and **Prepare offline model** to load
   the pinned, quantized M2M100 model
   using Transformers.js and ONNX/WASM. It supports 100 languages, including
@@ -190,12 +190,21 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   Browser storage may be cleared or evicted; offline inference is not
   guaranteed just because the app shell is installed.
 - **Camera / Photo** offers a live local camera preview and the system file picker; decodable images are
-  orientation-corrected and resized locally before Tesseract.js OCR.
+  orientation-corrected and resized locally before OCR. Choose the image language near the picker.
+  Printed Chinese has separate Simplified and Traditional Tesseract packs;
+  Chinese handwriting uses the pinned PaddleOCR PP-OCRv5 recognition model
+  on clear horizontal lines (16.5 MB model plus runtime, prepared once online).
+  See [Chinese handwriting](docs/CHINESE_HANDWRITING.md). The same recognizer is used
+  for handwriting photos and drawn characters. Low-confidence text is editable
+  and is not automatically translated. Photo translation has its own unchecked
+  MyMemory consent, including when retrying extracted text.
   Prepare the selected source language pack online first. If an iPhone
   HEIC image will not decode, select a JPEG/PNG or set Camera Formats
   to Most Compatible. If an embedded browser blocks camera or file access,
   open the app in Safari or Chrome. Live preview closes on capture, cancellation
-  and backgrounding. Imported text remains editable.
+  and backgrounding. Continuous scanning reuses its OCR worker, keeps reading
+  if offline translation is unavailable, and can stop without closing the preview.
+  Imported text remains editable.
 - **Document** imports UTF-8/UTF-16 text, CSV, Markdown, JSON, subtitles,
   selectable-text PDF (PDF.js 4.10.38, Apache-2.0; first-use library
   download) and DOCX (main document text). Scanned PDFs need Photo OCR;
@@ -206,8 +215,10 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   Text, photos, PDFs and DOCX are read locally; only explicitly opted-in
   translation sends submitted text to MyMemory.
 - **Offline phrases & words:** 340 first-party English–Urdu–Pashto phrase/
-  vocabulary entries and the original Arabic, Persian, Hindi, Chinese and
-  Spanish presets. Exact or punctuation-normalized complete sentences can
+  vocabulary entries, 240 Chinese entries mapped to those languages, and the
+  original Arabic, Persian, Hindi and Spanish presets. Browse with independent
+  language selectors, search in either language or English, and add phrases
+  directly to a face-to-face conversation. Exact or punctuation-normalized complete sentences can
   be translated together if every sentence matches. The offline lookup
   packs contain 1,350 Pashto and 7,286 Urdu headword/POS entries adapted
   from English Wiktionary via Kaikki.org (CC BY-SA 4.0). Search in either
@@ -216,8 +227,9 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   When a full translation is unavailable for an exact dictionary headword,
   the translator shows possible word meanings, explicitly labelled.
   The additional 118 everyday entries cover questions, replies, errands, travel,
-  shopping and work. The web translator also recognizes 93 curated common
-  source-language variants (including a limited set of Roman Urdu spellings).
+  shopping and work. The web translator also recognizes 123 curated common
+  source-language variants (the original 93 plus 30 Traditional Chinese forms).
+  The new Chinese phrases are drafts pending human linguistic review.
   Unprepared translation jobs do not wait behind a model
   download before offering dictionary lookup.
   Dictionaries are not a free-form grammar engine; review meaning, dialect
@@ -225,8 +237,8 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
 - **Record & transcribe** and audio-file import use pinned local Whisper Tiny
   (smaller) or Base (higher accuracy) for up to 60 seconds; initial model
   preparation needs a connection. Stopping a recording starts transcription.
-  Automatic translation of recognized text is off by default, with offline
-  voice mode selected. To send recognized text to MyMemory, enable automatic
+  Automatic translation of recognized text is on by default, with offline
+  voice mode selected and all online consents off. To send recognized text to MyMemory, enable automatic
   voice translation, choose online voice mode and allow MyMemory.
   The button **Speak & translate (browser)** (or the corresponding
   conversation button) is the explicit gate for browser-managed recognition,
@@ -236,6 +248,11 @@ phrasebook and dictionary, and same-device turn-by-turn conversation and export.
   otherwise use local Whisper for local speech. Offline playback requires
   a matching installed local voice. Native BableTalk is preferable for
   recordings, screen audio and existing speech language support on mobile.
+- **Face to face:** choose independent languages for A and B, record or type
+  either speaker, and use the selected speaker direction when reviewing a transcript.
+  Retry uses the original recording language and pair; a separate retry button uses the currently selected languages. Exact offline dictionary
+  matches can be selected explicitly as possible word meanings, not sentence
+  translations. Conversation MyMemory permission stays separate.
 - The offline shell, phrasebook, dictionary and pins need no neural model. Pins are
   stored in browser local storage and can be removed. Conversation turns
   are in memory until exported. Do not store sensitive material on a shared
@@ -529,7 +546,7 @@ This repository does not include a licence file. Publishing the source does
 not, by itself, grant a licence to reuse it. Bundled and downloaded models
 keep the terms named in the lock files and in the sections above.
 
-## Installed web app · 20261224-13
+## Installed web app · 20261227-1
 
 Install from https://tajoor621.github.io/BableTalk/ over HTTPS. The root and web entry points serve the same translator. The web app includes local OCR assets for English, Urdu and Pashto. Read one photo while connected before testing offline. Complex Nastaliq lettering needs human review.
 

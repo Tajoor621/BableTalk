@@ -4,9 +4,9 @@ export function secondaryPack(lang) {
   return ['urd','pus','ara','fas'].includes(lang) ? 'eng' : null;
 }
 export function assess(data) {
-  const text=(data.text||'').replace(/[\u200e\u200f]/g,'').trim();
-  const weak=data.blocks?.some(block=>block.paragraphs.some(p=>
-    p.lines.some(line=>{
+  const text=(data.text||'').replace(/[\u200e\u200f]/g,'').replace(/(?<=\p{Script=Han})[ \t]+(?=\p{Script=Han})/gu,'').trim();
+  const weak=data.blocks?.some(block=>(block.paragraphs||[]).some(p=>
+    (p.lines||[]).some(line=>{
       if(!line.text.trim())return false;
       if(line.confidence<40)return true;
       // Connected Nastaliq can yield plausible but incorrect individual words.
@@ -21,7 +21,7 @@ export function assess(data) {
   const broken=lines.filter(line=>{
     const tokens=line.trim().split(/\s+/);
     return !/[\p{L}\p{N}]/u.test(line) ||
-      (tokens.length>=4 && tokens.filter(t=>t.length===1).length>tokens.length/2);
+      (!/\p{Script=Han}/u.test(line) && tokens.length>=4 && tokens.filter(t=>t.length===1).length>tokens.length/2);
   }).length;
   const confidence=Number(data.confidence)||0;
   const noise=!letters || letters<chars*.58 || (lines.length>=3 && broken>=lines.length*.3);

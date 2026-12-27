@@ -1,20 +1,21 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261224-13';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261224-13';
-import {translateWithPolicy} from './translation.mjs?v=20261224-13';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261224-13';
-import {loadDictionary} from './dictionary.mjs?v=20261224-13';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261224-13';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261227-1';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261227-1';
+import {translateWithPolicy} from './translation.mjs?v=20261227-1';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261227-1';
+import {loadDictionary} from './dictionary.mjs?v=20261227-1';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261227-1';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 // Never restore consent from previous navigation or browser form history.
 $('allow-online-translation').checked=false;
 $('auto-voice-translation').checked=true;
+$('turn-auto').checked=true;
 $('turn-online').checked=false;
 $('photo-online').checked=false;
 $('voice-translation-mode').value='offline';
 let phrases=[],turns=[],lastRecord=null,lastTurnRecord=null,capture=null,nextId=0,tesseract=null;
-let liveCamera=null;
-let phraseLimit=24,dictionary=null,dictionaryError='',importedParts=[],importedIndex=0,importedName='';
+let liveCamera=null,printedSession=null,importedPhoto=false,turnDirection='a',phraseFollowMain=true;
+let phraseLimit=24,dictionary=null,dictionaryError='',phraseError='',importedParts=[],importedIndex=0,importedName='';
 const ASR_LIMIT=60,storageKey='BableTalk:pins:v1';
 const statusIds={main:'status',turn:'turn-status',models:'model-status',dictionary:'dictionary-status'};
 const DICTIONARY_LANGS=['en','ur','ps','fa','ar'];
@@ -40,7 +41,7 @@ function run(scope,fn,importing=false){
   if(scope==='main'&&priorImport&&!importing)importStatus('Previous import cancelled.');
   if(importing)importStatus('Opening selected file…');
   return Promise.resolve().then(()=>{job.check();return fn(job);}).catch(error=>{
-    if(job.current()){const message=error?.message||String(error);status(scope,message,true);if(job.importing)importStatus(message,true);}
+    if(job.current()){const message=error?.message||String(error);status(scope,message,true);if(job.importing)importStatus(message,true);if(job.chinese){$('chinese-status').textContent=message;$('chinese-status').classList.add('error');}}
   }).finally(()=>jobs.finish(job));
 }
 function cancelScope(scope){
@@ -50,7 +51,7 @@ function cancelScope(scope){
   jobs.cancel(scope);status(scope,'Cancelled. Ready for another task.');if(importing)importStatus('Import cancelled. Choose a file again.');refreshControls();
 }
 function importStatus(message,error=false){const n=$('import-status');n.hidden=false;n.textContent=message;n.classList.toggle('error',error);}
-function tell(job,message,error=false){if(job.current()){status(job.scope,message,error);if(job.importing)importStatus(message,error);}}
+function tell(job,message,error=false){if(job.current()){status(job.scope,message,error);if(job.importing)importStatus(message,error);if(job.chinese){$('chinese-status').textContent=message;$('chinese-status').classList.toggle('error',error);}}}
 function rememberReady(key){try{localStorage.setItem('BableTalk:prepared:'+key,'1');}catch{}}
 function wasPrepared(key){try{return localStorage.getItem('BableTalk:prepared:'+key)==='1';}catch{return false;}}
 function clearOutput(){output.value='';$('reverse-result').hidden=true;$('back-text').textContent='';}
@@ -58,7 +59,7 @@ let results=[];
 function updateExport(){
   $('save-all').disabled=!importedParts.length||!importedParts.every((part,i)=>!part.trim()||results[i]);
 }
-function resetImported(){results=[];$('save-source').hidden=true;importedParts=[];importedIndex=0;importedName='';$('import-pages').hidden=true;}
+function resetImported(){importedPhoto=false;$('photo-translate').hidden=true;results=[];$('save-source').hidden=true;importedParts=[];importedIndex=0;importedName='';$('import-pages').hidden=true;}
 function newInput(value,keepImport=false){if(!keepImport)resetImported();input.value=value.slice(0,4000);clearOutput();}
 function showImportPart(index){
   importedIndex=index;newInput(importedParts[index],true);output.value=results[index]||"";updateExport();$('import-pages').hidden=importedParts.length<2;
@@ -66,7 +67,7 @@ function showImportPart(index){
   $('import-page-label').textContent='Part '+(index+1)+' of '+importedParts.length;
   importStatus(importedName+' · '+(importedParts.length>1?'Part '+(index+1)+' of '+importedParts.length+'. ':'')+'Text ready. Review it and tap Translate.');
 }
-function loadImported(parts,name){results=[];$("save-source").hidden=false;importedParts=parts;importedName=name;showImportPart(0);}
+function loadImported(parts,name,isPhoto=false){importedPhoto=isPhoto;$('photo-translate').hidden=!isPhoto;results=[];$("save-source").hidden=false;importedParts=parts;importedName=name;showImportPart(0);}
 function resetLocale(select,tag){
   const previous=select.value;select.replaceChildren();
   for(const [locale,label] of speechLocales(tag)){const option=document.createElement('option');option.value=locale;option.textContent=label;select.append(option);}
@@ -80,6 +81,8 @@ function updatePair(scope){
   if(scope==='main'){
     results=[];updateExport();
     const a=source.value,b=target.value;
+    $('photo-language').value=ocrTags[a]?a:'';$('chinese-options').hidden=a!=='zh';
+    if(phraseFollowMain)syncPhrasePair(a,b);
     input.lang=a;output.lang=b;
     $('support').textContent=languageName(a)+' → '+languageName(b)+' · '+
       (ocrTags[a]?'Photo and scan OCR supported':'No photo or scan OCR for this source')+' · '+
@@ -93,8 +96,23 @@ function updatePair(scope){
     $('turn-b').textContent='Translate '+languageName(b)+' → '+languageName(a);
     $('turn-offline').textContent=languageName(a)+' → '+languageName(b)+' offline';
     $('turn-offline-b').textContent=languageName(b)+' → '+languageName(a)+' offline';
+    setTurnDirection(turnDirection);
   }
   refreshControls();
+}
+function syncPhrasePair(a,b){
+  $('phrase-source').value=phraseKeys[a]?a:'en';$('phrase-target').value=phraseKeys[b]?b:'ur';
+  phraseLimit=24;
+}
+function phrasePair(){return {a:$('phrase-source').value,b:$('phrase-target').value};}
+function setTurnDirection(direction){
+  turnDirection=direction;
+  const {a,b}=pair('turn',direction);
+  $('turn-direction-a').setAttribute('aria-pressed',String(direction==='a'));
+  $('turn-direction-b').setAttribute('aria-pressed',String(direction==='b'));
+  $('turn-message-label').textContent='Message from speaker '+direction.toUpperCase()+' · '+languageName(a);
+  $('turn-current').textContent='Translate '+languageName(a)+' → '+languageName(b);
+  $('turn-input').lang=a;$('turn-dictionary-choices').hidden=true;$('turn-dictionary-choices').replaceChildren();
 }
 function selectPair(scope,a,b){
   if(scope==='main'){source.value=a;target.value=b;}else{$('turn-source').value=a;$('turn-target').value=b;}
@@ -127,24 +145,36 @@ function renderTurns(){
   const parent=$('turns');parent.replaceChildren();for(const row of turns)addEntry(parent,row,false);}
 function renderPhrases(){
   const parent=$('phrases');parent.replaceChildren();
-  const a=phraseKeys[source.value],b=phraseKeys[target.value],query=normalizeLookup($('phrase-search').value),category=$('phrase-category').value;
-  const rows=phrases.filter(row=>row[a]&&row[b]&&(!category||row.category===category)&&normalizeLookup([row.category,row[a],row[b],...(row.aliases?.[a]||[]),...(row.aliases?.[b]||[])].join(' ')).includes(query));
-  $('phrase-count').textContent=phrases.length?rows.length+' offline '+(rows.length===1?'entry':'entries'):'Loading offline phrases…';
+  const {a:from,b:to}=phrasePair(),a=phraseKeys[from],b=phraseKeys[to],query=normalizeLookup($('phrase-search').value),category=$('phrase-category').value;
+  const rows=phrases.filter(row=>row[a]&&row[b]&&(!category||row.category===category)&&normalizeLookup([row.category,row.eng,row[a],row[b],...(row.aliases?.[a]||[]),...(row.aliases?.[b]||[])].join(' ')).includes(query));
+  $('phrase-count').textContent=phraseError|| (phrases.length?rows.length+' offline '+(rows.length===1?'entry':'entries')+' · '+languageName(from)+' → '+languageName(to):'Loading offline phrases…');
   $('phrase-more').hidden=rows.length<=phraseLimit;
-  if(!rows.length&&phrases.length)parent.textContent='No preset phrases for this language pair or search.';
+  if(!rows.length&&phrases.length)parent.textContent='No matching phrases. Choose another pair, category or search.';
   const fragment=document.createDocumentFragment();
   for(const row of rows.slice(0,phraseLimit)){
-    const button=document.createElement('button');button.className='entry';
+    const card=document.createElement('div');card.className='entry';
     const title=document.createElement('small');title.textContent=row.category;
     const original=document.createElement('span');original.dir='auto';original.textContent=row[a];
     const translated=document.createElement('span');translated.dir='auto';translated.className='translation';translated.textContent=row[b];
-    button.append(title,original,translated);button.onclick=()=>{jobs.cancel('main');newInput(row[a]);output.value=row[b];status('main','Offline preset phrase.');};fragment.appendChild(button);
+    const actions=document.createElement('div');actions.className='small-actions';
+    const use=document.createElement('button');use.textContent='Use in translator';use.onclick=()=>{
+      cancelScope('main');selectPair('main',from,to);newInput(row[a]);output.value=row[b];status('main','Offline preset phrase · review the wording.');$('translator-workspace').scrollIntoView({block:'start'});
+    };
+    const listen=document.createElement('button');listen.textContent='Listen';listen.onclick=()=>speak(row[b],to,speechLocales(to)[0][0],'dictionary');
+    const talk=document.createElement('button');talk.textContent='Add to conversation';talk.onclick=()=>{
+      if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');
+      const current=pair('turn');
+      if(!((current.a===from&&current.b===to)||(current.a===to&&current.b===from)))selectPair('turn',from,to);
+      turns.push({source:from,target:to,input:row[a],output:row[b]});renderTurns();
+      status('turn','Offline preset phrase added.');$('conversation-workspace').scrollIntoView({block:'start'});
+    };
+    actions.append(use,listen,talk);card.append(title,original,translated,actions);fragment.appendChild(card);
   }
   parent.append(fragment);
 }
 function renderDictionary(){
   const parent=$('dictionary-results');parent.replaceChildren();
-  const text=$('dictionary-search').value.trim(),{a,b}=pair('main');
+  const text=$('dictionary-search').value.trim(),{a,b}=phrasePair();
   if(!DICTIONARY_LANGS.includes(a)||!DICTIONARY_LANGS.includes(b)||a===b){$('dictionary-status').textContent='Choose two different languages from English, Urdu, Pashto, Persian or Arabic for the dictionary.';return;}
   if(!dictionary){$('dictionary-status').textContent=dictionaryError||'Loading offline dictionaries…';return;}
   if(!text){$('dictionary-status').textContent='Search a word or short expression in '+languageName(a)+'.';return;}
@@ -160,7 +190,7 @@ function renderDictionary(){
       link.href='./dictionaries/ATTRIBUTION.html';
       link.textContent='BableTalk draft · sources';
     }
-    const apply=document.createElement('button');apply.textContent='Use this meaning';apply.onclick=()=>{jobs.cancel('main');newInput(row.original);output.value=row.translation;status('main','Dictionary meaning selected · not a full-sentence translation. Review context.');};
+    const apply=document.createElement('button');apply.textContent='Use this meaning';apply.onclick=()=>{cancelScope('main');selectPair('main',a,b);newInput(row.original);output.value=row.translation;status('main','Dictionary meaning selected · not a full-sentence translation. Review context.');};
     const listenSource=document.createElement('button');listenSource.textContent='Listen '+languageName(a);listenSource.setAttribute('aria-label','Listen to '+languageName(a)+': '+row.original);listenSource.onclick=()=>speak(row.original,a,a,'dictionary');
     const listenTarget=document.createElement('button');listenTarget.textContent='Listen '+languageName(b);listenTarget.setAttribute('aria-label','Listen to '+languageName(b)+': '+row.translation);listenTarget.onclick=()=>speak(row.translation,b,b,'dictionary');
     entry.append(original,translated,detail,link,listenSource,listenTarget,apply);parent.append(entry);
@@ -204,13 +234,13 @@ class LocalWorker {
         };
         worker.onerror=e=>done(reject,new Error(e.message||'Local model could not start. Check browser memory and connection.'));
         worker.onmessageerror=()=>done(reject,new Error('Local model returned an invalid message.'));
-        try{worker.postMessage({id,type,...payload},payload.samples?[payload.samples.buffer]:[]);}catch(error){done(reject,error);}
+        try{worker.postMessage({id,type,...payload},payload.samples?[payload.samples.buffer]:payload.image?[payload.image.data.buffer]:[]);}catch(error){done(reject,error);}
       });
       job.check();this.ready=true;return result;
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261224-13'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261224-13');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261227-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261227-1'),chineseWorker=new LocalWorker('./chinese-worker.mjs?v=20261227-1');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -236,7 +266,7 @@ async function localTranslation(job,text,a,b){
     }
     if(!modelTags.includes(a)||!modelTags.includes(b))throw new Error('This language pair is not supported by M2M100. Try online Translate.');
     if(!translationWorker.ready&&!wasPrepared('translation'))throw new Error('Offline model not ready. Use Translate with internet, or prepare the offline model. No download was started.');
-    speechWorker.close();speechQuality='';
+    await releasePrinted();chineseWorker.close();speechWorker.close();speechQuality='';
     tell(job,'Loading prepared offline translation model…');
     const value=await translationWorker.request(job,'translate',{text,source:a,target:b});
     if(!value?.trim())throw new Error('Local model returned no translation.');
@@ -245,24 +275,45 @@ async function localTranslation(job,text,a,b){
 }
 async function translateText(job,text,a,b,mode='auto'){
   await abortable(phraseReady,job.signal,8000,'').catch(()=>{});job.check();
-  return translateWithPolicy(text,a,b,{
+  try{return await translateWithPolicy(text,a,b,{
     mode,allowOnline:()=>$(job.scope==='turn'?'turn-online':job.photo?'photo-online':'allow-online-translation').checked,
     preset:(value,from,to)=>matchPhrase(phrases,value,from,to),
     local:(value,from,to)=>localTranslation(job,value,from,to),
     hasPrepared:()=>translationWorker.ready||wasPrepared('translation')||wasPrepared('browser:'+a+':'+b),
     signal:job.signal,check:()=>job.check(),onProgress:message=>tell(job,message)
-  });
+  });}catch(error){job.check();if(/Online translation is off/.test(error.message)){
+    const option=job.scope==='turn'?'Allow MyMemory for conversation':job.photo?'Allow MyMemory to translate extracted photo and handwriting text online':'Allow online translation by MyMemory';
+    throw new Error(error.message+' To opt in, check “'+option+'”.');
+  }throw error;}
 }
 function showMain(job,text,result){job.check();output.value=result.text;if(importedParts.length){results[importedIndex]=result.text;updateExport();}tell(job,result.engine+' · review the translation.'+(text.trim().split(/\s+/u).length===1&&result.engine.startsWith('MyMemory')?' Single words can be ambiguous; add context.':''));}
-function addTurn(job,text,a,b,result){job.check();turns.push({source:a,target:b,input:text,output:result.text});renderTurns();$('turn-input').value='';tell(job,'Conversation turn added · '+result.engine+'.');}
+function addTurn(job,text,a,b,result){job.check();turns.push({source:a,target:b,input:text,output:result.text});renderTurns();$('turn-input').value='';setTurnDirection(turnDirection);tell(job,'Conversation turn added · '+result.engine+'.');}
+async function translateConversation(job,text,a,b,mode){
+  try{const result=await translateText(job,text,a,b,mode);addTurn(job,text,a,b,result);}
+  catch(error){
+    job.check();
+    if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,4000).catch(()=>{});job.check();}
+    const meanings=dictionary?.find(text,a,b,8,true)||[];
+    if(!meanings.length)throw error;
+    const box=$('turn-dictionary-choices');box.replaceChildren();box.hidden=false;
+    for(const value of [...new Set(meanings.map(row=>row.translation))]){
+      const button=document.createElement('button');button.textContent=value;button.dir='auto';
+      button.onclick=()=>{
+        if($('turn-input').value!==text)return;
+        void run('turn',next=>addTurn(next,text,a,b,{text:value,engine:'Offline dictionary meaning selected · review context'}));
+      };box.append(button);
+    }
+    tell(job,'Choose the intended dictionary meaning. This is not a full-sentence translation.');
+  }
+}
 function translateMain(mode='auto'){
   closeCamera();
   if(capture?.scope==='main')stopCapture(true);
   const text=input.value,{a,b}=pair('main');
-  return run('main',async job=>{clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
+  return run('main',async job=>{job.photo=importedPhoto;clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
       const meanings=dictionary?.find(text,a,b,12,true)||[];
     if(meanings.length){
-      $('dictionary-search').value=text;renderDictionary();
+      syncPhrasePair(a,b);renderPhrases();$('dictionary-search').value=text;renderDictionary();
       // Only dictionary meanings, never a word-by-word or invented sentence.
       const options=[...new Set(meanings.map(row=>row.translation))];
       output.value=options.join('\n');
@@ -273,8 +324,8 @@ function translateMain(mode='auto'){
 }
 function translateTurn(direction,mode='auto'){
   if(capture?.scope==='turn')stopCapture(true);
-  const text=$('turn-input').value,{a,b}=pair('turn',direction);
-  return run('turn',async job=>{const result=await translateText(job,text,a,b,mode);addTurn(job,text,a,b,result);});
+  setTurnDirection(direction);const text=$('turn-input').value,{a,b}=pair('turn',direction);
+  return run('turn',job=>translateConversation(job,text,a,b,mode));
 }
 async function prepareModel(job){
   const choice=$('engine').value,{a,b}=pair('main');
@@ -282,7 +333,7 @@ async function prepareModel(job){
   tell(job,'Preparing offline model. Online text and conversation remain available.');
   await localQueue.run(job,async()=>{
     if(choice==='browser'){if(a===b)throw new Error('Select two different languages.');await browserEngine(job,a,b,true);}
-    else{speechWorker.close();speechQuality='';await translationWorker.request(job,'prepare');rememberReady('translation');}
+    else{await releasePrinted();chineseWorker.close();speechWorker.close();speechQuality='';await translationWorker.request(job,'prepare');rememberReady('translation');}
   });tell(job,'Offline translation model ready.');
 }
 const ocrRoot=new URL('./vendor/ocr-6/',import.meta.url).href;
@@ -294,45 +345,83 @@ async function getOcr(){
   }).catch(e=>{tesseract=null;throw e;});
   return tesseract;
 }
-async function ocr(job,tag,file,scan){
-  const lang=ocrTags[tag];if(!lang)throw new Error('Photo recognition is unavailable for '+languageName(tag)+'. Choose a supported source language.');
-  const image=file?await normalizePhoto(file,job,message=>tell(job,message),$('select-region').checked?selectRegion:null):scan;
-  job.check();
-  job.waitingForPhoto=true;
-  refreshControls();
+async function releasePrinted(owner){
+  const active=printedSession;
+  if(!active||(owner&&active.job!==owner))return;
+  printedSession=null;
+  await abortable(active.engine.terminate(),null,5000,'Photo engine cleanup timed out.').catch(()=>{});
+}
+function imagePixels(canvas){
+  if(!canvas?.getContext)throw new Error('No image pixels available.');
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  return ctx.getImageData(0,0,canvas.width,canvas.height);
+}
+async function ocr(job,tag,file,scan,forceInk=false){
+  const mode=tag==='zh'?$('photo-kind').value:'';
+  const handwriting=tag==='zh'&&(forceInk||mode==='handwriting');
+  const lang=mode==='chi_tra'?'chi_tra':ocrTags[tag];
+  if(!lang)throw new Error('Photo recognition is unavailable for '+languageName(tag)+'. Choose the language printed in the image.');
+  const selector=$('select-region').checked?selectRegion:handwriting?canvas=>canvas:null;
+  const image=file?await normalizePhoto(file,job,message=>tell(job,message),selector):scan;
+  job.check();job.waitingForPhoto=true;refreshControls();
   tell(job,'Waiting for the photo engine. Other controls remain available.');
   return localQueue.run(job,async()=>{
-    job.waitingForPhoto=false;
-    refreshControls();
+    job.waitingForPhoto=false;refreshControls();
     translationWorker.close();speechWorker.close();speechQuality='';
-    tell(job,'Loading '+languageName(tag)+' photo recognition. First use requires a connection.');
-    const lib=await abortable(getOcr(),job.signal,35000);job.check();
-    if(!lib?.createWorker)throw new Error('Photo engine could not start. Reconnect and retry.');
-    const extra=$('mixed-print').checked?secondaryPack(lang):null;
-    const packs=extra?[lang,extra]:[lang];
-    const bundled=packs.every(code=>['eng','urd','pus'].includes(code));
-    const langPath=bundled?ocrRoot:extra?undefined:
-      'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+lang+'@1.0.0/4.0.0_best_int';
-    const creating=lib.createWorker(packs,1,{
-      workerPath:ocrRoot+'worker.min.js',workerBlobURL:false,
-      corePath:ocrRoot.slice(0,-1),langPath,
-      errorHandler:()=>tell(job,'Photo engine error. Retry with a smaller photo or check the language download.',true),
-      logger:m=>tell(job,m.status+' · '+Math.round((m.progress||0)*100)+'%')
-    });
-    let engine;
-    const terminate=e=>abortable(e.terminate(),null,5000,'Photo engine cleanup timed out.').catch(()=>{});
+    let keep=false,reading,creating;
     try{
-      engine=await abortable(creating,job.signal,120000,'Photo model timed out. Reconnect and retry.');job.check();rememberReady('ocr:'+lang);
-      if(!image){tell(job,languageName(tag)+' photo recognition model prepared.');return;}
-      tell(job,'Reading photo text…');
-      const reading=await abortable(readPage(engine,image,()=>job.check(),!!job.live),job.signal,90000,'Photo recognition timed out. Try a smaller, sharper photo.');job.check();
+      if(handwriting){
+        job.chinese=true;await releasePrinted();job.check();
+        chineseWorker.owner=job;
+        tell(job,'Loading local Chinese handwriting recognition…');
+        if(!image){
+          await chineseWorker.request(job,'prepare');rememberReady('chinese-handwriting');
+          tell(job,'Chinese handwriting model prepared. Draw a line or choose a photo.');return;
+        }
+        const pixels=imagePixels(image);
+        reading=await chineseWorker.request(job,'recognize',{image:pixels});
+        rememberReady('chinese-handwriting');job.check();
+      }else{
+        chineseWorker.close();
+        const extra=$('mixed-print').checked?secondaryPack(lang):null,packs=extra?[lang,extra]:[lang],key=packs.join('+');
+        if(!printedSession||printedSession.key!==key||printedSession.job!==job){
+          await releasePrinted();job.check();
+          tell(job,'Loading '+languageName(tag)+' photo recognition. First use may need a language download.');
+          const lib=await abortable(getOcr(),job.signal,35000);job.check();
+          if(!lib?.createWorker)throw new Error('Photo engine could not start. Reconnect and retry.');
+          const bundled=packs.every(code=>['eng','urd','pus'].includes(code));
+          const langPath=bundled?ocrRoot:extra?undefined:
+            'https://cdn.jsdelivr.net/npm/@tesseract.js-data/'+lang+'@1.0.0/4.0.0_best_int';
+          creating=lib.createWorker(packs,1,{
+            workerPath:ocrRoot+'worker.min.js',workerBlobURL:false,
+            corePath:ocrRoot.slice(0,-1),langPath,
+            errorHandler:()=>tell(job,'Photo engine error. Retry with a smaller photo or check the language download.',true),
+            logger:m=>tell(job,m.status+' · '+Math.round((m.progress||0)*100)+'%')
+          });
+          const engine=await abortable(creating,job.signal,120000,'Photo model timed out. Reconnect and retry.');
+          // A late creation after cancellation must not keep its worker alive.
+          printedSession={key,job,engine};creating=null;job.check();rememberReady('ocr:'+lang);
+        }
+        if(!image){tell(job,languageName(tag)+' photo recognition model prepared.');return;}
+        tell(job,'Reading photo text…');
+        reading=await abortable(readPage(printedSession.engine,image,()=>job.check(),!!job.live),job.signal,90000,'Photo recognition timed out. Try a smaller, sharper photo.');job.check();
+      }
       const {text,review}=reading;
+      keep=!!job.live;
       if(scan)return job.live&&review?'':text;
       job.review=review;
       if(!text)throw new Error('No readable text found. Try a sharper photo, better light or the correct source language.');
-      loadImported(splitImportText(text),file.name||'Camera photo');tell(job,'Photo text recognized. '+(importedParts.length>1?'Use Previous/Next for '+importedParts.length+' parts. ':'')+'Review it and tap Translate.');
-    }catch(error){job.check();if(!navigator.onLine)throw new Error('Photo OCR is not ready offline. Reconnect and use Prepare photo OCR for '+languageName(tag)+'. '+error.message);throw error;}
-    finally{if(engine)await terminate(engine);else creating.then(terminate,()=>{});}
+      loadImported(splitImportText(text),file.name||'Camera photo',true);
+      tell(job,(handwriting?'Chinese handwriting recognized':'Photo text recognized')+' · confidence '+Math.round(reading.confidence)+'%. '+(importedParts.length>1?'Use Previous/Next for '+importedParts.length+' parts. ':'')+'Review it and tap Translate.');
+    }catch(error){
+      job.check();
+      if(!navigator.onLine&&!wasPrepared(handwriting?'chinese-handwriting':'ocr:'+lang))throw new Error('Recognition model may not be prepared offline. Reconnect and use Prepare '+(handwriting?'Chinese handwriting':'photo OCR for '+languageName(tag))+'. '+error.message);
+      throw error;
+    }finally{
+      if(creating)creating.then(engine=>abortable(engine.terminate(),null,5000).catch(()=>{}),()=>{});
+      if(!keep)await releasePrinted(job);
+      if(handwriting&&job.signal.aborted&&chineseWorker.owner===job)chineseWorker.close();
+    }
   });
 }
 async function audioSamples(blob,job){
@@ -351,7 +440,7 @@ async function audioSamples(blob,job){
 async function localSpeech(job,type,quality,payload={}){
   tell(job,'Waiting for the local speech engine. Online translation and other controls remain available.');
   return localQueue.run(job,async()=>{
-    translationWorker.close();
+    await releasePrinted();chineseWorker.close();translationWorker.close();
     if(speechQuality!==quality){speechWorker.close();speechQuality=quality;}
     tell(job,type==='prepare'?'Preparing Whisper '+quality+'…':'Transcribing with Whisper '+quality+'… First use downloads the model.');
     const text=await speechWorker.request(job,type,{quality,...payload});rememberReady('speech-'+quality);return text;
@@ -360,10 +449,10 @@ async function localSpeech(job,type,quality,payload={}){
 function speechSpec(scope,direction='a'){return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$(scope==='turn'?'turn-auto':'auto-voice-translation').checked,mode:scope==='turn'?'auto':$('voice-translation-mode').value};}
 async function completeTranscript(job,spec,text){
   job.check();text=text.trim().slice(0,4000);if(!text)throw new Error('No speech recognized. Try again.');
-  if(spec.scope==='main')newInput(text);else $('turn-input').value=text;
+  if(spec.scope==='main')newInput(text);else{setTurnDirection(spec.direction);$('turn-input').value=text;}
   tell(job,'Transcript ready. '+(spec.auto?'Translating the recognized words…':'Review the transcript and tap Translate.'));
   if(!spec.auto)return;
-  try{const result=await translateText(job,text,spec.a,spec.b,spec.mode);if(spec.scope==='main')showMain(job,text,result);else addTurn(job,text,spec.a,spec.b,result);}
+  try{if(spec.scope==='turn')await translateConversation(job,text,spec.a,spec.b,spec.mode);else{const result=await translateText(job,text,spec.a,spec.b,spec.mode);showMain(job,text,result);}}
   catch(e){job.check();tell(job,'Transcript saved. Translation failed: '+e.message+' Tap Translate to retry.',true);}
 }
 function transcribe(spec,blob,importing=false){
@@ -479,24 +568,31 @@ function download(text,filename){
 // All controls are bound once. Editing one workspace never cancels another.
 const ordered=[...['ps','ur','ar','fa','en'],...tags.filter(t=>!['ps','ur','ar','fa','en'].includes(t)).sort((a,b)=>languageName(a).localeCompare(languageName(b)))];
 for(const tag of ordered)for(const select of [source,target,$('turn-source'),$('turn-target')]){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);select.append(option);}
+for(const id of ['phrase-source','phrase-target'])for(const tag of ordered.filter(t=>phraseKeys[t])){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$(id).append(option);}
+const noPhoto=document.createElement('option');noPhoto.value='';noPhoto.textContent='Choose image language';$('photo-language').append(noPhoto);
+for(const tag of ordered.filter(t=>ocrTags[t])){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$('photo-language').append(option);}
 selectPair('main','en','ur');selectPair('turn','en','ur');
 for(const select of [source,target])select.onchange=()=>{closeCamera();if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');clearOutput();updatePair('main');status('main','');};
 for(const select of [$('turn-source'),$('turn-target')])select.onchange=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');updatePair('turn');status('turn','');};
 input.oninput=()=>{if(capture?.scope==='main')stopCapture(true);if(jobs.active('main')?.importing)importStatus('Import cancelled because the source text was edited.');jobs.cancel('main');clearOutput();if(importedParts.length){importedParts[importedIndex]=input.value;delete results[importedIndex];updateExport();}status('main','Ready to translate.');};
-$('turn-input').oninput=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');status('turn','Ready for a new turn.');};
+$('turn-input').oninput=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');setTurnDirection(turnDirection);status('turn','Ready for a new turn.');};
 $('swap').onclick=()=>{closeCamera();if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');const {a,b}=pair('main'),old=output.value||input.value;selectPair('main',b,a);newInput(old);};
 $('swap-turn').onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');const {a,b}=pair('turn');selectPair('turn',b,a);$('turn-input').value='';status('turn','Conversation direction swapped.');};
 $('turn-copy-pair').onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');selectPair('turn',source.value,target.value);status('turn','Copied translator languages.');};
 $('clear').onclick=()=>{cancelScope('main');newInput('');status('main','');};
 $('translate').onclick=()=>translateMain();$('translate-offline').onclick=()=>translateMain('offline');
+$('turn-current').onclick=()=>translateTurn(turnDirection);
+for(const d of ['a','b'])$('turn-direction-'+d).onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');setTurnDirection(d);};
 $('turn-a').onclick=()=>translateTurn('a');$('turn-b').onclick=()=>translateTurn('b');
 $('turn-offline').onclick=()=>translateTurn('a','offline');$('turn-offline-b').onclick=()=>translateTurn('b','offline');
 $('dictate').onclick=()=>browserVoice('dictate','main');
 $('mic').onclick=()=>recordVoice('mic','main');$('browser-mic').onclick=()=>browserVoice('browser-mic','main');
 $('record-turn-a').onclick=()=>recordVoice('record-turn-a','turn','a');$('record-turn-b').onclick=()=>recordVoice('record-turn-b','turn','b');
 $('browser-turn-a').onclick=()=>browserVoice('browser-turn-a','turn','a');$('browser-turn-b').onclick=()=>browserVoice('browser-turn-b','turn','b');
-$('retry-record').onclick=()=>{if(lastRecord)void transcribe(speechSpec('main'),lastRecord.blob);};
-$('retry-turn').onclick=()=>{if(lastTurnRecord)void transcribe(speechSpec('turn',lastTurnRecord.spec.direction),lastTurnRecord.blob);};
+$('retry-record').onclick=()=>{if(lastRecord){const {spec,blob}=lastRecord;cancelScope('main');selectPair('main',spec.a,spec.b);void transcribe({...spec,quality:$('speech-engine').value,auto:$('auto-voice-translation').checked,mode:$('voice-translation-mode').value},blob);}};
+$('retry-turn').onclick=()=>{if(lastTurnRecord){const {spec,blob}=lastTurnRecord;cancelScope('turn');selectPair('turn',spec.direction==='a'?spec.a:spec.b,spec.direction==='a'?spec.b:spec.a);setTurnDirection(spec.direction);void transcribe({...spec,quality:$('speech-engine').value,auto:$('turn-auto').checked},blob);}};
+$('retry-record-current').onclick=()=>{if(lastRecord){const {blob}=lastRecord;cancelScope('main');void transcribe(speechSpec('main'),blob);}};
+$('retry-turn-current').onclick=()=>{if(lastTurnRecord){const {spec,blob}=lastTurnRecord;cancelScope('turn');setTurnDirection(spec.direction);void transcribe(speechSpec('turn',spec.direction),blob);}};
 $('save-source').onclick=()=>download(importedParts.join(''),'BableTalk-'+source.value+'.txt');
 $('save-output').onclick=()=>simpleAction('main',()=>download(currentRow().output,'BableTalk-'+target.value+'.txt'));
 $('save-all').onclick=()=>download(importedParts.map((part,i)=>part.trim()
@@ -505,8 +601,8 @@ $('translate-all').onclick=()=>{
   closeCamera();
   if(capture?.scope==='main')stopCapture(true);
   const {a,b}=pair('main');
-  const mode=$('allow-online-translation').checked?'auto':'offline';
-  return run('main',async job=>{
+  const mode=$(importedPhoto?'photo-online':'allow-online-translation').checked?'auto':'offline';
+  return run('main',async job=>{job.photo=importedPhoto;
     for(const [i,part] of importedParts.entries()){
       job.check();
       if(!part.trim()||results[i])continue;
@@ -522,9 +618,10 @@ $('translate-all').onclick=()=>{
     tell(job,'All parts translated. Review with Previous and Next or save the full translation.');
   });
 };
-$('reverse').onclick=()=>{let row;try{row=currentRow();}catch(e){status('main',e.message,true);return;}return run('main',async job=>{const result=await translateText(job,row.output,row.target,row.source);job.check();$('back-text').textContent=result.text;$('reverse-result').hidden=false;tell(job,'Reverse translation is a review aid.');});};
+$('reverse').onclick=()=>{let row;try{row=currentRow();}catch(e){status('main',e.message,true);return;}return run('main',async job=>{job.photo=importedPhoto;const result=await translateText(job,row.output,row.target,row.source);job.check();$('back-text').textContent=result.text;$('reverse-result').hidden=false;tell(job,'Reverse translation is a review aid.');});};
 $('prepare').onclick=()=>run('models',prepareModel);
 $('prepare-ocr').onclick=()=>{const tag=source.value;return run('models',job=>ocr(job,tag));};
+$('prepare-chinese').onclick=()=>run('models',job=>{job.chinese=true;tell(job,'Preparing Chinese handwriting…');return ocr(job,'zh',null,null,true);});
 $('prepare-whisper').onclick=()=>run('models',async job=>{await localSpeech(job,'prepare',$('speech-engine').value);tell(job,'Whisper speech model ready.');});
 $('prepare-speech').onclick=()=>run('models',prepareSpeech);
 $('persist').onclick=()=>run('models',async job=>{const granted=await navigator.storage?.persist?.(),estimate=await navigator.storage?.estimate?.();tell(job,(granted?'Persistent storage granted.':'Browser may evict files.')+(estimate?' Approx. '+Math.round((estimate.quota-estimate.usage)/1024/1024)+' MB free.':''));});
@@ -538,6 +635,8 @@ function onFile(id,handle){
 function closeCamera(){
   const item=liveCamera;liveCamera=null;
   if(item?.scan?.current())jobs.cancel('main');
+
+  $('scan-stop').hidden=true;
   $('scan-loop').disabled=true;
   $('scan-result').textContent='';
   if(item){clearTimeout(item.debounce);clearTimeout(item.timer);item.stream?.getTracks().forEach(track=>track.stop());}
@@ -551,9 +650,11 @@ async function openCamera(){
   importStatus('Allow camera access to read a photo. No image is uploaded.');
   item.timer=setTimeout(()=>{if(liveCamera===item){closeCamera();importStatus('Camera permission timed out. Try the camera picker or browser settings.',true);}},30000);
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    let stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});}
+    catch(error){if(error.name!=='OverconstrainedError'||liveCamera!==item)throw error;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     if(liveCamera!==item){stream.getTracks().forEach(track=>track.stop());return;}
-    item.stream=stream;const video=$('camera-video');video.srcObject=stream;
+    item.stream=stream;const video=$('camera-video');video.muted=true;video.playsInline=true;video.srcObject=stream;
     await abortable(video.play(),null,15000,'Camera preview could not start.');
     if(liveCamera!==item)return;
     clearTimeout(item.timer);
@@ -570,7 +671,7 @@ $('scan-loop').onclick=()=>{
   if(!item||!video.videoWidth)return;
   const {a,b}=pair('main');
   $('scan-loop').disabled=true;
-  $('camera-capture').disabled=true;
+  $('camera-capture').disabled=true;$('scan-stop').hidden=false;
   void run('main',async job=>{
     job.check();
     item.scan=job;job.live=true;
@@ -589,22 +690,27 @@ $('scan-loop').onclick=()=>{
         $('scan-result').textContent='Hold steady over clear text…';
       }else if(text!==last){
         last=text;
-        newInput(text);
+        loadImported(splitImportText(text),'Live camera scan',true);
         $('scan-result').textContent=input.value;
-        const result=await translateText(job,input.value,a,b,'offline');
-        job.check();
-        showMain(job,input.value,result);
-        $('scan-result').textContent=result.text;
+        try{
+          const result=await translateText(job,input.value,a,b,'offline');job.check();
+          showMain(job,input.value,result);$('scan-result').textContent=result.text;
+        }catch(error){
+          job.check();$('scan-result').textContent=text+'\n'+error.message;
+          tell(job,'Text recognized. Offline translation unavailable; continuing to scan. Stop scanning to review or translate.',true);
+        }
       }
       await new Promise(resolve=>setTimeout(resolve,1500));
     }
-  },true).finally(()=>{
+  },true).finally(async()=>{
+    if(item.scan){await releasePrinted(item.scan);if(chineseWorker.owner===item.scan)chineseWorker.close();}
     if(liveCamera===item){
-      $('scan-loop').disabled=false;
+      $('scan-stop').hidden=true;$('scan-loop').disabled=false;
       $('camera-capture').disabled=false;
     }
   });
 };
+$('scan-stop').onclick=()=>{if(liveCamera?.scan?.current()){jobs.cancel('main');importStatus('Scanning stopped. Review the recognized text or take a photo.');}};
 function capturePhoto(){
   const item=liveCamera,video=$('camera-video');if(!item)return;
   if(!video.videoWidth||!video.videoHeight){importStatus('Camera is not ready yet. Wait a moment and try again.');return;}
@@ -621,15 +727,15 @@ function capturePhoto(){
     },'image/jpeg',.92);
   }catch(error){closeCamera();importStatus('Camera capture failed. Try the camera picker.',true);}
 }
-function importPhoto(file){
+function importPhoto(file,forceInk=false){
   closeCamera();if(capture?.scope==='main')stopCapture(true);
   const {a,b}=pair('main');
   return run('main',async job=>{
     job.photo=true;
-    await ocr(job,a,file);
+    await ocr(job,a,file,null,forceInk);
     job.check();
     if(job.review){
-      tell(job,'Photo text recognized with low confidence. Check the text before translating. Crop to the printed area or retake in better light.',true);
+      tell(job,'Photo text recognized with low confidence. Review and correct the text, then tap Translate extracted text. Crop a clear text area or retake in better light.',true);
       return;
     }
     // Release the OCR queue before requesting the shared translation engine.
@@ -637,7 +743,7 @@ function importPhoto(file){
     try{
       const result=await translateText(job,text,a,b);
       showMain(job,text,result);
-      tell(job,'Photo text recognized · '+result.engine+'. Review the translation.');
+      tell(job,(forceInk||a==='zh'&&$('photo-kind').value==='handwriting'?'Chinese handwriting recognized':'Photo text recognized')+' · '+result.engine+'. Review the translation.');
     }catch(error){
       job.check();
       tell(job,'Photo text recognized. '+error.message+' Review the text and tap Translate to retry.',true);
@@ -657,6 +763,10 @@ function importAny(file){
     const spec=speechSpec('main');saveRecording(spec,file);return transcribe(spec,file,true);
   }catch(error){importStatus(error.message,true);}
 }
+$('photo-language').onchange=()=>{if(!$('photo-language').value)return;source.value=$('photo-language').value;source.dispatchEvent(new Event('change'));};
+$('chinese-handwriting').onclick=()=>{cancelScope('main');source.value='zh';source.dispatchEvent(new Event('change'));$('photo-kind').value='handwriting';$('ink').open=true;$('ink').scrollIntoView({block:'nearest'});};
+$('photo-kind').onchange=()=>{closeCamera();jobs.cancel('main');importStatus('Chinese recognition mode changed. Choose an image or write on the pad.');};
+$('photo-translate').onclick=()=>translateMain();
 $('live-camera').onclick=openCamera;$('camera-capture').onclick=capturePhoto;
 $('camera-close').onclick=()=>{closeCamera();importStatus('Camera closed. Choose a photo or reopen the camera.');};
 for(const id of ['photo','camera'])onFile(id,importPhoto);
@@ -684,24 +794,29 @@ $('pin').onclick=()=>simpleAction('main',()=>{const row=currentRow();let pins=re
 $('add-turn').onclick=()=>simpleAction('turn',()=>{turns.push(currentRow());renderTurns();status('turn','Existing translation added.');});
 $('clear-turns').onclick=()=>{cancelScope('turn');turns=[];renderTurns();$('turn-input').value='';status('turn','Conversation cleared.');};
 $('export-turns').onclick=()=>{if(turns.length)download(turns.map(t=>languageName(t.source)+' → '+languageName(t.target)+'\n'+t.input+'\n'+t.output).join('\n\n'),'BableTalk-conversation.txt');else status('turn','No conversation turns to export.',true);};
+function updatePhraseSelection(){phraseLimit=24;renderPhrases();renderDictionary();}
+for(const id of ['phrase-source','phrase-target'])$(id).onchange=()=>{phraseFollowMain=false;updatePhraseSelection();};
+$('phrase-follow').onclick=()=>{phraseFollowMain=true;syncPhrasePair(source.value,target.value);updatePhraseSelection();};
+$('phrase-conversation').onclick=()=>{phraseFollowMain=false;const {a,b}=pair('turn');syncPhrasePair(a,b);updatePhraseSelection();};
+$('phrase-swap').onclick=()=>{phraseFollowMain=false;const {a,b}=phrasePair();syncPhrasePair(b,a);updatePhraseSelection();};
 $('phrase-search').oninput=()=>{phraseLimit=24;renderPhrases();};
 $('phrase-category').onchange=()=>{phraseLimit=24;renderPhrases();};
 $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
-$('dictionary-use-input').onclick=()=>{$('dictionary-search').value=input.value.trim();renderDictionary();};
+$('dictionary-use-input').onclick=()=>{syncPhrasePair(source.value,target.value);renderPhrases();$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261224-13').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261227-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
-}).catch(e=>{$('phrase-count').textContent=e.message+' Reconnect and reload.';});
+}).catch(e=>{phraseError=e.message+' Reconnect and reload.';renderPhrases();});
 const dictionaryReady=loadDictionary().then(value=>{dictionary=value;renderDictionary();}).catch(e=>{dictionaryError=e.message;renderDictionary();});
 function network(){$('network').textContent=navigator.onLine?'Device online':'Offline';}
 window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});
 $('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null;$('install').hidden=true;}};
 window.addEventListener('appinstalled',()=>{$('install').hidden=true;});
-if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});window.bableRegistration?.then(result=>{if(result.error)status('models','Offline shell setup failed: '+result.error.message,true);});}
+if('serviceWorker' in navigator){const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)status('models','BableTalk has an update. Reload after finishing current work.');});window.bableRegistration?.then(result=>{if(result?.error)status('models','Offline shell setup failed: '+result.error.message,true);});}
 
 const pad=$('pad'),ink=pad.getContext('2d');
 let pen=null,marked=false;
@@ -735,7 +850,7 @@ pad.onlostpointercapture=e=>{if(pen?.id===e.pointerId)pen=null;};
 $('read-pad').onclick=()=>{
   if(!marked)return importStatus('Write on the pad first.',true);
   pad.toBlob(blob=>{
-    if(blob)void importPhoto(new File([blob],'Handwriting.png',{type:'image/png'}));
+    if(blob)void importPhoto(new File([blob],'Handwriting.png',{type:'image/png'}),source.value==='zh');
     else importStatus('Unable to read the drawing. Try again.',true);
   });
 };

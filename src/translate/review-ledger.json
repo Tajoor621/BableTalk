@@ -331,6 +331,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "3cc2e31eb28e33773214184e9f0edee2403745e6ffe40762d771c6ed8194c8a5",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Good evening": {
@@ -351,6 +359,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d8e9a7fa2086ea8e2b1f2c2524fddc0f8f525ac7e9bb74091d05e2e5c349c625",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Good night": {
@@ -371,6 +387,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7196ef2fbde2c02f528f132ba992dad9cd46ea8c7a4c64d050a8e772f27c4b7f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Goodbye": {
@@ -389,6 +413,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c90a1cdb561d0269284d52e41013bb2bd68e3b61e186db87e03ebced48b00d60",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "How are you?": {
@@ -403,6 +435,14 @@
       "pus": {
         "status": "draft",
         "hash": "b2f0d9a8177264e81d4e00b289e549f476f448ddecd973f8fe6727010d27cfbd",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d0e2a7709b7a8f5969d74c3e917ca0f65e480e1f6d4f1d80abc25cb3f98acfc8",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -427,6 +467,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "56e418268ef7d99703a5f5180ebed0d2970d5faeac662864e07718e97fecafec",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Welcome": {
@@ -445,6 +493,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "960d96a6920e3c4963411c4ccd462c10f374bb91d04d8d5040c811d528504600",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What is your name?": {
@@ -459,6 +515,14 @@
       "pus": {
         "status": "draft",
         "hash": "db602b5b608b9c523c7361d44055bb93daab653f0404854784b1a6fdc09f1424",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "da5f7e0ff07cb3dd9217f5ba8485819580773fc94430962a86421fe32cfa4aec",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -483,6 +547,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f0af180276b27dc26de7507f692e9e54ed37bf59e932eae0def6a98347e31a5d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am from Pakistan": {
@@ -503,6 +575,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "de6ed57b531c71b5668e8af80f01f80784814c828d12d09c81544d67a29aff25",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Thank you very much": {
@@ -543,6 +623,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "87900b806acddc7401c6bf191d112398a05af6e18240a4c1bdeb928fb2568910",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am sorry": {
@@ -563,6 +651,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "73cc81388c9bd644a7fc3a07e6a29f8f032f4f64c108dd84ce7810793343bda6",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Yes": {
@@ -581,6 +677,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "aa2a331d2dcf56680e516898a4ae11aa832d2097fa7fd231b7be2c736ff15a99",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "No": {
@@ -595,6 +699,14 @@
       "pus": {
         "status": "draft",
         "hash": "b0e91feb145157381a94108ad639a3bab7a0f941ab86b8155b2918b13aae6cda",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -619,6 +731,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bbbcd93fe56c27503d54a44a182f973085e9e35cb7a1dcd602aa9b925c8ffa3a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Can you help me?": {
@@ -639,6 +759,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "ce0e184e106e0964ef4f2c5025ac27cd12cd750fb6ddedc68d99d9c59b7374c7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What is this?": {
@@ -659,6 +787,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a9e51f28b7ac3b67b5fa0dece797dcc605957f37f42ca5ce827dc8aaae8d4223",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What do you do for work?": {
@@ -697,6 +833,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "517c09487c0b9ff106596ce09ddd70faa4256d701078647141355645422b7e8d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Do you speak Urdu?": {
@@ -717,6 +861,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "989f0b4690223fa19b860b671d6c7c76c7f62b503aa04bedf3e06f9be88b2f54",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Do you speak Pashto?": {
@@ -737,6 +889,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "615decfc47472a6a0935190e308594508ebe3224d779b8a4097ab49841160280",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am going to sleep": {
@@ -777,6 +937,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "df6a19a0c7a5ac7834f044d82d71650972f6d956927379f0cd9e1f2e01477e78",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What time is it?": {
@@ -797,6 +965,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6feb4bf10432d26ee2c18067c0b24fe7c585e01acb08fab08613fe6b9638740c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Today": {
@@ -811,6 +987,14 @@
       "pus": {
         "status": "draft",
         "hash": "1cec36e49ab0ff3dc1dbecd207d0731481d736051981850d23b203f927fba7b8",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d5f5a7a010731feb6cc67fcbde1bc7133c86019f6d88186e5075344f59de5ff5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -835,6 +1019,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b1d841b978fb524c350a0c4e32ab661ab1742147e1b1a208b96ccc37a6d28c4e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Yesterday": {
@@ -851,6 +1043,14 @@
       "pus": {
         "status": "draft",
         "hash": "87047bf6441a8cb73b5c9cc6f760f28a317dc3cc8ea9aa98bf346095d4cbd83c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0c184871f658375afc6e0d4f2c2616bce1395c280a5a1e75a17a7bdebcbff8c5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -873,6 +1073,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a10ae3c72c8af1bc2b7da192987abf38370a948913893367ba0fb9704cfa59ec",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Tonight": {
@@ -887,6 +1095,14 @@
       "pus": {
         "status": "draft",
         "hash": "0837f113883dd1bf64bedb4b2e83e16143f000da3ab93cdcff2358fbcac9eaaa",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8e8ab3f8347553fdbb7211894ec4031b6f1121cc5a403a19659a7cc94ece6a11",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -911,6 +1127,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7f5fab4d966e23f67ce55167ea90f0fc3c656cef47169575718ebeeabb1003c8",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Wait a moment": {
@@ -933,6 +1157,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8d808298b8feb54716fcf2b8688f3b215f6445153bb6d3064523fd58020fce5e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Monday": {
@@ -951,6 +1183,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "56451fdf19c23fb6d70849293cb84781285db593a0129c6567fabaf584cde0f3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Tuesday": {
@@ -965,6 +1205,14 @@
       "pus": {
         "status": "draft",
         "hash": "1b2a908a004bffbacae84c56911d50b0e74da786438a7afa5adcfd47f50b7602",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8621c00d3b2c45f7308129e7ff75dcadadd28689d3156d22d27a61cc3a3d000d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -989,6 +1237,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "23ae0a11ac5bab279073da92efacdd4d961ac17b3692754cd4cc07d07696ff65",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Thursday": {
@@ -1003,6 +1259,14 @@
       "pus": {
         "status": "draft",
         "hash": "7a75d6fc3d1e7a76c4d05585ed6d84155ab24bbf3ddd6aadba61a3e97b4bf32c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "478911d29ab88b951d6fb9d3c13a1a5d581a83faa374a0b915010eb7c3b3f8c4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1025,6 +1289,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6e5969e50e4df390c1a7d1954cdcf377f3d78d0dbadf489d8fda0e7ecdf48c09",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Saturday": {
@@ -1039,6 +1311,14 @@
       "pus": {
         "status": "draft",
         "hash": "7c580b5cf1b45bf6d2e918e2e2cdbbc26f762e82463528a1fdc25e03833d609f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7bb2f5ecaa1dc683cced2e8ce263ad09f33b0d94859f568cbe16a88b47c6e6eb",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1061,6 +1341,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7e06f3148f70f58ccd20307648803914de3ded7fb133b8f3616fe6191f0a1815",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "One": {
@@ -1075,6 +1363,14 @@
       "pus": {
         "status": "draft",
         "hash": "ec2674b46b4ab536d204e74b802392dac4d8380e8e6182bc250a1cb51f025012",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "51a75f4634dfa8598a0a1436da0b7764830edd1f3a97661222387da2fe2b38d1",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1097,6 +1393,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "084b42f6e95e4e6545e236975ade8e205383fefe1021c9d793f758c21f9377dc",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Three": {
@@ -1111,6 +1415,14 @@
       "pus": {
         "status": "draft",
         "hash": "8b08ac9546f2846083d3bf692c9e4a40f11fb55e63eb48d58f6f7c9909a02d85",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a4c3313deb180960469d0e79a770b9deee47fdeed74fe0f74d0bf51006fcc4f0",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1133,6 +1445,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "754a9d5828d502f19ae91df8f089811d9affe9e0a487b20528975700f7c90f75",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Five": {
@@ -1151,6 +1471,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c9b87f516a38ea36a0ca35f5137d4676a0705b6af36302cac4b68927a1e42c60",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Ten": {
@@ -1165,6 +1493,14 @@
       "pus": {
         "status": "draft",
         "hash": "1bbf1f01dbd823b721659d66bb8b1a67d1567e2b53d9f42f274791a55aaf78b9",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "fc7edd399a5c4b93723eb0c091bf64e56e24c30195c1519067c68513a4d2c8fb",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1189,6 +1525,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "38d302ad2b36640fe95c8d74d9ca49d7fa052421fb22cccb83d0e76147bf509a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "One thousand": {
@@ -1205,6 +1549,14 @@
       "pus": {
         "status": "draft",
         "hash": "df03ffceddd371597cadac667560010e81ae381e77e5874419c0fe403c29276e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2987ed96e3306eec906c8a0755ce8f7103742e872167b4e525cce7ad5fd2dca4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1229,6 +1581,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b5ea792825da0e12a9faac2a31f9ef7782143c0bc57a567022211f7e9c091c60",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Keep the change": {
@@ -1251,6 +1611,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d27664a244c5c119b7f09030a37c063f1bb470f963cb7e695c01cf6ea08ff85b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I want to buy this": {
@@ -1265,6 +1633,14 @@
       "pus": {
         "status": "draft",
         "hash": "bfad80b24526cd03d60a2c6cb3c02ff29b5847e638df5b937dc7a202c49f4426",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "984572d2aea6ab12b1f12148a372a46244134f6bd7ddefecda2fdc460b86a409",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1287,6 +1663,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "aa7732ae064e47e47703b021d2ca7ec2a1a5619fdae15c57f8001cba5e2f4ee5",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I need a doctor": {
@@ -1301,6 +1685,14 @@
       "pus": {
         "status": "draft",
         "hash": "06c94b5e7885d202b6caa408ff53fad430b7eaaed1bcf9abf8c88e49c29b927f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4b796a0082c50119acf3d2fda77a59a645f9b09c1fcf0398785b4d297201f22e",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1327,6 +1719,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bf084d3f4dc3255d3098dca36908e9e044b8dbe44810850b970eb7049df92cce",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Call the police": {
@@ -1347,6 +1747,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "12b8a52d38b4b1c7972bdb2f41a64d1a8168b523ab6f8cf362039e8dbbf551e5",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Call an ambulance": {
@@ -1367,6 +1775,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "200a921d1a994fc3a294761fcc17b317fb5facacb78d5b6d32673a0653f9e84b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am lost": {
@@ -1387,6 +1803,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b4586250fa48ba18f6eb03d6d68a3efc4c25e3af38d7a13847b913f91163a917",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Tea, please": {
@@ -1409,6 +1833,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5d96774485c3e41d6b87172b39e4b65dc7a53706e4352a9bfffbb26acc5f419b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Is this halal?": {
@@ -1429,6 +1861,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "fb8b7b7cb2853a4524ad6167d5574e8cb031ec3804f0c594b893d57df9707ea3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am hungry": {
@@ -1449,6 +1889,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "61dd48f58b0707c014f35c7b2f3d2884cb71cc4151f2efc79f85841b65d0cfb0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am thirsty": {
@@ -1469,6 +1917,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "73ed236004d3e7c69bc4de90652e342cd04bfaee378d6563a4bc309bbc20ba6b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am full": {
@@ -1509,6 +1965,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "e58914b1fac45f3900183e789c83e6e75ecd3a61a0bc2748fa5f394db6068d57",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "How far is it?": {
@@ -1529,6 +1993,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "3e860c82e321b823687d72b181ccc752ada9424ce6d5030e78384dc78e5f9c01",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Turn left": {
@@ -1549,6 +2021,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "067d19dd0e427aa16dd82bb5c7c3a4e1f2b6ac1a7a25a3d014a4d7881ffd6966",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Turn right": {
@@ -1569,6 +2049,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4ff5203b418b6de1cfa0975cb34db9279adc0e6da34115c841fe92c4186f6942",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where is the market?": {
@@ -1589,6 +2077,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "38aa036c08bbaddef7df731cf61a3f42d7a778fbeae914afa1e68592aa00e39c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am busy right now": {
@@ -1603,6 +2099,14 @@
       "pus": {
         "status": "draft",
         "hash": "ce5222c30eefb94a4284036eaeebd86164b991ed2904dc57eb860a1c063d95cd",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0f59cb55f11ef6c1587772fc8ec8853c18116dd3d8a21b980498b132127f710b",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1629,6 +2133,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "275e183a9168731945a9aee20de6602209958719c79066b63c0b3f469919a9c4",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Can we meet tomorrow?": {
@@ -1673,6 +2185,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "ec99566c246b671cbca0f8a80029b1a63c2540386833166a3591c9384aaac48b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Book": {
@@ -1691,6 +2211,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1be968f125240969534774b435cfb7128e919aa1a8e149adcc75d440646065e7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Friend": {
@@ -1705,6 +2233,14 @@
       "pus": {
         "status": "draft",
         "hash": "95013b2872260d7ee6d3ef497a7f6a3bd7c10329079d7db012a20f59018003d4",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "677aad1a0ee44cd64f79887236a96c3a7234fb6c1b9289f3354eaedee0d56942",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1745,6 +2281,14 @@
       "pus": {
         "status": "draft",
         "hash": "60ab4e8b9525f7ffddaa3e4b157002ba106ae16a2ef531d411b928be25db37cd",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b892a42b9695881d77512e97ade8d3c59c111c8a9065db9f728b769cbbc5fa3f",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1805,6 +2349,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9b3a9a53cd77ce01c8dec583780e8425fff011383bec0b4a2581ab13f7dba966",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I disagree": {
@@ -1821,6 +2373,14 @@
       "pus": {
         "status": "draft",
         "hash": "2c676cbc83585c37226f0c5d46d4fa080017c87a9b26660ee9776600701cbc64",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4742871f27f807b1737438c7daf72b99ee78c950d8ad09bb70a46f614deb6cfa",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1847,6 +2407,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c81d5a322b329d0e4d08291d8cfb04a98364f3764ef7b2d7154f8fa48fcc16a0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I need an interpreter": {
@@ -1867,6 +2435,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b7e750cbccbb4c83ea20ee5fa001dbbc152a7a7e88a0f840547ef43ac3c75f03",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Pen": {
@@ -1881,6 +2457,14 @@
       "pus": {
         "status": "draft",
         "hash": "cb8520ad82a2223268893a680f36a528d32f649c04aca6b3ed420996a3f997de",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "3afda9c1bd324f7592880cca3a31a7cc3e70f35648860878ed80c89b6d7c0dea",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1905,6 +2489,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f48293fdb16d36fa0514ae1b8c6f0c828debf06477f10789a5607edf7da8c736",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Rice": {
@@ -1919,6 +2511,14 @@
       "pus": {
         "status": "draft",
         "hash": "12acaf7336f2ff3655417269bcaa3fbf23f8e3e596bfce5bd1213e2f5bf858f1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "e233a13a49e5110647b505962b1e6b36264fdb70cd7e8afff2cdd6532c0779d1",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1941,6 +2541,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b4bf241cd10ee181a00f77f817e8b85ba6f50b9a3bb83c99774e7b085e2f518a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Salt": {
@@ -1955,6 +2563,14 @@
       "pus": {
         "status": "draft",
         "hash": "b3eaa7c60848758fb578bd2e1f71ea278f00406b3adee47a3b3518d68d8ffc82",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9e3e97236c4ecaf22657d827086c8b2afebfdb2244ea36cfa777c93c662705a0",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -1977,6 +2593,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a407325e0081cb7db7869427e4faf30e0fc8dcf53c03c7c9f9b92e118ec05a6d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Car": {
@@ -1991,6 +2615,14 @@
       "pus": {
         "status": "draft",
         "hash": "5a3033ebf83846f20f3441dac720ea8a544041a12f2808d657566b610fedc07e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1a19b5468c0683ab60b045d013481dda450d24eeac6e751dfc9d46f2ed40ec3f",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2015,6 +2647,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d75d2462a591b83bd8af4b9282b40198300841388ba06b4e8f54deeb04b97560",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What time shall we meet?": {
@@ -2095,6 +2735,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0002e2d87fe9c9ab93de367393f11190587ddb01aeda4cf0e5feb6c7d4fe61ec",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Take care": {
@@ -2117,6 +2765,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5a3341b32915bc1ab26f4aa11fc627c588b5fb3d8cfa3c7de7b85a7dab6a608d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Last week": {
@@ -2133,6 +2789,14 @@
       "pus": {
         "status": "draft",
         "hash": "9ead66b4dc6ef3953cbc69e912c48db93b9e3531217adb11c350cfeb7003a234",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0cf8b14f4651f4ded1d7115605bf62cbe73022e399f57771e965db82d8cd6cee",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2155,6 +2819,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "3e0b634699d4c9120178a54942e1a534a136c86ef7a468e52af9e64d3778c9e3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Now": {
@@ -2169,6 +2841,14 @@
       "pus": {
         "status": "draft",
         "hash": "d2d5e4ca6285f7d488e1631aaacf4045d9b0db467bda0fc74b487ced3b3c3f04",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "43584f37c1f4932ff09f95daf231e5d3caa45e6e05dfa751f6b0b33a01c830c5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2193,6 +2873,14 @@
         "notes": "",
         "previousReviewer": null,
         "previousReviewed": null
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d7f366f697015d5d12cc99d686722aa3cc5b93c60f78d2c740566a92016457a8",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Good afternoon": {
@@ -2207,6 +2895,14 @@
       "pus": {
         "status": "draft",
         "hash": "576ad4994d7c5ea1eaa198b0fd31afbecc33a831dd6c2466e587f8b4c9909f66",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "552594ef8057e087e8fa0a687f1251d0ade677b7a877d3e8a8d4ca4a80926242",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2229,6 +2925,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "be09a6bef462c01e02754658f9b6e557a8a4c8836f7d94e7b42eb54b3180216e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "And you?": {
@@ -2243,6 +2947,14 @@
       "pus": {
         "status": "draft",
         "hash": "a8cbbd2868103aac0b92293acedb75b395ecef994f547db0628c690a215d3c2f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "807ba54261b76b00cf0ad8c00059f1aa8cea9d72a68fc47f6005c600c05ab18a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2265,6 +2977,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "38e5b024a6d4fff93f5a86e41e91065c440b46d95dc7fd0c6b88acded45a0ca3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "See you later": {
@@ -2279,6 +2999,14 @@
       "pus": {
         "status": "draft",
         "hash": "dd58aa2fa0ea86e37eca9426d9d20b10e5b10a1db4ef8773b8edc1f1c73e1fff",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4a1e5120382383b7222c605e75e7f5e548f51f479d3d469ca7a1587fb74ee317",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2301,6 +3029,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "16cb1a08a5ae0eb6589c6dcdb8f2121e443b207c393058b044229413bc19bb41",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "How is your family?": {
@@ -2315,6 +3051,14 @@
       "pus": {
         "status": "draft",
         "hash": "40db4b7b38e1cfc900b8c0d7c180fe03f9c3effbb4cbb40e40091ce598d49e0c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "21663e2425e793df0be7c0bc0bce9d4a039bacbf0820a53478e0c33f7d1960c4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2355,6 +3099,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5a7e70e980c96f3b79b5245ddfe5d86ffe76dedbd8bfbac7f059952fb28d867e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Okay": {
@@ -2369,6 +3121,14 @@
       "pus": {
         "status": "draft",
         "hash": "bdb351a3eac0cd06202895a5127db5cdcbbda223623decbc4172095f2e13ba57",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "536edaf7cdd1aebb542d0245c0819ac4e67222bd60690d4c2b796431dd2ff551",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2391,6 +3151,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "909009a4821ef09eba5b9f3bb5a56ca1e7c1167b84a39443891cc744488c3117",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "You are welcome": {
@@ -2405,6 +3173,14 @@
       "pus": {
         "status": "draft",
         "hash": "cd3c7322ba1a46f10c44d2889c0259bec4770dc1f75a0ce5151003d26de83415",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2313dbbb686a3b374fa950474132cb5c42de742b1b0e6f8e456c04a9e8bed7af",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2427,6 +3203,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "ce6b676370dc674565c73c6d996b51cff19d4af4c87219b0771aa48364c411e2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I understand": {
@@ -2441,6 +3225,14 @@
       "pus": {
         "status": "draft",
         "hash": "581ae360b273c277d92f37e21287b72280696dac624946790b5a73a322abb971",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "ea66d23efe6cf1431e8a7d1abc92d3c1cda2ed95dda2229e5dad443df82de70a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2463,6 +3255,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "31b86e9372ca7d41351ea056bdee281dc23390204d378e54c7d6b77b4de925e1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Do you understand?": {
@@ -2477,6 +3277,14 @@
       "pus": {
         "status": "draft",
         "hash": "16acc185fe9322fc9e98865ae85704a04770648d3fd87690172e96c5365f0a4e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "230dcc940541631a75667b544a68726482f13d6e14d50c5997bcd5d4d6fb680d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2499,6 +3307,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a81a3737f5b098b4d451cfde09b9cf7e13e89e35591af826e33ddc7009ef4d5a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What do you mean?": {
@@ -2517,6 +3333,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "698ca2fbf17b4124364b0e653803ceb7189cc5bc846c9f042c99c7e3f38393a2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Speak slowly, please": {
@@ -2531,6 +3355,14 @@
       "pus": {
         "status": "draft",
         "hash": "d666ee5c36939be0a72fc881367f6a7a0ece0053bcbbc9b86e267b50ae7f5927",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a575d7ef08be6b5704d3b87bab9cefc52e7903379a000106a5612697be6b95ee",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2589,6 +3421,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "67ef37ba9c5f8ea09f963f6cb7972d9df70605861e8cbf7aa89e194548182887",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Come here, please": {
@@ -2603,6 +3443,14 @@
       "pus": {
         "status": "draft",
         "hash": "c586fbdf673fec40bc84e054f2c10a881653aaefbd4d151b1fea9940c6ada793",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "69b6c03a070613b68fa70deb0b8d6ee28f5db2bbc9f821d6adb6aae9b0c0d83a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2625,6 +3473,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f60d976a91507856bc57034271b7e5ee409a191ad1220578e771b21318029a6d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Who is that?": {
@@ -2639,6 +3495,14 @@
       "pus": {
         "status": "draft",
         "hash": "9ac4de12d3afb3404e0850af7c2f108f7dcdc34132763a9a41c8e1fe9c7d9b6a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b576f07bad3a4b24c7b28e227aa7a9813f5c9feb11f196fd2dffe4f68b45aeec",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2661,6 +3525,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a98e8598e033452aae7b9b2ed8a91613e6007c6937947bfaa6901b371a3da91d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am at home": {
@@ -2675,6 +3547,14 @@
       "pus": {
         "status": "draft",
         "hash": "b158224b6f781d5a5aa752661a0b3137a7aa6508bbd1f3938f6ac0f98b40d185",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "586d4ff4cd1563eb9d63731564b85a418aa5a633be701ae36737703d23f1c8e8",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2697,6 +3577,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "16fc1f0e01eb7a9e12e2233b77625514fb63ea592eb28774925432687b66685d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am ready": {
@@ -2711,6 +3599,14 @@
       "pus": {
         "status": "draft",
         "hash": "50eb2d1957ba6220b991d0d87746090527051b25677d9fabd05cb22031c2179b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "633f91d6ad2afac960db550f5b9332379bc2b478fdfa59aed78867b365d6ef3f",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2733,6 +3629,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "57009f83a44af7ff7c7c743310defcc0a56bba83ec116cab77db3989635d7ea8",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I will come tomorrow": {
@@ -2747,6 +3651,14 @@
       "pus": {
         "status": "draft",
         "hash": "05e38e36f2ff29b458c73d5dbc7a2620d76b0c8b02532d2dafc1154009347527",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7c8ca706b080e1363afc6779ced66937e63fe7cf1a0ac99a6960e166f23563a5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2769,6 +3681,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8d65d82f15570734f1495810d769acbe57cdcd7f0251054c217799a0840bf787",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What are you doing?": {
@@ -2783,6 +3703,14 @@
       "pus": {
         "status": "draft",
         "hash": "8e17fd3c8d499e32f9c9dd19d45c917b4940f2367ba7bbb5c5660a13779a19f2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "65cd70731018c7ace1083690501189aeffcbc49f8bdf15b4a868fa739e11617e",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2805,6 +3733,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8d98b793b85211f21d067ceec0809b2e0ab3fbd782d31dabee87075bcdb5c568",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I am coming": {
@@ -2819,6 +3755,14 @@
       "pus": {
         "status": "draft",
         "hash": "56abdddbe18e45ae9d8bf6c87415b2c8d1c10424c3063194f3ead3939a1875cc",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b45195cbae786d4203a91832fb445b3a59c7e1c99b1554a0df6cbc0d9cf3e9cd",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2841,6 +3785,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4a7b3a5b0d2093bd4266cb2ec88088436ae77084b26207e11225b37df4ca3817",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I do not like it": {
@@ -2855,6 +3807,14 @@
       "pus": {
         "status": "draft",
         "hash": "7992ef84201b8c3c07707db56ce8617b5cf097aadacab42459df4e558603637e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5a9f267c3973260043e9905dfdd5013b864a0292bd7437367d310398464b3a26",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2877,6 +3837,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5b62184aa3ef2ec39625de4acd6ed4902d40e1ab06cd55d9f45789c988132cc0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Everything is fine": {
@@ -2891,6 +3859,14 @@
       "pus": {
         "status": "draft",
         "hash": "0b0d952e0bff2f0acd40c7900941ff147365cafab131772f68b63419ace0251d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9952360bb3ffce48913f42dcd4265d8ec052ca42a249dd23f0f8e5675375bbe8",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2913,6 +3889,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1ef71ce34edda6640854cd8d4638af3a45b011eaf21fc8ee71eca8ad24ce1cdd",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where are we going?": {
@@ -2927,6 +3911,14 @@
       "pus": {
         "status": "draft",
         "hash": "50be34f4ec9251ab7e8fe1529054827361b3859efed79a4efe95ba50bbca7113",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1b8ca49b8112a4d0785b662d7976a8d10dd17ae67bffa5b78ccc350f4fa781d4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2949,6 +3941,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8accc8c2768145c52f2e8d27113458c85d79113b1a55d408d57e80db00535823",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Later": {
@@ -2963,6 +3963,14 @@
       "pus": {
         "status": "draft",
         "hash": "b622b5849d0b3d1e89f3f2d84a15f63f343b7019231c60239d9770cff66d9e34",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9d2ca261281a158abb6a8ed6cccc222d56eefb8fe9606f21920f2a45714057a8",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -2985,6 +3993,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "119af509ad0770c505f73a3dba50874c651f3230b371dfeeb0088d8ba68e375e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Evening": {
@@ -3003,6 +4019,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a9b1124b34615118f85ed09bec2cc88b8edbe0560c86db5ac51d56d66bcd2f1b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "When will you arrive?": {
@@ -3017,6 +4041,14 @@
       "pus": {
         "status": "draft",
         "hash": "5dd5713d91df61d9da345492b1ffbb13bbffe32e6a0b52fd5fdf9fcad962b734",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bc6f50622403c7443affcd53bd4e9ac084a959428fd95628c7563ead15a7de12",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3057,6 +4089,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "382aa4ead27b0efbe420c4a67e80a164cef9f41841cf819f15254456d6890fd0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where is the railway station?": {
@@ -3071,6 +4111,14 @@
       "pus": {
         "status": "draft",
         "hash": "b3cba844fa34696406202ca3c70fb681d41e9fdef59bbbebb2b0a3544806f7fb",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b6f4f3f9a7afeb8b2c53318a8cb40d6866c264bafdca0090c1033b525955925c",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3093,6 +4141,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d4317ec6b33c6cae8df10eb2f1a6a15c36692c1ba8f4a063449127072a801d2f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Please stop here": {
@@ -3107,6 +4163,14 @@
       "pus": {
         "status": "draft",
         "hash": "fd3469d19c4bb432876095704869ce2352444b18fe1a46fb6d9f095554f2e4e1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9d42ca9ace64083e343b728dc34b8bf0d9dba0809899507a33d794b6093a35c8",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3129,6 +4193,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "30579dabf03564bb77f274ac4664b69f6737b8db1e70cfa77a53b3966230aad8",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Is it nearby?": {
@@ -3143,6 +4215,14 @@
       "pus": {
         "status": "draft",
         "hash": "ea49d62f55fd680fe1bde380e5435b3648a219780699dcb386c44c3ae4dbe76a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "88b4b25884590be02c8a058a3c9df5c45cd1cccfa76dc23447ffc62161bc953a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3165,6 +4245,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "56e90b73b4aed9776bcad6c6c6cdeed98d23a358db23dd16ecd0999374b3cb9f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "How long will it take?": {
@@ -3179,6 +4267,14 @@
       "pus": {
         "status": "draft",
         "hash": "8398ac78d401df9e937b22915d1c7936d2c2e6968a96c1478191ae4db9b41532",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8e7a862f539ef8728e8aa552c91cecceeaf7f1ea4a42673335cce1756a1718f1",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3201,6 +4297,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0d34c5455d004686e06f1349653a95fb6299d1e16fe6510fcc3495483435d1b2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where can I buy a ticket?": {
@@ -3215,6 +4319,14 @@
       "pus": {
         "status": "draft",
         "hash": "c937e902f472beadc0c024f97d818854325468e457b29baacae6bca602b6fbbd",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "092aa15133eb5ea3f07f273475ee80e0403b0d20b12b297ff3621bda9dcede99",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3237,6 +4349,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bc70f3f40afe1e52468516db965d0168fc9a420e94dd7c1d5de32445fb8ced33",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where is the restroom?": {
@@ -3251,6 +4371,14 @@
       "pus": {
         "status": "draft",
         "hash": "0551788bb2da2b30767156c886d4880131426ce0ea60beea8658cc5a37f29f4d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c1218462d522feb40f7ae0c723c4d62c162d1b9f3a482effb65607ac299f16a4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3273,6 +4401,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "289d2f124b47f8c9599ccc1532ac19aa512f5d226612a13cc37d998d79353a86",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "That is too expensive": {
@@ -3287,6 +4423,14 @@
       "pus": {
         "status": "draft",
         "hash": "f37bd88593cbe1e2e899153e02275853e18fab2a3cec82d64e69674c0623497a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "02d3c8ba36b3701f5c81ae26945d442f8110919600ecdd9d5140b9d32781c27e",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3309,6 +4453,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8f25dc9ab52a474ccc52ae9652bc71a7eef303661bdb02cd3535751840d77705",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I do not want this": {
@@ -3323,6 +4475,14 @@
       "pus": {
         "status": "draft",
         "hash": "358c32986538da021310945755c6b125d6974030340e02418d78a8ddc237c0c1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "e4c4bb285c9c381e655e90f2511ebfb5716a38a1ecf42e42c05a6d77e57645f4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3345,6 +4505,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "87382fe3d7ddee2a4c69f30438256afa9da36392a873dece0713431f404fda21",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Can I pay by card?": {
@@ -3359,6 +4527,14 @@
       "pus": {
         "status": "draft",
         "hash": "f4443126f97c4d99f925aa717c8788a91468fefe6f490723cfcce0389fe79195",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5af2af08d079d94f5c08069cf788bedc5aa30674c71c3d59b79d94f32481dea5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3381,6 +4557,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4db3408a7af019a7b202d183ec87083b93448851f12468611793b013582dd58a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I need change": {
@@ -3395,6 +4579,14 @@
       "pus": {
         "status": "draft",
         "hash": "60b899c91f47986fcbb164c7931c97c3d4d7deabe5c6ed50bc0bc9526dc11837",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b29401aa260cc10964c33cc53bfb68b78cab68cce7129b5d334b0fa399c03bdd",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3435,6 +4627,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c95d004e0550f400eab8d202f20f669e0257e8d19c2c897d7a357ba248884135",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I need food": {
@@ -3449,6 +4649,14 @@
       "pus": {
         "status": "draft",
         "hash": "4e09700a05d441e14bb3887a92fccf7c2fb4b33264f24308bf5e670cc38160d9",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f842ca149af5b2ef1fc0d500b800e51494cd717c95184da85746e163f50a35fc",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3471,6 +4679,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "cb0ae32194a5aea84959cb680e66134f3630a61e9656ba1435ff27a8b15150f3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "No sugar, please": {
@@ -3485,6 +4701,14 @@
       "pus": {
         "status": "draft",
         "hash": "4f6225222b1538a075e616034e70d2f2ba05f3c92d51d15b56516f931c9b7b60",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "25fcb648120fd60aa9b5d024f57015d00885b574fd12cc87e2bc05142e2d8796",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3507,6 +4731,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "583b3fed08d813c9e7fa9e0a01934618ddfe5e3b88a9f913b5538efc2b6672e6",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I do not eat meat": {
@@ -3521,6 +4753,14 @@
       "pus": {
         "status": "draft",
         "hash": "6f05e374d4e88e0168a5db9af36c1f50c6e9f7b857ff4bcf21fba27b1c8ce1eb",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6cd1a5dc8d8c31c9567414d8184ccfdb33870911962da2f16f529c2cc7704a99",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3543,6 +4783,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8ee9bee092905983a4bf75d92f675ce53cb46bbdf5b9c3832c6e3b9f6e3019c3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Please bring the bill": {
@@ -3557,6 +4805,14 @@
       "pus": {
         "status": "draft",
         "hash": "c2fc4262818ac84158819e45a5db8198ec26a8098bc28133b7944daa78843316",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "dfe6d8c6e51011ed98f45e9e2a7a1972cf95bea5722aaad8b8962b020b9d898d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3579,6 +4835,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "dec873d9ea53937e166247c4cf4d8e0324e4f964a1d49306c6f06cdd67f1bd24",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Lunch": {
@@ -3593,6 +4857,14 @@
       "pus": {
         "status": "draft",
         "hash": "50d8979eafe7643eb53dcd3cb02a144aa81f0a48c88ff71c067cad3f849d93a2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "024c0223991aeb228527e7592bf0cf31a4b439d276e0823230e1975aef15b5c3",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3615,6 +4887,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4ac9229c83a2d19a03b8fec8a02c615180fdac510e86e53b9bddb5a05c72d5f2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I feel sick": {
@@ -3629,6 +4909,14 @@
       "pus": {
         "status": "draft",
         "hash": "66f418dd4988a456ef86294bde5d84606d1c6740bf34bf6412291239c4446360",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "170fd8e6c6accd49d8bafd44458bdd3c080582e660c60e7ac3f7c20da567a45a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3651,6 +4939,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8ad088b42ce697746a5e535650166adab2bfff32177c7f51e2a5d807b126736f",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I lost my phone": {
@@ -3665,6 +4961,14 @@
       "pus": {
         "status": "draft",
         "hash": "989cc9ad525760d16c652369d434ed67c18ae3032118a7078bd780a7c2ac1d59",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f2e735d34c1598574b527d796a39fcb9efed9197e21595fe364f9366ea664e17",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3687,6 +4991,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6017736f3e8bc3e46791adc74e26121c116ed407fc3ada33ab4f272fb00ccab2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Is there a pharmacy nearby?": {
@@ -3701,6 +5013,14 @@
       "pus": {
         "status": "draft",
         "hash": "09476b06212ecf595dcf04f5a52962556be8887264707a8f8d65e2fde658eaae",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "70dd3fe01403c3d142f52d291db306b3f57a91cd8107ecdb9a6df200fddc9ce2",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3723,6 +5043,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c784f0086fbe5428a8101e0945a4b5c3f79313e8d8db7998005b3c7b2ecc815a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Where is the office?": {
@@ -3737,6 +5065,14 @@
       "pus": {
         "status": "draft",
         "hash": "72e5c76c3f3682d3168e36a5dfc5ac1ef40f3caf8c1d0822b3b50dc913d1ad17",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "19d1d598646b195ce208023a18a84c436cae77816b8fb41cf2f44a144fd337cc",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3759,6 +5095,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2a5f26c8e3180789fad153795c8e43dda96772d66d3037a6b8ce7245e9dc2eb7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Please send the address": {
@@ -3773,6 +5117,14 @@
       "pus": {
         "status": "draft",
         "hash": "0f984951ae8294eaaca019dba7de672e103210a5970861cf44080cf1cf2ea9f9",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "29ba5a3c0a435b2c2b2769c5bf0e7c2567f7db641dc4b8f2dcaa987432bf030d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3795,6 +5147,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2662ac0627bc4da02f27f1afd135307ab54c975c1ab0b46ea5658d4f1c9f7514",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Let me check": {
@@ -3809,6 +5169,14 @@
       "pus": {
         "status": "draft",
         "hash": "bfba39ce0a2594b630dadf9bbd407efed74c7ef93f3d34d9efbdb1a633bbc3c9",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "894b202ca51c220ec69c2b9817d38496ef35d4ce97e04c5b7fdf790c78ee16a2",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3831,6 +5199,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9273980466a3c3897bcf743f850b3f2cb1d5a47da770cc4564840710a77a4c71",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "What is your phone number?": {
@@ -3845,6 +5221,14 @@
       "pus": {
         "status": "draft",
         "hash": "24994bdbb5fecb0dc40704b20079e036bc1dcc249fef93e5f1797b8028efa845",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d17fd6b29d364622da3c664b8c5f6449030ac0b5ac5a109b60f0016f3c6edde1",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3867,6 +5251,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "54d3a5b5b502e5bbeabf7b5b738079f021db7e92a17b9cb0046304a2ae7dfe3e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Water": {
@@ -3881,6 +5273,14 @@
       "pus": {
         "status": "draft",
         "hash": "5986e1b8010ffd3cffbd90fa08147243b02531de6d133fce3028f5724e073463",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "327b54d04f71f2126114d9d61d4c3640ca0fc5b30878ad28416ff634a51a712d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3903,6 +5303,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "ab2775f0d353ec36de0746f01f8c96108f61f28af9a350d647d194cbd22dcbd7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Tea": {
@@ -3917,6 +5325,14 @@
       "pus": {
         "status": "draft",
         "hash": "9ba38e642f3fb91559464822e40aef3f6ad47079d0da7e98066d732dec16100a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7e005ba311f86fa76eb028796ba28ad3e81f594c7c75fd6a7fbbdc89deb511d4",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3939,6 +5355,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c86bc88f26043273549fe166459b6769b91f053efc7a3750be60c3bc8aaea8a7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Home": {
@@ -3953,6 +5377,14 @@
       "pus": {
         "status": "draft",
         "hash": "e6e4b11eb4537c9876d63758c1bfcb6afa545116e112121527d51cf59c8070c6",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c8ae97be80f3867c089e1c9ffa2d7cd62a6f26055fe67be3ad7ab9a6e7131da7",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -3975,6 +5407,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "dc6e2aafeb9e125b69d1b143f05c66414e6e1a4f46c163a52a6d289efeef27c7",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Hospital": {
@@ -3989,6 +5429,14 @@
       "pus": {
         "status": "draft",
         "hash": "6d3626300ee36d802defc5e36e37767e385e910d8da2bf2b6996f18153cd59e2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1f6835c0d878fa0e14800964a47b4f772f71ff202badb4c7271dd6a70e3e7533",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4011,6 +5459,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "e8ec877c8da553d3c55be4e735c406596a5c12c545adfd3c0c6a6108c87aa7ff",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Bus": {
@@ -4025,6 +5481,14 @@
       "pus": {
         "status": "draft",
         "hash": "38576889442e3e30ff7d47efee1e7ac61be91f40ae03094982ea561e50916124",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c7a3de26eb057205ed09f6bc4e755b8261c61ca46740c70cb32ac775dc0a89a5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4047,6 +5511,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9c1e8bd22488de3be50dd9aa1af95e78235da2a28bd5f6133ca6778855497174",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Money": {
@@ -4061,6 +5533,14 @@
       "pus": {
         "status": "draft",
         "hash": "b085025de214b34f705d4b23eb1a86330140dd6a3a56d711e89d7ed98329a297",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "0eb863c78da3e38b6b92d1f3999566e5d8e17a6f700a112c8993cf6bfc48f70b",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4083,6 +5563,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bf8b5d378f010ece0dc4d42c937a94046405d4f80b64c938c6947cae77c2210d",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Road": {
@@ -4097,6 +5585,14 @@
       "pus": {
         "status": "draft",
         "hash": "c02c8e3ca39bfe8f02fd07c83db0a1931bbcdc41686c6dacd612596c02f9b2c9",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "a44c7ba211320a43e426a37960fda386d1034270704cf38a6b1bced7feb7388a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4119,6 +5615,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9baff1803c0a813d12a025df8bed03af1e317138d524291b5e40f2436ffedcc4",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Mother": {
@@ -4133,6 +5637,14 @@
       "pus": {
         "status": "draft",
         "hash": "f38c026979f0e4a22b5138488a43695b04ca4be9ced5a8fa981ed66ad504b3e4",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "568f6dca9137594612c20ea33a37b029b7354076bc467f31c92be30a2712fc6d",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4155,6 +5667,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "069af863e908e627e1e2c28c64cd9710605566fba39cdc27e6026df9b352ecef",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Brother": {
@@ -4169,6 +5689,14 @@
       "pus": {
         "status": "draft",
         "hash": "d34f35df0f5627dd0afca5d97c44d0ddf1c509247b3330ebfca1f16b73712363",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "f6c71210522b228724afa3d344c791e14aea6af8f06747f22fe3ec199842d9d2",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4191,6 +5719,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "22a82bc61fef0e31b6c2ec54591b931b14a600d87e3d9b8db9d107c0e6bae8d1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Son": {
@@ -4205,6 +5741,14 @@
       "pus": {
         "status": "draft",
         "hash": "11f9d5ccc7cf4ab06997838a56125674b5d7b8e7439b3bf0e6a7e14ce18f8ae6",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9231b93fd67f48d7cb959b7928c32787492fe2a15a51c744d39f4ea54657352a",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4227,6 +5771,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "115425d59e4ae5f5c99d237ba80caa277b260d41eb867c3794e58141ca7233de",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Child": {
@@ -4241,6 +5793,14 @@
       "pus": {
         "status": "draft",
         "hash": "a84eb837b18959c52834b2d0d4cb70736e16aa845afb39d52ae719ed971c7371",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "5f887419f463425a6f06d8823b08d2583f65830a488952bb2ee78ec6f70d9959",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4263,6 +5823,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "bc62d1b6b936c78dbbd0bbe5572e32d03c66b98b4e4ce961b44249c344f570ad",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Language": {
@@ -4277,6 +5845,14 @@
       "pus": {
         "status": "draft",
         "hash": "6912cc9870361a30219263152a211d50d19bb236bccf03518f3f752f79d7505e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "9f6fee1aba17a56586bf16a77b07b1a76d8c4e867430c6ee6abfa3128b55fa98",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4299,6 +5875,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "d1648bacbc1630a60ebc0091fa7a4cb7d831c4696a80f302dcacfc59838895a0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Urdu": {
@@ -4313,6 +5897,14 @@
       "pus": {
         "status": "draft",
         "hash": "234d81e4dcbe229b248be0e241fc76ab84f0aef878c3cfb8ca7eb46e729742d0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "eee6b050d047e64a82b7e9640323929b7d48846ed284b855b22f230f7b2a8b46",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4335,6 +5927,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "06a6e09c689270a3fd35342252473c4e95b44e331856ed30cc6021b45fe82038",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Hot": {
@@ -4349,6 +5949,14 @@
       "pus": {
         "status": "draft",
         "hash": "70d84e4deaf4fcc08ceacc60baa8d996e62442db29010353a63d90128d240a85",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "312490eda9072580667cbdc5521213e52afd5ee6eb0d8c33ba3bc190907d3fdf",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4371,6 +5979,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6e87e42fbc222f499ace01253dc9cc102ea259ef431077b67795bf0cee423668",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Big": {
@@ -4385,6 +6001,14 @@
       "pus": {
         "status": "draft",
         "hash": "2d94ad0440d0a221db810bd6e44677a0e46fa0004740259c6b5d6b751c51ba84",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7d4ca7f48effd6022051d7437696e2a370998f9d899f87ce5309cc1bf701fc98",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4407,6 +6031,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "6a7339bb759788f3e3d04633b3fa4a968fb095e32a734a5a447f6599b6fc3712",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "New": {
@@ -4421,6 +6053,14 @@
       "pus": {
         "status": "draft",
         "hash": "d79d591d184cdecf71619bed57bba94d703fc0434933578ae5a847f65400f3bb",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "3cc493bc5b3b9b5169448290ee9c80af5e7d0fc03b92d79452024aefdcf3b5c2",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4443,6 +6083,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "4fbc8134f6d04d80cc0c3dbb1e3e31bf126a7af0af838674157b4a12a212bba1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Six": {
@@ -4457,6 +6105,14 @@
       "pus": {
         "status": "draft",
         "hash": "08c6ac0ef59d7c4e5382a6f2e4bceebf04eaa664a69b6e400619b23bbabfb38c",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "de07b5383874b2a32bd141d2655a9e8b01ea1b8fc2bed8195e27fc6848864163",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4479,6 +6135,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1b0542878c67f6cdf30e23c175cdcfc8c341b835e66bbf1596a823812397b2a3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Eight": {
@@ -4493,6 +6157,14 @@
       "pus": {
         "status": "draft",
         "hash": "a02f002fa4cf7f642ed6cacc21d10436ed1b58a63ccc95461db37217d82c3c14",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2c467d3673926b209f49dc3b46f97a30126a1d3470e5844052fade66fb2ce332",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4515,6 +6187,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "df897da6e02ecd3093c3c539ad905323f4b8413473f4e6abec237cec612542c0",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Eleven": {
@@ -4529,6 +6209,14 @@
       "pus": {
         "status": "draft",
         "hash": "4567ede3dfcfc60d681010e5c3720a80f423e05b055ac5ab062eef17d73afafc",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "41cbc3e287cbeb5581532e5ce509a62c991a99eadfa9d6276e41eacbbda4d3f5",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -4551,6 +6239,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "80b044f1afc988e190cb0b200f3c2bc63554109f22803000ca0ee0fa9f440729",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Twenty": {
@@ -4569,6 +6265,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "e5ec573b3977ce9d55cb8e5fde4b730d653f8ab5b5d8dd377a7d97bbadfb0be3",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Fifty": {
@@ -4583,6 +6287,14 @@
       "pus": {
         "status": "draft",
         "hash": "404160fa10dcdb56ab7a85a02126538f038cd3d1c55d8e1bc3a97c30eda7344a",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7c848f5005f0ee86169157879311ac899248fd94430927095e64e07a79a8c6d2",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -5055,6 +6767,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "c7f2b9374615183a2ce5afd3e0fbbb6bc4cb531316a350537d2f33cd0299a83b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "How do you say this?": {
@@ -5087,6 +6807,14 @@
       "pus": {
         "status": "draft",
         "hash": "04e2b0849e5e9729f908c2a4da1a0dbebf9e1280faf04adc35804ebaaab04999",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "2514090a48e52023339693ab0cd2cb7162230c40d5e9881ac607e3fb3c29b726",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -5649,6 +7377,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "1708b4253678f5a98dba36d461cd4042a0d80b087b15a5adcd3a788ddc57e8f1",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I will send you the location": {
@@ -5901,6 +7637,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b1316bfb15f94a943bd2737a30ead7a6109e07460aac94b8a542838d14f42c58",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Do you have another color?": {
@@ -5915,6 +7659,14 @@
       "pus": {
         "status": "draft",
         "hash": "e1db7abce0f6b80da0e74c4017900c4cdbb895e16c0cb855911963e75db871d5",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8d791d8120735bc317846ad596d02c67d21cd03f845d01b1ed3044094ea7083e",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -5937,6 +7689,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "8e7881053343096b8ba965b612913401a01c8930f4837afc6d063db642ef61ad",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "I will take it": {
@@ -5951,6 +7711,14 @@
       "pus": {
         "status": "draft",
         "hash": "8da59cf4491c6e6bc48f44eceaff7fe76afa1c0cb76bc319e86099608a7ddc59",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "7cd58d5015200f168775c0560385f183ec58e935fcb122e0d6a5d2ef89bd8abe",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -5973,6 +7741,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "cfdfa1d490e1bbf85b9f8339157ce778a6439c922deeb8b558d1ebdb6a609e4b",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Can you give me the total?": {
@@ -5987,6 +7763,14 @@
       "pus": {
         "status": "draft",
         "hash": "4eb284dfe2937a84e3fb025460216bf54139329337091c9c2e7d97b430994302",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "39c1773084f069b2afb7a7e5c01a116934adf6f4ec17fbb2c0c9d73dfd662cda",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -6113,6 +7897,14 @@
       "pus": {
         "status": "draft",
         "hash": "758585f34f56543daee7a4ab18d5fb3e333b04878c97b4ed4294e9cc49a28531",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "19beee8265dbf262cb88d7a657aff6cd886969ec97a4e6991f879d5af4dcf999",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
@@ -6261,6 +8053,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "00ea4900a341dcc9ed27b0fba6cfb41a522db66746fa4878e35d6e1f9f21e0b2",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Please check this": {
@@ -6315,6 +8115,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "b4c6c3eb0bce6b7888840f7353fe489160d23ae4c9db151e6a8b861404ceb2ea",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "Every day": {
@@ -6333,6 +8141,14 @@
         "reviewed": null,
         "sources": [],
         "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "eea1694c235b5ddf637772cbe15f04fcdc22261f6ebf73a10e0c4ad5721a7168",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
       }
     },
     "In the afternoon": {
@@ -6347,6 +8163,14 @@
       "pus": {
         "status": "draft",
         "hash": "d0d1a6d857b50be432b41ca4cdb355c3c63d7ed64cc46e1ed501da283013432e",
+        "reviewer": null,
+        "reviewed": null,
+        "sources": [],
+        "notes": ""
+      },
+      "cmn": {
+        "status": "draft",
+        "hash": "af81dcf37aa86091075e43941c4dfaa7d3ee9568a4294215adcaaaa3bede8480",
         "reviewer": null,
         "reviewed": null,
         "sources": [],
