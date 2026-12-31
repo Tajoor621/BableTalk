@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20261227-1';
+import {abortable} from './operations.mjs?v=20261231-1';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;
@@ -117,7 +117,7 @@ async function pdfText(buffer,job,progress,readScan){
           try{
             await abortable(render.promise,job.signal,30000,'Scan rendering timed out.');
             job.check();
-            text=await readScan(canvas);
+            text=await readScan(canvas,page);
           }catch(error){
             job.check();
             throw new Error('PDF page '+page+': '+error.message);

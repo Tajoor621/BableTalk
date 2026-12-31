@@ -1,11 +1,28 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261227-1';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261227-1';
-import {translateWithPolicy} from './translation.mjs?v=20261227-1';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261227-1';
-import {loadDictionary} from './dictionary.mjs?v=20261227-1';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261227-1';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261231-1';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261231-1';
+import {translateWithPolicy,reviewHint} from './translation.mjs?v=20261231-1';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261231-1';
+import {loadDictionary} from './dictionary.mjs?v=20261231-1';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261231-1';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
+function expandTranslator(open=true){
+  $('translation-panel').hidden=!open;
+  $('translate-toggle').setAttribute('aria-expanded',String(open));
+}
+$('translate-toggle').onclick=()=>expandTranslator($('translation-panel').hidden);
+function markWorkspace(){
+  if(location.hash==='#translator-workspace')expandTranslator();
+  for(const link of document.querySelectorAll('.tools a')){
+    if(link.hash===location.hash)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  }
+}
+for(const link of document.querySelectorAll('a[href="#translator-workspace"]'))link.onclick=()=>expandTranslator();
+window.addEventListener('hashchange',markWorkspace);
+markWorkspace();
+// The root page uses a web/ base for assets. Keep workspace links on this document.
+for(const link of document.querySelectorAll('a[href^="#"]'))link.href=location.pathname+link.hash;
 // Never restore consent from previous navigation or browser form history.
 $('allow-online-translation').checked=false;
 $('auto-voice-translation').checked=true;
@@ -20,6 +37,10 @@ const ASR_LIMIT=60,storageKey='BableTalk:pins:v1';
 const statusIds={main:'status',turn:'turn-status',models:'model-status',dictionary:'dictionary-status'};
 const DICTIONARY_LANGS=['en','ur','ps','fa','ar'];
 function status(scope,message,error=false) {
+  if(scope==='main'){
+    $('voice-status').textContent=capture?.scope==='main'||jobs.active(scope)?.voice?message:'';
+    $('voice-status').classList.toggle('error',error);
+  }
   const node=$(statusIds[scope]);node.textContent=message;node.classList.toggle('error',error);
 }
 $('prioritize-photo').onclick=()=>{
@@ -52,22 +73,50 @@ function cancelScope(scope){
 }
 function importStatus(message,error=false){const n=$('import-status');n.hidden=false;n.textContent=message;n.classList.toggle('error',error);}
 function tell(job,message,error=false){if(job.current()){status(job.scope,message,error);if(job.importing)importStatus(message,error);if(job.chinese){$('chinese-status').textContent=message;$('chinese-status').classList.toggle('error',error);}}}
-function rememberReady(key){try{localStorage.setItem('BableTalk:prepared:'+key,'1');}catch{}}
-function wasPrepared(key){try{return localStorage.getItem('BableTalk:prepared:'+key)==='1';}catch{return false;}}
-function clearOutput(){output.value='';$('reverse-result').hidden=true;$('back-text').textContent='';}
+const preparedHere=new Set();
+function rememberReady(key){
+  preparedHere.add(key);
+  try{localStorage.setItem('BableTalk:prepared:'+key,'1');}catch{}
+  modelSummary();
+}
+function modelSummary(){
+  const {a,b}=pair('main');
+  const labels=[];
+  if(wasPrepared('translation'))labels.push('M2M100');
+  if(wasPrepared('browser:'+a+':'+b))labels.push('browser translation');
+  if(wasPrepared('ocr:'+(a==='zh'&&$('photo-kind').value==='chi_tra'?'chi_tra':ocrTags[a])))labels.push(languageName(a)+' OCR');
+  for(const size of ['tiny','base'])if(wasPrepared('speech-'+size))labels.push('Whisper '+size);
+  if(wasPrepared('chinese-handwriting'))labels.push('Chinese handwriting');
+  if(wasPrepared('speech-pack:'+$('source-locale').value))labels.push('browser speech');
+  $('model-summary').textContent=labels.length?'Previously prepared here · '+labels.join(', ')+'. Browser storage can be cleared.':'No model preparation recorded for these settings. Preset phrases need no model.';
+}
+for(const id of ['source-locale','photo-kind','engine'])$(id).addEventListener('change',modelSummary);
+
+function wasPrepared(key){if(preparedHere.has(key))return true;try{return localStorage.getItem('BableTalk:prepared:'+key)==='1';}catch{return false;}}
+function showOutput(text){
+  output.value=text;
+  $('review-hint').textContent=reviewHint(input.value,text,source.value,target.value);
+}
+function clearOutput(){showOutput('');$('reverse-result').hidden=true;$('back-text').textContent='';}
 let results=[];
 function updateExport(){
   $('save-all').disabled=!importedParts.length||!importedParts.every((part,i)=>!part.trim()||results[i]);
 }
-function resetImported(){importedPhoto=false;$('photo-translate').hidden=true;results=[];$('save-source').hidden=true;importedParts=[];importedIndex=0;importedName='';$('import-pages').hidden=true;}
-function newInput(value,keepImport=false){if(!keepImport)resetImported();input.value=value.slice(0,4000);clearOutput();}
+function setImportOrigin(photo){
+  importedPhoto=photo;
+  $('scan-warning').textContent='';
+  $('text-consent').hidden=photo;
+  $('image-consent').hidden=!photo;
+}
+function resetImported(){setImportOrigin(false);$('photo-translate').hidden=true;results=[];$('save-source').hidden=true;importedParts=[];importedIndex=0;importedName='';$('import-pages').hidden=true;}
+function newInput(value,keepImport=false){expandTranslator();if(!keepImport)resetImported();input.value=value.slice(0,4000);clearOutput();}
 function showImportPart(index){
-  importedIndex=index;newInput(importedParts[index],true);output.value=results[index]||"";updateExport();$('import-pages').hidden=importedParts.length<2;
+  importedIndex=index;newInput(importedParts[index],true);showOutput(results[index]||"");updateExport();$('import-pages').hidden=importedParts.length<2;
   $('import-prev').disabled=index===0;$('import-next').disabled=index===importedParts.length-1;
   $('import-page-label').textContent='Part '+(index+1)+' of '+importedParts.length;
   importStatus(importedName+' · '+(importedParts.length>1?'Part '+(index+1)+' of '+importedParts.length+'. ':'')+'Text ready. Review it and tap Translate.');
 }
-function loadImported(parts,name,isPhoto=false){importedPhoto=isPhoto;$('photo-translate').hidden=!isPhoto;results=[];$("save-source").hidden=false;importedParts=parts;importedName=name;showImportPart(0);}
+function loadImported(parts,name,isPhoto=false){setImportOrigin(isPhoto);$('photo-translate').hidden=!isPhoto;results=[];$("save-source").hidden=false;importedParts=parts;importedName=name;showImportPart(0);}
 function resetLocale(select,tag){
   const previous=select.value;select.replaceChildren();
   for(const [locale,label] of speechLocales(tag)){const option=document.createElement('option');option.value=locale;option.textContent=label;select.append(option);}
@@ -88,7 +137,7 @@ function updatePair(scope){
       (ocrTags[a]?'Photo and scan OCR supported':'No photo or scan OCR for this source')+' · '+
       (speechTags.includes(a)?'Whisper supported':'Try browser speech instead of Whisper')+' · '+
       (a===b?'Same language':modelTags.includes(a)&&modelTags.includes(b)?'M2M100 supported':'M2M100 unavailable for this pair');
-    resetLocale($('source-locale'),source.value);resetLocale($('target-locale'),target.value);phraseLimit=24;renderPhrases();renderDictionary();}
+    resetLocale($('source-locale'),source.value);resetLocale($('target-locale'),target.value);modelSummary();phraseLimit=24;renderPhrases();renderDictionary();}
   else{
     const {a,b}=pair('turn');
     resetLocale($('turn-source-locale'),a);resetLocale($('turn-target-locale'),b);
@@ -101,7 +150,7 @@ function updatePair(scope){
   refreshControls();
 }
 function syncPhrasePair(a,b){
-  $('phrase-source').value=phraseKeys[a]?a:'en';$('phrase-target').value=phraseKeys[b]?b:'ur';
+  $('phrase-source').value=a;$('phrase-target').value=b;
   phraseLimit=24;
 }
 function phrasePair(){return {a:$('phrase-source').value,b:$('phrase-target').value};}
@@ -130,11 +179,17 @@ function addEntry(parent,row,removable){
   const b=document.createElement('p');b.dir='auto';b.className='translation';b.textContent=row.output;
   const actions=document.createElement('div');actions.className='small-actions';
   const open=document.createElement('button');open.textContent='Open';
-  open.onclick=()=>{jobs.cancel('main');selectPair('main',row.source,row.target);newInput(row.input);output.value=row.output;status('main','Loaded for review.');};
+  open.onclick=()=>{cancelScope('main');selectPair('main',row.source,row.target);newInput(row.input);showOutput(row.output);status('main','Loaded for review.');input.focus();};
   const listen=document.createElement('button');listen.textContent='Listen to translation';listen.onclick=()=>speak(row.output,row.target,speechLocales(row.target)[0][0],removable?'main':'turn');
   actions.append(open,listen);
   if(removable){const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{try{writePins(readPins().filter(p=>p.id!==row.id));renderPins();}catch(e){status('main',e.message,true);}};actions.append(remove);}
-  entry.append(label,a,b,actions);parent.appendChild(entry);
+  entry.append(label,a,b);
+  const hint=reviewHint(row.input,row.output,row.source,row.target);
+  if(hint){
+    const note=document.createElement('small');
+    note.className='review';note.textContent=hint;entry.append(note);
+  }
+  entry.append(actions);parent.appendChild(entry);
 }
 function renderPins(){const parent=$('pins');parent.replaceChildren();const rows=readPins();if(!rows.length)parent.textContent='No pinned translations yet.';for(const row of rows)addEntry(parent,row,true);}
 $('opposite').onchange=renderTurns;
@@ -149,7 +204,9 @@ function renderPhrases(){
   const rows=phrases.filter(row=>row[a]&&row[b]&&(!category||row.category===category)&&normalizeLookup([row.category,row.eng,row[a],row[b],...(row.aliases?.[a]||[]),...(row.aliases?.[b]||[])].join(' ')).includes(query));
   $('phrase-count').textContent=phraseError|| (phrases.length?rows.length+' offline '+(rows.length===1?'entry':'entries')+' · '+languageName(from)+' → '+languageName(to):'Loading offline phrases…');
   $('phrase-more').hidden=rows.length<=phraseLimit;
-  if(!rows.length&&phrases.length)parent.textContent='No matching phrases. Choose another pair, category or search.';
+  if(!rows.length&&phrases.length)parent.textContent=!a||!b
+    ?'No preset phrases for this pair. Use Translate with a prepared model or allow online translation.'
+    :'No matching phrases. Choose another pair, category or search.';
   const fragment=document.createDocumentFragment();
   for(const row of rows.slice(0,phraseLimit)){
     const card=document.createElement('div');card.className='entry';
@@ -240,7 +297,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261227-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261227-1'),chineseWorker=new LocalWorker('./chinese-worker.mjs?v=20261227-1');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20261231-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261231-1'),chineseWorker=new LocalWorker('./chinese-worker.mjs?v=20261231-1');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -253,15 +310,24 @@ async function browserEngine(job,a,b,allowDownload=false){
   const result=await abortable(creating,job.signal,allowDownload?180000:10000,'Browser translator did not start.');
   job.check();translator?.destroy?.();translator=result;translatorKey=key;rememberReady('browser:'+key);return result;
 }
+async function browserReady(job,a,b){
+  if(translatorKey===a+':'+b)return true;
+  const api=window.Translator;
+  if(!api?.availability||!api?.create)return false;
+  try{
+    const state=await abortable(api.availability({sourceLanguage:a,targetLanguage:b}),job.signal,2000);
+    return state==='available';
+  }catch{job.check();return false;}
+}
 async function localTranslation(job,text,a,b){
   const choice=$('engine').value;
   if(choice==='phrases')throw new Error('No exact offline phrase. Use online Translate or prepare a local model.');
   // No unprepared job needs to wait behind a lengthy OCR/ASR/model download.
   const hasTranslation=translationWorker.ready||wasPrepared('translation');
-  const hasBrowser=translatorKey===a+':'+b||wasPrepared('browser:'+a+':'+b);
-  if(choice!=='browser'&&!(choice==='auto'&&hasBrowser)&&!hasTranslation)throw new Error('Offline model not ready. Prepare the offline model or enable online translation. No download was started.');
+  const hasBrowser=choice==='auto'&&await browserReady(job,a,b);
+  if(choice!=='browser'&&!hasBrowser&&!hasTranslation)throw new Error('Offline model not ready. Prepare the offline model or enable online translation. No download was started.');
   return localQueue.run(job,async()=>{
-    if(choice==='browser'||(choice==='auto'&&(translatorKey===a+':'+b||wasPrepared('browser:'+a+':'+b)))){
+    if(choice==='browser'||hasBrowser){
       try{const engine=await browserEngine(job,a,b);const textOut=await abortable(engine.translate(text),job.signal,15000,'Browser translation timed out.');if(!textOut?.trim())throw new Error('No translation returned.');return {text:textOut,engine:'Browser local translation'};}catch(e){job.check();if(choice==='browser')throw e;}
     }
     if(!modelTags.includes(a)||!modelTags.includes(b))throw new Error('This language pair is not supported by M2M100. Try online Translate.');
@@ -279,14 +345,19 @@ async function translateText(job,text,a,b,mode='auto'){
     mode,allowOnline:()=>$(job.scope==='turn'?'turn-online':job.photo?'photo-online':'allow-online-translation').checked,
     preset:(value,from,to)=>matchPhrase(phrases,value,from,to),
     local:(value,from,to)=>localTranslation(job,value,from,to),
-    hasPrepared:()=>translationWorker.ready||wasPrepared('translation')||wasPrepared('browser:'+a+':'+b),
+    hasPrepared:async()=>{
+      const choice=$('engine').value;
+      if(choice==='phrases')return false;
+      if(choice!=='browser'&&modelTags.includes(a)&&modelTags.includes(b)&&(translationWorker.ready||wasPrepared('translation')))return true;
+      return choice!=='model'&&await browserReady(job,a,b);
+    },
     signal:job.signal,check:()=>job.check(),onProgress:message=>tell(job,message)
   });}catch(error){job.check();if(/Online translation is off/.test(error.message)){
     const option=job.scope==='turn'?'Allow MyMemory for conversation':job.photo?'Allow MyMemory to translate extracted photo and handwriting text online':'Allow online translation by MyMemory';
     throw new Error(error.message+' To opt in, check “'+option+'”.');
   }throw error;}
 }
-function showMain(job,text,result){job.check();output.value=result.text;if(importedParts.length){results[importedIndex]=result.text;updateExport();}tell(job,result.engine+' · review the translation.'+(text.trim().split(/\s+/u).length===1&&result.engine.startsWith('MyMemory')?' Single words can be ambiguous; add context.':''));}
+function showMain(job,text,result){job.check();showOutput(result.text);if(importedParts.length){results[importedIndex]=result.text;updateExport();}tell(job,result.engine+' · review the translation.'+(text.trim().split(/\s+/u).length===1&&result.engine.startsWith('MyMemory')?' Single words can be ambiguous; add context.':''));}
 function addTurn(job,text,a,b,result){job.check();turns.push({source:a,target:b,input:text,output:result.text});renderTurns();$('turn-input').value='';setTurnDirection(turnDirection);tell(job,'Conversation turn added · '+result.engine+'.');}
 async function translateConversation(job,text,a,b,mode){
   try{const result=await translateText(job,text,a,b,mode);addTurn(job,text,a,b,result);}
@@ -307,6 +378,7 @@ async function translateConversation(job,text,a,b,mode){
   }
 }
 function translateMain(mode='auto'){
+  expandTranslator();
   closeCamera();
   if(capture?.scope==='main')stopCapture(true);
   const text=input.value,{a,b}=pair('main');
@@ -330,9 +402,11 @@ function translateTurn(direction,mode='auto'){
 async function prepareModel(job){
   const choice=$('engine').value,{a,b}=pair('main');
   if(choice==='phrases'){tell(job,'Preset phrases require no download.');return;}
+  if(a===b)throw new Error('Select two different languages.');
+  if(choice!=='browser'&&(!modelTags.includes(a)||!modelTags.includes(b)))throw new Error('M2M100 does not support this pair. Choose the browser translator or enable online translation.');
   tell(job,'Preparing offline model. Online text and conversation remain available.');
   await localQueue.run(job,async()=>{
-    if(choice==='browser'){if(a===b)throw new Error('Select two different languages.');await browserEngine(job,a,b,true);}
+    if(choice==='browser'){await browserEngine(job,a,b,true);}
     else{await releasePrinted();chineseWorker.close();speechWorker.close();speechQuality='';await translationWorker.request(job,'prepare');rememberReady('translation');}
   });tell(job,'Offline translation model ready.');
 }
@@ -408,7 +482,10 @@ async function ocr(job,tag,file,scan,forceInk=false){
       }
       const {text,review}=reading;
       keep=!!job.live;
-      if(scan)return job.live&&review?'':text;
+      if(scan){
+        if(!job.live&&(!text||review))job.reviewPages.push(job.pdfPage);
+        return job.live&&review?'':text;
+      }
       job.review=review;
       if(!text)throw new Error('No readable text found. Try a sharper photo, better light or the correct source language.');
       loadImported(splitImportText(text),file.name||'Camera photo',true);
@@ -448,7 +525,7 @@ async function localSpeech(job,type,quality,payload={}){
 }
 function speechSpec(scope,direction='a'){return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$(scope==='turn'?'turn-auto':'auto-voice-translation').checked,mode:scope==='turn'?'auto':$('voice-translation-mode').value};}
 async function completeTranscript(job,spec,text){
-  job.check();text=text.trim().slice(0,4000);if(!text)throw new Error('No speech recognized. Try again.');
+  job.check();job.voice=true;text=text.trim().slice(0,4000);if(!text)throw new Error('No speech recognized. Try again.');
   if(spec.scope==='main')newInput(text);else{setTurnDirection(spec.direction);$('turn-input').value=text;}
   tell(job,'Transcript ready. '+(spec.auto?'Translating the recognized words…':'Review the transcript and tap Translate.'));
   if(!spec.auto)return;
@@ -458,6 +535,7 @@ async function completeTranscript(job,spec,text){
 function transcribe(spec,blob,importing=false){
   if(capture?.scope===spec.scope)stopCapture(true);
   return run(spec.scope,async job=>{
+    job.voice=true;
     if(!speechTags.includes(spec.a))throw new Error('Whisper does not support this speech language.');
     tell(job,'Decoding the recording…');
     const samples=await audioSamples(blob,job);job.check();
@@ -536,7 +614,7 @@ function browserVoice(buttonId,scope,direction='a'){
       item.previous=final;
       clearTimeout(item.debounce);
       item.debounce=setTimeout(()=>{
-        if(capture===item)void run(scope,job=>completeTranscript(job,spec,final));
+        if(capture===item){item.submitted=final;void run(scope,job=>completeTranscript(job,spec,final));}
       },650);
     }
   };
@@ -547,11 +625,11 @@ function browserVoice(buttonId,scope,direction='a'){
   };
   recognition.onend=()=>{
     if(capture!==item)return;endCapture(item);if(failed||item.discard)return;
-    const text=final.trim();if(live&&text&&input.value===text&&item.previous===final&&output.value)return;if(!text){status(scope,'No final speech recognized. Try again or record locally.',true);return;}
+    const text=final.trim();if(live&&text&&item.submitted===final)return;if(!text){status(scope,'No final speech recognized. Try again or record locally.',true);return;}
     void run(scope,job=>completeTranscript(job,spec,text));
   };
   if('processLocally' in recognition&&wasPrepared('speech-pack:'+spec.locale))recognition.processLocally=true;
-  try{recognition.start();item.pending=false;refreshControls();status(scope,'Listening through browser speech service…');item.timer=setTimeout(()=>{if(capture===item){stopCapture();}},65000);}
+  try{recognition.start();item.pending=false;refreshControls();status(scope,recognition.processLocally?'Listening on this device…':'Listening through browser speech service…');item.timer=setTimeout(()=>{if(capture===item){stopCapture();}},65000);}
   catch(error){endCapture(item);status(scope,error.message,true);}
 }
 async function prepareSpeech(job){
@@ -568,7 +646,7 @@ function download(text,filename){
 // All controls are bound once. Editing one workspace never cancels another.
 const ordered=[...['ps','ur','ar','fa','en'],...tags.filter(t=>!['ps','ur','ar','fa','en'].includes(t)).sort((a,b)=>languageName(a).localeCompare(languageName(b)))];
 for(const tag of ordered)for(const select of [source,target,$('turn-source'),$('turn-target')]){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);select.append(option);}
-for(const id of ['phrase-source','phrase-target'])for(const tag of ordered.filter(t=>phraseKeys[t])){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$(id).append(option);}
+for(const id of ['phrase-source','phrase-target'])for(const tag of ordered){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$(id).append(option);}
 const noPhoto=document.createElement('option');noPhoto.value='';noPhoto.textContent='Choose image language';$('photo-language').append(noPhoto);
 for(const tag of ordered.filter(t=>ocrTags[t])){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$('photo-language').append(option);}
 selectPair('main','en','ur');selectPair('turn','en','ur');
@@ -576,7 +654,11 @@ for(const select of [source,target])select.onchange=()=>{closeCamera();if(captur
 for(const select of [$('turn-source'),$('turn-target')])select.onchange=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');updatePair('turn');status('turn','');};
 input.oninput=()=>{if(capture?.scope==='main')stopCapture(true);if(jobs.active('main')?.importing)importStatus('Import cancelled because the source text was edited.');jobs.cancel('main');clearOutput();if(importedParts.length){importedParts[importedIndex]=input.value;delete results[importedIndex];updateExport();}status('main','Ready to translate.');};
 $('turn-input').oninput=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');setTurnDirection(turnDirection);status('turn','Ready for a new turn.');};
-$('swap').onclick=()=>{closeCamera();if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');const {a,b}=pair('main'),old=output.value||input.value;selectPair('main',b,a);newInput(old);};
+$('swap').onclick=()=>{closeCamera();if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');const {a,b}=pair('main'),old=output.value;
+  selectPair('main',b,a);
+  if(old&&!importedParts.length&&old.length<=4000)newInput(old);
+  else clearOutput();
+  status('main',importedParts.length?'Languages swapped. Imported text kept for review.':'Languages swapped.');};
 $('swap-turn').onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');const {a,b}=pair('turn');selectPair('turn',b,a);$('turn-input').value='';status('turn','Conversation direction swapped.');};
 $('turn-copy-pair').onclick=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');selectPair('turn',source.value,target.value);status('turn','Copied translator languages.');};
 $('clear').onclick=()=>{cancelScope('main');newInput('');status('main','');};
@@ -602,7 +684,7 @@ $('translate-all').onclick=()=>{
   if(capture?.scope==='main')stopCapture(true);
   const {a,b}=pair('main');
   const mode=$(importedPhoto?'photo-online':'allow-online-translation').checked?'auto':'offline';
-  return run('main',async job=>{job.photo=importedPhoto;
+  return run('main',async job=>{job.photo=importedPhoto;job.importing=true;
     for(const [i,part] of importedParts.entries()){
       job.check();
       if(!part.trim()||results[i])continue;
@@ -752,7 +834,19 @@ function importPhoto(file,forceInk=false){
 }
 function importTextFile(file){
   closeCamera();if(capture?.scope==='main')stopCapture(true);
-  return run('main',async job=>{const tag=source.value;const parts=await importDocument(file,job,message=>tell(job,message),canvas=>ocr(job,tag,null,canvas));job.check();loadImported(parts,file.name);tell(job,'Document imported locally. '+(parts.length>1?'Use Previous/Next for '+parts.length+' parts. ':'')+'Review and tap Translate.');},true);
+  return run('main',async job=>{
+    const tag=source.value;
+    job.reviewPages=[];
+    const parts=await importDocument(file,job,message=>tell(job,message),(canvas,page)=>{
+      job.pdfPage=page;
+      return ocr(job,tag,null,canvas);
+    });
+    job.check();
+    loadImported(parts,file.name);
+    const warning=job.reviewPages.length?' Low confidence or blank scan on PDF pages '+job.reviewPages.join(', ')+'. Check for missing text.':'';
+    $('scan-warning').textContent=warning;
+    tell(job,'Document imported locally.'+warning+' Review and tap Translate.',!!warning);
+  },true);
 }
 function importAny(file){
   try{
@@ -805,7 +899,7 @@ $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
 $('dictionary-search').oninput=renderDictionary;
 $('dictionary-use-input').onclick=()=>{syncPhrasePair(source.value,target.value);renderPhrases();$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261227-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20261231-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();
@@ -869,7 +963,7 @@ $('save-note').onclick=()=>storeNote(false);
 $('remove-note').onclick=()=>storeNote(true);
 function receiveText(text){
   cancelScope('main');
-  newInput(text);
+  if(text.length>4000)loadImported(splitImportText(text),'Shared text');else newInput(text);
   input.focus();
   status('main','Review the text and tap Translate.');
 }

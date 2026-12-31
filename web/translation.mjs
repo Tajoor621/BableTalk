@@ -53,7 +53,7 @@ export function selectExactTranslation(data,sourceText) {
   return value;
 }
 export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{},allowOnline=()=>true}={}) {
-  const deadline=Date.now()+35000;
+  const completed=new Map();
   const paragraphs=[];
   for(const paragraph of text.split('\n')) {
     const translated=[];
@@ -61,21 +61,27 @@ export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,o
       if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
       if(!part.trim()) {translated.push(part);continue;}
       if(!allowOnline())throw new Error('Online translation is off. Enable it in settings or prepare an offline model.');
+      const query=part.trim();
+      if(completed.has(query)){
+        translated.push(part.replace(query,()=>completed.get(query)));
+        continue;
+      }
       const url=new URL('https://api.mymemory.translated.net/get');
       url.search=new URLSearchParams({q:part.trim(),langpair:source+'|'+target,mt:'1'});
       const timeout=new AbortController();
       const cancel=()=>timeout.abort();
       signal?.addEventListener('abort',cancel,{once:true});
-      const remaining=deadline-Date.now();
-      if(remaining<=0){signal?.removeEventListener('abort',cancel);throw new Error('Translation time limit reached. Try a shorter passage.');}
-      const timer=setTimeout(cancel,Math.min(12000,remaining));
+      const timer=setTimeout(cancel,12000);
       try {
         onProgress('Requesting online translation…');
         const response=await fetcher(url,{signal:timeout.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+        if(response.status===429)throw new Error('MyMemory request limit reached (HTTP 429). Your text is still here. Prepare an offline model or retry later.');
         if(!response.ok) throw new Error('Online translation service returned HTTP '+response.status+'. Use a prepared offline model or retry.');
         const data=await response.json();
-        const value=selectExactTranslation(data,part.trim());
-        translated.push(decodeEntities(value.trim())+(/\s$/.test(part)?' ':''));
+        if(Number(data.responseStatus)===429||data.quotaFinished===true)throw new Error('MyMemory could not translate because the free quota was reached. Prepare an offline model or retry later.');
+        const value=decodeEntities(selectExactTranslation(data,query).trim());
+        completed.set(query,value);
+        translated.push(part.replace(query,()=>value));
       } catch(error) {
         if(signal?.aborted)throw new DOMException('Cancelled.','AbortError');
         if(timeout.signal.aborted)throw new Error('Online translation timed out. Check your connection or use a prepared offline model.');
@@ -105,7 +111,8 @@ export async function translateWithPolicy(text,source,target,{
       check();return {text:value,engine:'MyMemory · online translation'};
     }catch(error){
       check();
-      if(!hasPrepared())throw error;
+      if(!await hasPrepared())throw error;
+      check();
       onProgress('Online service unavailable; trying prepared local translation…');
     }
   }
@@ -115,4 +122,31 @@ export async function translateWithPolicy(text,source,target,{
     if(mode==='auto'&&!allowOnline())throw new Error('Online translation is off. Enable it in settings or prepare an offline model. '+error.message);
     throw error;
   }
+}
+
+// Review hints never rewrite names, dates or numbers in the user's translation.
+const weekdays=new Map();
+function days(text,lang){
+  if(!weekdays.has(lang)){
+    if(!Intl.DateTimeFormat.supportedLocalesOf([lang]).length)return null;
+    const formatter=new Intl.DateTimeFormat(lang,{weekday:'long',timeZone:'UTC'});
+    weekdays.set(lang,Array.from({length:7},(_,i)=>formatter.format(Date.UTC(2023,0,i+1)).toLowerCase()));
+  }
+  const tokens=new Set(text.toLowerCase().match(/[\p{L}\p{M}\u200c]+/gu));
+  return weekdays.get(lang).map(day=>['zh','ja'].includes(lang)?text.includes(day):tokens.has(day)).join();
+}
+function digits(text){
+  return text.normalize('NFKC').replace(/[٠-٩۰-۹०-९০-৯]/gu,d=>{
+    const n=d.codePointAt(0);
+    return String(n-(n>=2534?2534:n>=2406?2406:n>=1776?1776:1632));
+  }).match(/\p{Nd}+/gu)?.sort().join()||'';
+}
+export function reviewHint(input,output,from,to){
+  if(!output||from===to)return '';
+  const hints=[];
+  const a=days(input,from),b=days(output,to);
+  if(a&&b&&a!==b)hints.push('weekday names');
+  if(digits(input)!==digits(output))hints.push('numbers');
+  if(input.trim()===output.trim()&&/\p{L}/u.test(input))hints.push('unchanged text');
+  return hints.length?'Check '+hints.join(' and ')+' against the original.':'';
 }

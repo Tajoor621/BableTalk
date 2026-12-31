@@ -546,7 +546,9 @@ This repository does not include a licence file. Publishing the source does
 not, by itself, grant a licence to reuse it. Bundled and downloaded models
 keep the terms named in the lock files and in the sections above.
 
-## Installed web app · 20261227-1
+## Installed web app · 20261231-1
+
+[Dashboard audit and verification](docs/WEB_DASHBOARD_AUDIT.md)
 
 Install from https://tajoor621.github.io/BableTalk/ over HTTPS. The root and web entry points serve the same translator. The web app includes local OCR assets for English, Urdu and Pashto. Read one photo while connected before testing offline. Complex Nastaliq lettering needs human review.
 

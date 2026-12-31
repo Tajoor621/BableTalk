@@ -371,3 +371,30 @@ test('expanded offline Chinese phrases work with English, Urdu and Pashto, inclu
   assert.equal(matchPhrase(phrases,'你好。谢谢！','zh','en'),'Hello Thank you');
   assert.equal(matchPhrase(phrases,'无法确定的随机文本','zh','en'),null);
 });
+
+import {reviewHint} from './translation.mjs';
+test('dashboard has matching controls at both entry points with no duplicate IDs',()=>{
+  const ids=path=>Array.from(readFileSync(new URL(path,import.meta.url),'utf8').matchAll(/\bid="([^"]+)"/g),m=>m[1]);
+  const controls=ids('index.html');
+  assert.equal(controls.length,new Set(controls).size);
+  assert.deepEqual(ids('../index.html'),controls);
+  assert.ok(controls.includes('translate-toggle'));
+});
+test('review detects date and number changes without rejecting localized digits',()=>{
+  assert.match(reviewHint('Tomorrow afternoon','جمعرات کو','en','ur'),/weekday/);
+  assert.equal(reviewHint('Thursday 42','جمعرات ۴۲','en','ur'),'');
+  assert.match(reviewHint('5 tickets','۶ ٹکٹ','en','ur'),/numbers/);
+  for(const tag of tags)assert.doesNotThrow(()=>reviewHint('Hello','سلام','en',tag));
+});
+test('HTTP 429 falls back only when a local engine is available',async()=>{
+  const options={preset:()=>null,isOnline:()=>true,allowOnline:()=>true,
+    fetcher:async()=>({ok:false,status:429}),local:async()=>({text:'local'})};
+  await assert.rejects(translateWithPolicy('test','en','ur',{...options,hasPrepared:async()=>false}),/429/);
+  assert.equal((await translateWithPolicy('test','en','ur',{...options,hasPrepared:async()=>true})).text,'local');
+});
+test('duplicate lines preserve spacing and share one request within each translation',async()=>{
+  let calls=0;
+  const fetcher=async()=>{calls++;return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'bonjour'}})};};
+  assert.equal(await onlineTranslate('hello\n  hello\nhello','en','fr',{fetcher}),'bonjour\n  bonjour\nbonjour');
+  assert.equal(calls,1);
+});
