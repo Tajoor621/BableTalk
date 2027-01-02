@@ -271,6 +271,17 @@ Prepared web models receive the selected text and produce translations on
 the device. Opted-in MyMemory is a separate network path. Native ML Kit text
 translation has a different 59-language catalog.
 
+### Offline dictionary and vocabulary review
+
+Open **Dictionary** on the web dashboard. Choose a lookup pair or **English definitions**. Search by typing, use **Record word** with local Whisper, or select text from the original, transcript or photo and press **Dictionary**. **Use this meaning** sends the selected entry back to Translate. Suggested spellings, possible inflections and visual captions are lookup aids. Full-sentence translation uses separate engines.
+
+* The installed web app caches 19 expansion packs (13.3 MB compressed) alongside the earlier core dictionaries. These include WordNet definitions, CC-CEDICT Chinese, additional Persian, Arabic, Hindi and other Wiktionary extracts, and CLDR labels. Available examples and lexical relations vary by entry.
+* Under **Offline library & sources**, choose **Prepare all additional packs** while connected, then verify **41/41** before disconnecting. The 22 extra WikDict packs total about 29.4 MB and can also load on first lookup. Download requests identify the language pack. Search terms stay local. Browser storage can be evicted. A modern browser with gzip DecompressionStream and Web Crypto is required.
+* The expansion contains 1,474,251 dictionary records across several formats, including English senses and bilingual translation groups. This is not a count of unique words. Another 188,071 localized caption and name records provide partial coverage. Many languages have only these labels. English has the widest pair coverage. See [data sources, limits and licences](web/dictionaries/library/README.md).
+* Enter an integer or decimal with up to 15 digits on each side of the decimal point to read it in English and Persian. Fractional digits are read separately. Use a period or Arabic decimal mark and omit thousands separators.
+* Save meanings into local folders, reveal flashcard answers and grade each review. **Export words** saves a JSON backup. **Restore words** merges cards without overwriting existing ones. Search history is opt-in and stores up to 30 submitted searches. Backups and history stay on the device unless explicitly shared. Voice playback uses available local system voices.
+* Tested with Chromium, a simulated microphone for dictionary routing, actual dictionary files after an offline reload, file integrity checks and representative lookups. Language accuracy, voice availability and native device behavior need separate review. No account sync or proprietary third-party dictionary content is included.
+
 ## Languages
 
 | Language | Speech | Translation |
@@ -546,7 +557,7 @@ This repository does not include a licence file. Publishing the source does
 not, by itself, grant a licence to reuse it. Bundled and downloaded models
 keep the terms named in the lock files and in the sections above.
 
-## Installed web app · 20261231-1
+## Installed web app · 20270102-1
 
 [Dashboard audit and verification](docs/WEB_DASHBOARD_AUDIT.md)
 

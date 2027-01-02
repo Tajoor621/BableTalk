@@ -398,3 +398,49 @@ test('duplicate lines preserve spacing and share one request within each transla
   assert.equal(await onlineTranslate('hello\n  hello\nhello','en','fr',{fetcher}),'bonjour\n  bonjour\nbonjour');
   assert.equal(calls,1);
 });
+
+import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {numberWords,reviewSchedule} from './study.mjs';
+import {oneEdit,englishForms,visualEntries} from './library.mjs';
+test('all expansion packs match catalog sizes, checksums, shapes and offline registration',()=>{
+  const root=new URL('./dictionaries/library/',import.meta.url);
+  const catalog=JSON.parse(readFileSync(new URL('catalog.json',root)));
+  const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+  assert.equal(Object.keys(catalog).length,41);
+  for(const [name,info] of Object.entries(catalog)){
+    const bytes=readFileSync(new URL(name+'.bin',root));
+    assert.equal(bytes.length,info.size,name);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),info.sha256,name);
+    if(!info.wikdict)assert.ok(sw.includes('library/'+name+'.bin?v='),name);
+    const rows=JSON.parse(gunzipSync(bytes));
+    if(name==='visual'){
+      for(const [lang,count] of Object.entries(info.counts))assert.equal(Object.keys(rows[lang]).length,count);
+      assert.ok(visualEntries(rows,'en','es').some(r=>r.original==='red apple'&&r.translation==='manzana roja'));
+    }else{
+      assert.equal(rows.length,info.entries,name);
+      assert.ok(rows.every(r=>r.length>=3&&r[0]?.length&&r[2]?.length),name);
+      if(name==='fa')assert.ok(rows.some(r=>r[0]==='دانشگاه'&&r[2].includes('university')));
+      if(name==='zh')assert.ok(rows.some(r=>r[0]==='朋友'&&r[4]==='peng2 you5'));
+    }
+  }
+  for(const tag of tags)assert.ok(catalog.visual.counts[tag]||catalog[tag],tag);
+});
+test('spelling suggestions and possible English base forms are distinct from exact lookup',()=>{
+  for(const [word,base] of [['children','child'],['running','run'],['studies','study'],['went','go']])assert.ok(englishForms(word).has(base));
+  assert.ok(oneEdit('wtaer','water'));assert.ok(oneEdit('aple','apple'));
+  assert.ok(!oneEdit('apple','applys'));assert.ok(!oneEdit('exact','exact'));
+});
+test('numbers support Persian digits, zero, sign, decimals and safe precision boundaries',()=>{
+  assert.equal(numberWords('۱۲٫۰۵','en'),'twelve point zero five');
+  assert.equal(numberWords('۱۲٫۰۵','fa'),'دوازده ممیز صفر پنج');
+  assert.equal(numberWords('-1201','en'),'minus one thousand two hundred one');
+  assert.equal(numberWords('0','fa'),'صفر');
+  assert.equal(numberWords('1000000000000000','en'),'');
+  assert.equal(numberWords('1e10','en'),'');
+});
+test('spaced reviews include a repeat, daily return, increasing delay and upper bound',()=>{
+  assert.deepEqual(reviewSchedule({level:4},false,100),{level:0,due:60100});
+  assert.deepEqual(reviewSchedule({level:0},true,0),{level:1,due:86400000});
+  assert.equal(reviewSchedule({level:6},true,0).level,6);
+});

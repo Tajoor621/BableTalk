@@ -1,0 +1,408 @@
+{
+  "visual": {
+    "size": 1762896,
+    "sha256": "68a035f2a3da3bebfbb31545d031418fa6d43e2f739180a61f72ff1583e4d41c",
+    "counts": {
+      "af": 2118,
+      "am": 2122,
+      "ar": 2125,
+      "ast": 454,
+      "az": 2125,
+      "ba": 2092,
+      "be": 2117,
+      "bg": 2125,
+      "bn": 2125,
+      "br": 1847,
+      "bs": 2125,
+      "ca": 2125,
+      "ceb": 282,
+      "cs": 2125,
+      "cy": 2124,
+      "da": 2125,
+      "de": 2125,
+      "el": 2125,
+      "en": 2125,
+      "es": 2125,
+      "et": 2125,
+      "fa": 2125,
+      "ff": 267,
+      "fi": 2125,
+      "fr": 2125,
+      "fy": 440,
+      "ga": 2125,
+      "gd": 2125,
+      "gl": 2119,
+      "gu": 2125,
+      "ha": 2114,
+      "he": 2125,
+      "hi": 2125,
+      "hr": 2125,
+      "hu": 2125,
+      "hy": 2120,
+      "id": 2125,
+      "ig": 2115,
+      "is": 2125,
+      "it": 2125,
+      "ja": 2125,
+      "jv": 2114,
+      "ka": 2122,
+      "kk": 2118,
+      "km": 2118,
+      "kn": 2125,
+      "ko": 2125,
+      "lb": 1690,
+      "lg": 267,
+      "ln": 274,
+      "lo": 2125,
+      "lt": 2125,
+      "lv": 2125,
+      "mg": 267,
+      "mk": 2125,
+      "ml": 2125,
+      "mn": 2117,
+      "mr": 2125,
+      "ms": 2119,
+      "my": 2118,
+      "ne": 2122,
+      "nl": 2125,
+      "no": 2125,
+      "ns": 1250,
+      "oc": 13,
+      "or": 2125,
+      "pa": 2117,
+      "ps": 2115,
+      "pl": 2125,
+      "pt": 2125,
+      "ro": 2125,
+      "ru": 2125,
+      "sd": 2115,
+      "si": 2115,
+      "sk": 2125,
+      "sl": 2125,
+      "so": 2114,
+      "sq": 2117,
+      "sr": 2125,
+      "su": 21,
+      "sv": 2125,
+      "sw": 2118,
+      "ta": 2125,
+      "th": 2125,
+      "tl": 2119,
+      "tn": 1252,
+      "tr": 2125,
+      "uk": 2125,
+      "ur": 2119,
+      "uz": 2115,
+      "vi": 2125,
+      "wo": 1672,
+      "xh": 1632,
+      "yi": 303,
+      "yo": 2115,
+      "zh": 2125,
+      "zu": 2118,
+      "eo": 441,
+      "mt": 1688,
+      "te": 2125
+    }
+  },
+  "english": {
+    "size": 4482402,
+    "sha256": "cb9102ec5e66e6bb385239171ef4258f8d6a65247c68e410bb34e774c4b822bd",
+    "entries": 117791
+  },
+  "zh": {
+    "size": 4237942,
+    "sha256": "a0678c765f1de4a495eb2cc3f722e2b1b875bfcd28d184ed3615761bf73c1661",
+    "entries": 125714,
+    "source": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+    "sourceSha256": "db8478e1c4b43babc80bd8b30d6d5717f6c2aa57c7a359eb5eb16d23ad33d919"
+  },
+  "fa": {
+    "size": 252897,
+    "sha256": "618b6491b60f98c398ff15d4ced73619ed4c03776626d97f8eca2591454fbda4",
+    "entries": 13605,
+    "source": "https://kaikki.org/dictionary/Persian/kaikki.org-dictionary-Persian.jsonl",
+    "sourceSha256": "c5fda57f5593fc256570a5e146c4ac5b6b239906aae781eca1d02b2022a03482"
+  },
+  "ar": {
+    "size": 571115,
+    "sha256": "5f98d390381acdcb38914bd957a75faf61bfe9fae8e73503e9a5b16e283914bd",
+    "entries": 21139,
+    "source": "https://kaikki.org/dictionary/Arabic/kaikki.org-dictionary-Arabic.jsonl",
+    "sourceSha256": "19eee17681c23b3da039878ee7c970d93b75a339989a17a842f14aa7f44ea236"
+  },
+  "ht": {
+    "size": 22993,
+    "sha256": "651e1738180462d325e9f8718e7b75a391c4ae17f1196208b120e07e15e6891c",
+    "entries": 1999,
+    "source": "https://kaikki.org/dictionary/Haitian%20Creole/kaikki.org-dictionary-HaitianCreole.jsonl",
+    "sourceSha256": "77c5919f4cfc66e1ee3461d371167cf7a61f4b2e7f49d318d6390f85680ab02e"
+  },
+  "fy": {
+    "size": 28901,
+    "sha256": "72f26f0b9e082f6649c2e03e361a8c4fd50ca50c6262fe0f36557ba63ad20866",
+    "entries": 1952,
+    "source": "https://kaikki.org/dictionary/West%20Frisian/kaikki.org-dictionary-WestFrisian.jsonl",
+    "sourceSha256": "6f91398617cda83dbec8818ced35d1464a385a0927746522fe8ac8bc223b4a37"
+  },
+  "ilo": {
+    "size": 18167,
+    "sha256": "ac91321759cd0aa3e098097ef8b47cd8661cb5dc4124e4451a7a705c3df63cfc",
+    "entries": 1203,
+    "source": "https://kaikki.org/dictionary/Ilocano/kaikki.org-dictionary-Ilocano.jsonl",
+    "sourceSha256": "6c4591489ccc926d818dc838ee03907992a43771b928b721b037b91c4e42eac2"
+  },
+  "ln": {
+    "size": 14294,
+    "sha256": "a856d2e978d2433b40f9ef06f280aaa721231f8b1a69bdceeeb4b8f2633ba121",
+    "entries": 1396,
+    "source": "https://kaikki.org/dictionary/Lingala/kaikki.org-dictionary-Lingala.jsonl",
+    "sourceSha256": "751aa3b649306d43b8432a4cc4446f14f244da542440ad977c37176f028bf930"
+  },
+  "mg": {
+    "size": 46713,
+    "sha256": "544d34bf51804cff4a6b54442f6483acc35567ce7a8c604a3946840bacdc8fe9",
+    "entries": 3739,
+    "source": "https://kaikki.org/dictionary/Malagasy/kaikki.org-dictionary-Malagasy.jsonl",
+    "sourceSha256": "3e167a3163c44970f8fd4493ee5dddb1eb23eb24b8e797ab7c1932bf79f9913a"
+  },
+  "yi": {
+    "size": 163626,
+    "sha256": "13cbc689e96307261fa30d5b374c3f594515ad0486270219abf9880b959c29f5",
+    "entries": 9076,
+    "source": "https://kaikki.org/dictionary/Yiddish/kaikki.org-dictionary-Yiddish.jsonl",
+    "sourceSha256": "b3ec2901bfac0694d29b30c5ac51eb2b7356b2b85fc955eb25866f7629ed921a"
+  },
+  "ss": {
+    "size": 16265,
+    "sha256": "5b88e120c137b69989c575b785ec6d3cf0956bacfe9fff65940f0842a10cbde7",
+    "entries": 1488,
+    "source": "https://kaikki.org/dictionary/Swazi/kaikki.org-dictionary-Swazi.jsonl",
+    "sourceSha256": "d58ec12ada44bc6b32d39cbea6c79314af1fb0a524cfa474fdbbf5c655fa1706"
+  },
+  "eo": {
+    "size": 246161,
+    "sha256": "456607793ecd1afda94b29a6818a8c476f404ee89b9a0d1147aece066f4a316e",
+    "entries": 17934,
+    "source": "https://kaikki.org/dictionary/Esperanto/kaikki.org-dictionary-Esperanto.jsonl",
+    "sourceSha256": "3b2dc933f034ebcfc9d38cd3c200144f55d029a8df2d9e94302cea9f48aa9e61"
+  },
+  "tl": {
+    "size": 585447,
+    "sha256": "6d23200a206f934efa91c26ba3f71796b6c48c8dfd3a35cfdbb02d8fcafffb4d",
+    "entries": 25826,
+    "source": "https://kaikki.org/dictionary/Tagalog/kaikki.org-dictionary-Tagalog.jsonl",
+    "sourceSha256": "d2824e2bc07e4fac812b936a099226df30159180fa73988e5976b2b1d501b146"
+  },
+  "oc": {
+    "size": 52522,
+    "sha256": "afdea54748883e2de2136261800f2d1f3aea3a9e4e6c685263fb80d66c1ee617",
+    "entries": 4346,
+    "source": "https://kaikki.org/dictionary/Occitan/kaikki.org-dictionary-Occitan.jsonl",
+    "sourceSha256": "e4db41bd4336ef50817c9d427c5826734e8feb1d65666480ecb15347f0742ea5"
+  },
+  "su": {
+    "size": 53142,
+    "sha256": "13423b9d61f8e85d4b05fb20ef33667642da1810168c950a140a4cf7b0eabcb3",
+    "entries": 3181,
+    "source": "https://kaikki.org/dictionary/Sundanese/kaikki.org-dictionary-Sundanese.jsonl",
+    "sourceSha256": "3f4fc141733cc1f3015b0468e3c93bf0bc67fca8660cd992f7e5b6c6425eb0a5"
+  },
+  "ceb": {
+    "size": 300220,
+    "sha256": "ab3f99e0c2a9fea13bea676db5681eabf86c3e8137fea833be53878b0f71d628",
+    "entries": 13064,
+    "source": "https://kaikki.org/dictionary/Cebuano/kaikki.org-dictionary-Cebuano.jsonl",
+    "sourceSha256": "d5dcd86b18f7569fb4766ff62d8ca901ea5191ef09d72a33515d3372cf1e7936"
+  },
+  "ff": {
+    "size": 27341,
+    "sha256": "7f593a48613333507401b2c047df43032b8109834ff94231c453c9ff95305269",
+    "entries": 1753,
+    "source": "https://kaikki.org/dictionary/Fula/kaikki.org-dictionary-Fula.jsonl",
+    "sourceSha256": "ca9846653cdd167c1f22c4ca78024cf3a0685ed18de50ec3f85de589cd8ca1e8"
+  },
+  "hi": {
+    "size": 425202,
+    "sha256": "1af8461e163db1fb8f924515c14b0dad346576f36645046015bb985f7905ef51",
+    "entries": 20628,
+    "source": "https://kaikki.org/dictionary/Hindi/kaikki.org-dictionary-Hindi.jsonl",
+    "sourceSha256": "f4a417e93e7d494712a974e0ce167d071d01a75898917e194f4ca58ec7817e6c"
+  },
+  "es": {
+    "entries": 76826,
+    "size": 2111584,
+    "sha256": "b1194bc92e86f51b879bbce1377e6ef7a793f2e38e7e94158088d676562ead38",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-spa.tei",
+    "sourceSha256": "1623c7285b00b3deb96c8154808558ba57b5f9203fed7058a6efb2153e73c580",
+    "wikdict": true
+  },
+  "de": {
+    "entries": 86869,
+    "size": 2437877,
+    "sha256": "8e5aae8418423224534f8ebca6de69db39c47689c16cd4153a5c2d651f6d26af",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-deu.tei",
+    "sourceSha256": "493bb564f3c3a522acc6785b4ad098f64789d0cab1999964479c4c5fd6543560",
+    "wikdict": true
+  },
+  "fr": {
+    "entries": 83915,
+    "size": 2164731,
+    "sha256": "19568030e127dece4c1625e88bc5801d907a7bd0410109464c62e8dd70381071",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-fra.tei",
+    "sourceSha256": "b25ae14711b22ff676182f8348c8596402453804f59442263c6a6fcc67dcc8cb",
+    "wikdict": true
+  },
+  "it": {
+    "entries": 62157,
+    "size": 1590267,
+    "sha256": "09b9b1150c626cf2736cdc1df2d3a6c6c09c0eb438e4809c407a85045be15fc6",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-ita.tei",
+    "sourceSha256": "c5db405774c56f1a95a6f7f0b903ceb0ad08cf7d8460cf5d5ea38420e84b9040",
+    "wikdict": true
+  },
+  "ru": {
+    "entries": 73521,
+    "size": 2320483,
+    "sha256": "2cf783243d1e25370b0ab5d52dc448cb1bc20bd94c6c7a3e80005f236ae0cfa2",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-rus.tei",
+    "sourceSha256": "35fd2544de08efb602ba685dc2045e242695e5250a2d5964df400e14ec78a000",
+    "wikdict": true
+  },
+  "tr": {
+    "entries": 31549,
+    "size": 862750,
+    "sha256": "cbb17ecb554c20f8ffce74eba135d765627e2cb6ef48c1ced6c29eab5e2b4d85",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-tur.tei",
+    "sourceSha256": "7b46bb767dfb7e47834a9a9a244948525fd36562dfd8b1f988e3c5d89dec23b4",
+    "wikdict": true
+  },
+  "bg": {
+    "entries": 52456,
+    "size": 1423820,
+    "sha256": "7145f57de11f8ab645d989da736a1dbc9e1339a03a8cea2f368be7fe8694af39",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-bul.tei",
+    "sourceSha256": "8a6cf208925f9775129bfd5499b3b2af8e3796d0c9396e4596b4c9d92ee33dba",
+    "wikdict": true
+  },
+  "ca": {
+    "entries": 39636,
+    "size": 1007709,
+    "sha256": "51e610f661d01fa4216c34f127ea3593f666799622805916d492ca7a5e430226",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-cat.tei",
+    "sourceSha256": "7662f41610eaa3a03fc4bbda25097253b6b38bf48698557232543e2675af8b8d",
+    "wikdict": true
+  },
+  "cs": {
+    "entries": 39351,
+    "size": 1073887,
+    "sha256": "43eedb67473ec00c330510074195aa3a274cbd4eaa0aedd18378fb1514bc0450",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-ces.tei",
+    "sourceSha256": "27efff9609c099477d4dc4573f321ec6d0c7933ef2ac1bf271c43c5587258c47",
+    "wikdict": true
+  },
+  "da": {
+    "entries": 29353,
+    "size": 770617,
+    "sha256": "a69b5c248ecbfe38ef6a7fe22a973db89ae2671acda7085798fe5172e066d160",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-dan.tei",
+    "sourceSha256": "2038e3f58cfd79e6ccd16cdb4c0bcf15a31294a9da4c02ede785a88d2b92113a",
+    "wikdict": true
+  },
+  "et": {
+    "entries": 14848,
+    "size": 400857,
+    "sha256": "b9823c0d696e93b4fbeea4056d0c54cd9dac3a9d50edfbf98926ec40f58cdd82",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-est.tei",
+    "sourceSha256": "ba81633f78855e0950816f6e007ce720304e1a352d3d97221c0257769c0aa766",
+    "wikdict": true
+  },
+  "fi": {
+    "entries": 106767,
+    "size": 2754332,
+    "sha256": "d92703640991cfd9b44599407854acbd46b966e94f424f908165f375719cd4fa",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-fin.tei",
+    "sourceSha256": "99026130a26da48284ad7f17d73f1c6785bf4a7fb6a05893f0f1cd7a63e55fac",
+    "wikdict": true
+  },
+  "id": {
+    "entries": 17361,
+    "size": 458438,
+    "sha256": "eddd1d44eb31afecdc340b0a33adaca147eab0482a54c4aa0545b60b4a4e57a6",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-ind.tei",
+    "sourceSha256": "851d19e836fbdea72ec87535b138ec598d2ab5106185345ce40149ea6d9fdedb",
+    "wikdict": true
+  },
+  "ja": {
+    "entries": 41474,
+    "size": 1204743,
+    "sha256": "4fdcc115b66a15cc6675b02925c177f7709ca2c4a1a81fb6b34d35ae7e2614a3",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-jpn.tei",
+    "sourceSha256": "d7b11e65300c67297a76168ef59e2336eb1b35571406d8657a454a1d454cd4ca",
+    "wikdict": true
+  },
+  "no": {
+    "entries": 14750,
+    "size": 395174,
+    "sha256": "2cbc9783dd123cbc4fb1dbcdfe8b0a08f6f0551a03bc255627acc03b18fff8f9",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-nor.tei",
+    "sourceSha256": "d9eb6d27063e5b29aada00d528a2b4c1e50ea0a46e5c613eed39173ed4b5a694",
+    "wikdict": true
+  },
+  "sv": {
+    "entries": 51597,
+    "size": 1356410,
+    "sha256": "d1a29e11bbc7cb181354f5d2ecc7f375050b8a907da9cd91b299332b9fb94200",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-swe.tei",
+    "sourceSha256": "80f10d06d708cc5e5dad2ef18e7a4177b0fc176651637da60719e55a8f089eae",
+    "wikdict": true
+  },
+  "ga": {
+    "entries": 24736,
+    "size": 654856,
+    "sha256": "7486843808531cfa8cd70c22942a5ce28a8685a92e4d57cb90b25900d0052b47",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-gle.tei",
+    "sourceSha256": "bdc738f8571a691bb4e46c3314f436f219d2bbf56037b098ad946465e5d7274f",
+    "wikdict": true
+  },
+  "lt": {
+    "entries": 11329,
+    "size": 307278,
+    "sha256": "366ff5adedd48f0bd025d749dcf7068dcd20012d18400ece26665a2552c99fae",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-lit.tei",
+    "sourceSha256": "ee73405462811d47ee36e2b30edc0cdb93f7b33a7a6e1889af3f3740e72152b6",
+    "wikdict": true
+  },
+  "nl": {
+    "entries": 51941,
+    "size": 1355735,
+    "sha256": "ef68bd60982f3088d08f789e610208d8307fa81084eef060dd3406ca45eb53a0",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-nld.tei",
+    "sourceSha256": "3dfcb038333a594ccb714c95689c0bad8ba4b95eb3288a07895b9a0478236e40",
+    "wikdict": true
+  },
+  "pt": {
+    "entries": 63807,
+    "size": 1633929,
+    "sha256": "958e8c1664e7a11118b8b9a3125525e197baba724dc47079fcf9e0dc34fc1b1d",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-por.tei",
+    "sourceSha256": "6afa263dc3393a85010cfab0ba327c7092ed6c7af7f9e2bb7e67ca8ccaab2e00",
+    "wikdict": true
+  },
+  "el": {
+    "entries": 35032,
+    "size": 1013335,
+    "sha256": "8f8123fafed2a71cf917b3fc7e50cc77045e38dc0c8d962e44862fe22c21a36a",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-ell.tei",
+    "sourceSha256": "0a2e06f673794e22b74d5ea3841fcd4dbed0251d118b6c9c34381b6b4755d454",
+    "wikdict": true
+  },
+  "pl": {
+    "entries": 79142,
+    "size": 2109907,
+    "sha256": "5d52ff904f44516ce30cf58b82251ba3a14620350d7fccca9513214d90dcd04b",
+    "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-pol.tei",
+    "sourceSha256": "e27491dbf35a5213b3e786df5e5ced3a9fd9790a48adc06aab8c94e8b19348b0",
+    "wikdict": true
+  }
+}

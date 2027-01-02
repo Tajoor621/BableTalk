@@ -1,9 +1,10 @@
-import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20261231-1';
-import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20261231-1';
-import {translateWithPolicy,reviewHint} from './translation.mjs?v=20261231-1';
-import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20261231-1';
-import {loadDictionary} from './dictionary.mjs?v=20261231-1';
-import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20261231-1';
+import {wordbook,exactWords} from './wordbook.mjs?v=20270102-1';
+import {secondaryPack,readPage,selectRegion} from './ocr.mjs?v=20270102-1';
+import {tags,modelTags,languageName,phraseKeys,matchPhrase,normalizeLookup,ocrTags,speechTags,speechLocales} from './languages.mjs?v=20270102-1';
+import {translateWithPolicy,reviewHint} from './translation.mjs?v=20270102-1';
+import {JobHub,SerialQueue,abortable} from './operations.mjs?v=20270102-1';
+import {loadDictionary} from './dictionary.mjs?v=20270102-1';
+import {importDocument,normalizePhoto,splitImportText,importKind} from './imports.mjs?v=20270102-1';
 const $=id=>document.getElementById(id);
 const source=$('source'),target=$('target'),input=$('input'),output=$('output');
 function expandTranslator(open=true){
@@ -48,8 +49,8 @@ $('prioritize-photo').onclick=()=>{
 };
 function refreshControls(){
   $('prioritize-photo').hidden=!(jobs.active('main')?.waitingForPhoto && jobs.active('models'));
-  for(const [scope,id] of [['main','cancel-main'],['turn','cancel-turn'],['models','cancel']])$(id).hidden=!(jobs.active(scope)||capture?.scope===scope);
-  const labels={dictate:'Live transcription (browser)',mic:'🎙 Record & transcribe','browser-mic':'Speak & translate (browser)','record-turn-a':'🎙 Record '+languageName($('turn-source').value||'en'),'record-turn-b':'🎙 Record '+languageName($('turn-target').value||'ur'),'browser-turn-a':'Speak '+languageName($('turn-source').value||'en')+' (browser)','browser-turn-b':'Speak '+languageName($('turn-target').value||'ur')+' (browser)'};
+  for(const [scope,id] of [['main','cancel-main'],['turn','cancel-turn'],['models','cancel'],['dictionary','cancel-word']])$(id).hidden=!(jobs.active(scope)||capture?.scope===scope);
+  const labels={'record-word':'Record word',dictate:'Live transcription (browser)',mic:'🎙 Record & transcribe','browser-mic':'Speak & translate (browser)','record-turn-a':'🎙 Record '+languageName($('turn-source').value||'en'),'record-turn-b':'🎙 Record '+languageName($('turn-target').value||'ur'),'browser-turn-a':'Speak '+languageName($('turn-source').value||'en')+' (browser)','browser-turn-b':'Speak '+languageName($('turn-target').value||'ur')+' (browser)'};
   for(const [id,label] of Object.entries(labels)){
     const button=$(id);button.disabled=!!capture&&capture.buttonId!==id;
     button.textContent=capture?.buttonId===id?(capture.pending?'Cancel microphone':'■ Stop '+(capture.kind==='browser'?'speaking':'recording')):label;
@@ -229,30 +230,7 @@ function renderPhrases(){
   }
   parent.append(fragment);
 }
-function renderDictionary(){
-  const parent=$('dictionary-results');parent.replaceChildren();
-  const text=$('dictionary-search').value.trim(),{a,b}=phrasePair();
-  if(!DICTIONARY_LANGS.includes(a)||!DICTIONARY_LANGS.includes(b)||a===b){$('dictionary-status').textContent='Choose two different languages from English, Urdu, Pashto, Persian or Arabic for the dictionary.';return;}
-  if(!dictionary){$('dictionary-status').textContent=dictionaryError||'Loading offline dictionaries…';return;}
-  if(!text){$('dictionary-status').textContent='Search a word or short expression in '+languageName(a)+'.';return;}
-  const results=dictionary.find(text,a,b);
-  $('dictionary-status').textContent=results.length?(results.length+' possible meanings · review context'+(a!=='en'&&b!=='en'?' (via English)':'')+'.'):'No dictionary result. Try another spelling, use the phrasebook or a prepared translation model.';
-  for(const row of results){
-    const entry=document.createElement('div');entry.className='entry';
-    const original=document.createElement('span');original.dir='auto';original.textContent=row.original;
-    const translated=document.createElement('strong');translated.dir='auto';translated.className='translation';translated.textContent=row.translation;
-    const detail=document.createElement('small');detail.dir='auto';detail.textContent=row.pos+' · '+row.definition+(row.pivot?' · possible match via English':'');
-    const link=document.createElement('a');link.href='https://en.wiktionary.org/wiki/'+encodeURIComponent(row.word)+'#'+languageName(row.lang);link.textContent='Source entry';link.target='_blank';link.rel='noopener';
-    if([a,b].some(code=>code==='fa'||code==='ar')){
-      link.href='./dictionaries/ATTRIBUTION.html';
-      link.textContent='BableTalk draft · sources';
-    }
-    const apply=document.createElement('button');apply.textContent='Use this meaning';apply.onclick=()=>{cancelScope('main');selectPair('main',a,b);newInput(row.original);output.value=row.translation;status('main','Dictionary meaning selected · not a full-sentence translation. Review context.');};
-    const listenSource=document.createElement('button');listenSource.textContent='Listen '+languageName(a);listenSource.setAttribute('aria-label','Listen to '+languageName(a)+': '+row.original);listenSource.onclick=()=>speak(row.original,a,a,'dictionary');
-    const listenTarget=document.createElement('button');listenTarget.textContent='Listen '+languageName(b);listenTarget.setAttribute('aria-label','Listen to '+languageName(b)+': '+row.translation);listenTarget.onclick=()=>speak(row.translation,b,b,'dictionary');
-    entry.append(original,translated,detail,link,listenSource,listenTarget,apply);parent.append(entry);
-  }
-}
+function renderDictionary(){book.render();}
 function currentRow(){if(!input.value.trim()||!output.value.trim())throw new Error('Complete a translation first.');return {source:source.value,target:target.value,input:input.value,output:output.value};}
 function stopSpeech(){window.speechSynthesis?.cancel();}
 function speak(text,tag,locale=tag,scope='main'){
@@ -297,7 +275,7 @@ class LocalWorker {
     }catch(error){this.close();throw error;}
   }
 }
-const translationWorker=new LocalWorker('./model-worker.mjs?v=20261231-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20261231-1'),chineseWorker=new LocalWorker('./chinese-worker.mjs?v=20261231-1');
+const translationWorker=new LocalWorker('./model-worker.mjs?v=20270102-1'),speechWorker=new LocalWorker('./speech-worker.mjs?v=20270102-1'),chineseWorker=new LocalWorker('./chinese-worker.mjs?v=20270102-1');
 let speechQuality='',translator=null,translatorKey='';
 async function browserEngine(job,a,b,allowDownload=false){
   const API=window.Translator,key=a+':'+b;
@@ -364,7 +342,7 @@ async function translateConversation(job,text,a,b,mode){
   catch(error){
     job.check();
     if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,4000).catch(()=>{});job.check();}
-    const meanings=dictionary?.find(text,a,b,8,true)||[];
+    const meanings=await exactWords(dictionary,text,a,b,8);job.check();
     if(!meanings.length)throw error;
     const box=$('turn-dictionary-choices');box.replaceChildren();box.hidden=false;
     for(const value of [...new Set(meanings.map(row=>row.translation))]){
@@ -383,13 +361,13 @@ function translateMain(mode='auto'){
   if(capture?.scope==='main')stopCapture(true);
   const text=input.value,{a,b}=pair('main');
   return run('main',async job=>{job.photo=importedPhoto;clearOutput();try{const result=await translateText(job,text,a,b,mode);showMain(job,text,result);}catch(error){job.check();if(!dictionary&&DICTIONARY_LANGS.includes(a)&&DICTIONARY_LANGS.includes(b)){await abortable(dictionaryReady,job.signal,5000).catch(()=>{});job.check();}
-      const meanings=dictionary?.find(text,a,b,12,true)||[];
+      const meanings=await exactWords(dictionary,text,a,b,12);job.check();
     if(meanings.length){
-      syncPhrasePair(a,b);renderPhrases();$('dictionary-search').value=text;renderDictionary();
+      book.lookupMain(text);
       // Only dictionary meanings, never a word-by-word or invented sentence.
       const options=[...new Set(meanings.map(row=>row.translation))];
       output.value=options.join('\n');
-      tell(job,'Offline dictionary · '+(a!=='en'&&b!=='en'?'possible matches via English':'possible meanings')+' · review context. '+(options.length>1?'Choose the intended meaning in Phrases & words.':'See the source entry in Phrases & words.'));
+      tell(job,'Offline dictionary · '+(a!=='en'&&b!=='en'?'possible matches via English':'possible meanings')+' · review context. '+(options.length>1?'Choose a meaning in Dictionary.':'See the source entry in Dictionary.'));
       return;
     }
     throw error;}});
@@ -523,7 +501,9 @@ async function localSpeech(job,type,quality,payload={}){
     const text=await speechWorker.request(job,type,{quality,...payload});rememberReady('speech-'+quality);return text;
   });
 }
-function speechSpec(scope,direction='a'){return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$(scope==='turn'?'turn-auto':'auto-voice-translation').checked,mode:scope==='turn'?'auto':$('voice-translation-mode').value};}
+function speechSpec(scope,direction='a'){
+  if(scope==='dictionary')return {scope,a:$('word-from').value,b:$('word-to').value,quality:$('speech-engine').value};
+  return {scope,direction,...pair(scope,direction),quality:$('speech-engine').value,auto:$(scope==='turn'?'turn-auto':'auto-voice-translation').checked,mode:scope==='turn'?'auto':$('voice-translation-mode').value};}
 async function completeTranscript(job,spec,text){
   job.check();job.voice=true;text=text.trim().slice(0,4000);if(!text)throw new Error('No speech recognized. Try again.');
   if(spec.scope==='main')newInput(text);else{setTurnDirection(spec.direction);$('turn-input').value=text;}
@@ -540,7 +520,11 @@ function transcribe(spec,blob,importing=false){
     tell(job,'Decoding the recording…');
     const samples=await audioSamples(blob,job);job.check();
     const text=await localSpeech(job,'transcribe',spec.quality,{language:spec.a,samples});
-    await completeTranscript(job,spec,text);
+    if(spec.scope==='dictionary'){
+      job.check();
+      if(!text.trim())throw Error('No speech recognized. Try again.');
+      book.open(spec.a,spec.b,text.trim());
+    }else await completeTranscript(job,spec,text);
   },importing);
 }
 function saveRecording(spec,blob){
@@ -588,7 +572,8 @@ async function recordVoice(buttonId,scope,direction='a'){
       const discard=item.discard||capture!==item;endCapture(item);if(discard)return;
       const blob=new Blob(chunks,{type:recorder.mimeType||chunks[0]?.type||'audio/mp4'});
       if(!blob.size){status(scope,'No audio captured. Speak for a few seconds and try again.',true);return;}
-      saveRecording(spec,blob);void transcribe(spec,blob);
+      if(scope!=='dictionary')saveRecording(spec,blob);
+      void transcribe(spec,blob);
     };
     recorder.start();item.pending=false;refreshControls();status(scope,'Recording. Tap Stop recording when finished.');
     item.timer=setTimeout(()=>{if(capture===item)stopCapture();},ASR_LIMIT*1000);
@@ -646,9 +631,17 @@ function download(text,filename){
 // All controls are bound once. Editing one workspace never cancels another.
 const ordered=[...['ps','ur','ar','fa','en'],...tags.filter(t=>!['ps','ur','ar','fa','en'].includes(t)).sort((a,b)=>languageName(a).localeCompare(languageName(b)))];
 for(const tag of ordered)for(const select of [source,target,$('turn-source'),$('turn-target')]){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);select.append(option);}
-for(const id of ['phrase-source','phrase-target'])for(const tag of ordered){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$(id).append(option);}
+for(const id of ['phrase-source','phrase-target','word-from','word-to'])for(const tag of ordered){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$(id).append(option);}
 const noPhoto=document.createElement('option');noPhoto.value='';noPhoto.textContent='Choose image language';$('photo-language').append(noPhoto);
 for(const tag of ordered.filter(t=>ocrTags[t])){const option=document.createElement('option');option.value=tag;option.textContent=languageName(tag);$('photo-language').append(option);}
+const book=wordbook({
+  getDictionary:()=>dictionary,read:speak,download,phrasePair,pair:()=>pair('main'),
+  selected:()=>input.value.slice(input.selectionStart,input.selectionEnd).trim()||input.value.trim(),
+  apply(a,b,original,meaning){
+    cancelScope('main');selectPair('main',a,b);newInput(original);showOutput(meaning);
+    status('main','Selected dictionary meaning · review context.');input.focus();
+  }
+});
 selectPair('main','en','ur');selectPair('turn','en','ur');
 for(const select of [source,target])select.onchange=()=>{closeCamera();if(capture?.scope==='main')stopCapture(true);jobs.cancel('main');clearOutput();updatePair('main');status('main','');};
 for(const select of [$('turn-source'),$('turn-target')])select.onchange=()=>{if(capture?.scope==='turn')stopCapture(true);jobs.cancel('turn');updatePair('turn');status('turn','');};
@@ -668,6 +661,13 @@ for(const d of ['a','b'])$('turn-direction-'+d).onclick=()=>{if(capture?.scope==
 $('turn-a').onclick=()=>translateTurn('a');$('turn-b').onclick=()=>translateTurn('b');
 $('turn-offline').onclick=()=>translateTurn('a','offline');$('turn-offline-b').onclick=()=>translateTurn('b','offline');
 $('dictate').onclick=()=>browserVoice('dictate','main');
+$('record-word').onclick=()=>recordVoice('record-word','dictionary');
+$('cancel-word').onclick=()=>cancelScope('dictionary');
+for(const id of ['word-from','word-to','dictionary-search','word-follow','word-swap','english-definition','word-day','search-now','open-phrase-dictionary','lookup-selection','dictionary-use-input']){
+  $(id).addEventListener($(id).matches('input,select')?'input':'click',()=>{
+    if(capture?.scope==='dictionary'||jobs.active('dictionary'))cancelScope('dictionary');
+  },true);
+}
 $('mic').onclick=()=>recordVoice('mic','main');$('browser-mic').onclick=()=>browserVoice('browser-mic','main');
 $('record-turn-a').onclick=()=>recordVoice('record-turn-a','turn','a');$('record-turn-b').onclick=()=>recordVoice('record-turn-b','turn','b');
 $('browser-turn-a').onclick=()=>browserVoice('browser-turn-a','turn','a');$('browser-turn-b').onclick=()=>browserVoice('browser-turn-b','turn','b');
@@ -896,10 +896,8 @@ $('phrase-swap').onclick=()=>{phraseFollowMain=false;const {a,b}=phrasePair();sy
 $('phrase-search').oninput=()=>{phraseLimit=24;renderPhrases();};
 $('phrase-category').onchange=()=>{phraseLimit=24;renderPhrases();};
 $('phrase-more').onclick=()=>{phraseLimit+=24;renderPhrases();};
-$('dictionary-search').oninput=renderDictionary;
-$('dictionary-use-input').onclick=()=>{syncPhrasePair(source.value,target.value);renderPhrases();$('dictionary-search').value=input.value.trim();renderDictionary();};
 renderPins();renderTurns();
-const phraseReady=fetch('../src/translate/phrases.json?v=20261231-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
+const phraseReady=fetch('../src/translate/phrases.json?v=20270102-1').then(r=>{if(!r.ok)throw new Error('Phrasebook failed to load.');return r.json();}).then(v=>{
   phrases=v;
   for(const name of [...new Set(v.map(row=>row.category))]){const option=document.createElement('option');option.value=name;option.textContent=name;$('phrase-category').append(option);}
   renderPhrases();

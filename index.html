@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c2d">
 <meta name="description" content="BableTalk text, voice, photo and face-to-face translator. Online translation and optional on-device language models, no subscription.">
-<link rel="manifest" href="/BableTalk/site.webmanifest?v=20261231-1">
+<link rel="manifest" href="/BableTalk/site.webmanifest?v=20270102-1">
 <link rel="icon" href="/BableTalk/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/BableTalk/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/BableTalk/web/styles.css?v=20261231-1">
+<link rel="stylesheet" href="/BableTalk/web/styles.css?v=20270102-1">
 <title>BableTalk · Translate</title>
 <script>
 if ('serviceWorker' in navigator) {
@@ -31,7 +31,7 @@ if ('serviceWorker' in navigator) {
     </div>
 <div class="editors">
       <div class="editor"><label for="input">Original</label><textarea id="input" dir="auto" maxlength="4000" placeholder="Type or paste a phrase…"></textarea>
-        <div class="small-actions"><button id="speak-source">Listen</button><button id="clear">Clear</button></div></div>
+        <div class="small-actions"><button id="speak-source">Listen</button><button id="clear">Clear</button><button id="lookup-selection">Dictionary</button></div></div>
       <div class="editor output-pane"><label for="output">Translation</label><textarea id="output" dir="auto" readonly placeholder="Translated text appears here…"></textarea>
         <div class="small-actions"><button id="speak-target">Listen</button><button id="copy">Copy</button><button id="save-output">Save TXT</button><button id="share">Share</button><button id="pin">Pin</button><button id="large">Large text</button></div></div>
     </div>
@@ -45,6 +45,7 @@ if ('serviceWorker' in navigator) {
 <a href="#voice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4 M9 22h6"/></svg>Voice</a>
 <a href="#photos"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h5v14H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Camera & files</a>
 <a href="#conversation-workspace"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h14v10H8l-5 4z M20 9h2v12l-5-4h-6"/></svg>Conversation</a>
+<a href="#dictionary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h15v18H4z M4 17h15 M8 13l3-7 3 7 M9 11h4"/></svg>Dictionary</a>
 <a href="#phrasebook-workspace"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg>Phrasebook</a>
 <a href="#models-workspace"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>Models</a>
 <a href="#saved"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Saved</a>
@@ -109,11 +110,49 @@ if ('serviceWorker' in navigator) {
       <ol id="turns" class="entries"></ol>
     </section>
     <section id="phrasebook-workspace" class="workspace" aria-label="Offline phrasebook and dictionary">
-      <h2>Offline phrasebook &amp; dictionary</h2><p>Browse everyday phrases in both languages. Chinese has expanded coverage; other language pairs may have fewer entries.</p><div class="langbar"><label>Phrase language<select id="phrase-source" aria-label="Phrase source language"></select></label><label>Translation<select id="phrase-target" aria-label="Phrase translation language"></select></label></div><div class="small-actions"><button id="phrase-follow">Use translator languages</button><button id="phrase-conversation">Use conversation languages</button><button id="phrase-swap">Swap phrase languages</button></div>
+      <h2>Offline phrasebook</h2><p>Browse everyday phrases in both languages. Chinese has expanded coverage; other language pairs may have fewer entries.</p><div class="langbar"><label>Phrase language<select id="phrase-source" aria-label="Phrase source language"></select></label><label>Translation<select id="phrase-target" aria-label="Phrase translation language"></select></label></div><div class="small-actions"><button id="phrase-follow">Use translator languages</button><button id="phrase-conversation">Use conversation languages</button><button id="phrase-swap">Swap phrase languages</button></div>
       <div class="small-actions"><input id="phrase-search" type="search" placeholder="Find a phrase" aria-label="Search phrasebook" dir="auto"><select id="phrase-category" aria-label="Phrase category"><option value="">All categories</option></select></div><p id="phrase-count" class="hint" role="status"></p>
-      <div id="phrases" class="entries"></div><button id="phrase-more" hidden>Show more phrases</button><h3>Dictionary lookup</h3><p class="hint">Uses the phrasebook languages selected above. English ↔ Urdu, Pashto, Persian or Arabic definitions, and possible matches between them via English. Listen buttons use a voice for that language installed on this device. Select a meaning only if it fits the context. Exact lookup meanings can also appear if normal translation is unavailable.</p><div class="small-actions"><input id="dictionary-search" type="search" placeholder="Enter a word" aria-label="Search offline dictionary" dir="auto"><button id="dictionary-use-input">Look up original</button></div><p id="dictionary-status" class="hint" role="status"></p><div id="dictionary-results" class="entries"></div><p class="hint"><a href="dictionaries/ATTRIBUTION.html">Dictionary sources and CC BY-SA 4.0 attribution</a></p>
-    </section>
+      <div id="phrases" class="entries"></div><button id="phrase-more" hidden>Show more phrases</button><div class="small-actions"><button id="open-phrase-dictionary">Dictionary for this pair</button></div>
+</section>
   </div>
+<section class="workspace" id="dictionary" aria-label="Offline dictionary">
+  <div class="book-heading"><h2>Offline dictionary</h2><span id="library-state" class="hint" role="status"></span></div>
+  <div class="langbar">
+    <label>Look up in<select id="word-from"></select></label>
+    <button id="word-swap" class="swap" aria-label="Swap dictionary languages">⇄</button>
+    <label>Meaning in<select id="word-to"></select></label>
+  </div>
+  <div class="small-actions">
+    <button id="word-follow">Use translator languages</button><button id="english-definition">English definitions</button>
+    <button id="record-word">Record word</button><button id="cancel-word" hidden>Cancel recording</button><button id="word-day">Word of the day</button><button id="dictionary-use-input">Look up original</button>
+  </div>
+  <p id="coverage" class="hint"></p>
+  <div class="word-search">
+    <input id="dictionary-search" type="search" placeholder="Type a word or number" aria-label="Search offline dictionary" dir="auto" maxlength="160">
+    <button id="search-now" class="primary">Search</button>
+  </div>
+  <div class="small-actions">
+    <label>Save to <input id="word-folder" maxlength="40" placeholder="Favorites"></label>
+    <label>English voice <select id="word-accent"><option value="en-US">US</option><option value="en-GB">UK</option><option value="en-AU">Australia</option></select></label>
+  </div>
+  <p class="hint">Record word uses local Whisper in your lookup language. First use downloads the selected speech model. Listen uses installed voices. To look up a recording or image, transcribe or read it first, select a word in Original and choose Look up original.</p>
+  <p id="dictionary-status" role="status"></p><div class="small-actions" id="spelling"></div>
+  <div id="dictionary-results" class="entries"></div>
+  <p id="study-status" role="status"></p>
+  <details id="study"><summary>Flashcards &amp; folders · <span id="deck-count"></span></summary>
+    <div class="small-actions"><select id="folder-filter" aria-label="Choose a folder"></select><button id="export-words">Export words</button><label class="button file-button">Restore words<input type="file" id="restore-words" aria-label="Restore BableTalk word backup" accept=".json,application/json"></label></div>
+    <div id="review-card"></div><div id="word-list" class="entries"></div>
+  </details>
+  <details><summary>Recent searches</summary>
+    <label><input id="track-history" type="checkbox" autocomplete="off"> Keep the last 30 submitted searches on this device</label>
+    <div id="recent-words" class="small-actions"></div><button id="clear-history">Clear history</button>
+  </details>
+  <details><summary>Offline library &amp; sources</summary>
+    <p class="hint">The app caches 19 expansion packs on installation. Other bilingual packs download as needed. Prepare all 22 additional packs (29.4 MB) before going offline. Storage can be cleared by your browser.</p>
+    <div class="small-actions"><button id="install-library">Prepare all additional packs</button><button id="verify-library">Check offline files</button></div><p role="status" id="download-state"></p>
+    <div id="pack-list"></div><a href="dictionaries/ATTRIBUTION.html">Sources and licences</a>
+  </details>
+</section>
 <section id="saved" class="workspace" aria-label="Saved">
   <details id="new-note"><summary>Translation notes</summary>
     <label>Private note on this device<textarea id="draft" dir="auto" maxlength="4000"></textarea></label>
@@ -122,8 +161,8 @@ if ('serviceWorker' in navigator) {
   </details>
     <h2>Pinned translations</h2><p>Saved only when you choose Pin. Kept in this browser, not in an account.</p><div id="pins" class="entries"></div>
   </section>
-  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20261231-1</span> · <a href="./?v=20261231-1">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
+  <footer><a href="../about.html">About BableTalk</a> · <a href="https://github.com/Tajoor621/BableTalk">Source code</a><p>Web build <span id="build-version">20270102-1</span> · <a href="./?v=20270102-1">Reload app</a>. Review names, amounts, dates, dialects and important translations. This is a development build and not a certified interpreter.</p></footer>
 </main>
 <noscript>Enable JavaScript to use BableTalk.</noscript>
-<script type="module" src="/BableTalk/web/app.mjs?v=20261231-1"></script>
+<script type="module" src="/BableTalk/web/app.mjs?v=20270102-1"></script>
 </body></html>
