@@ -80,3 +80,5 @@ yarn-error.log
 qa/
 
 /generated-assets/
+
+__pycache__/

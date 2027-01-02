@@ -1,6 +1,6 @@
-import {languageName,normalizeLookup} from './languages.mjs?v=20270102-1';
-import {inventory,preparePack,resource,englishForms,oneEdit} from './library.mjs?v=20270102-1';
-import {createStudy,numberWords} from './study.mjs?v=20270102-1';
+import {languageName,normalizeLookup} from './languages.mjs?v=20270102-2';
+import {inventory,checkedCache,preparePack,resource,englishForms,oneEdit} from './library.mjs?v=20270102-2';
+import {createStudy,numberWords} from './study.mjs?v=20270102-2';
 
 const $=id=>document.getElementById(id);
 const element=(tag,text,cls='')=>{
@@ -20,7 +20,7 @@ function stop(){
 function lookup(params){
   clearTimeout(idle);
   if(!worker){
-    worker=new Worker(new URL('./library-worker.mjs?v=20270102-1',import.meta.url),{type:'module'});
+    worker=new Worker(new URL('./library-worker.mjs?v=20270102-2',import.meta.url),{type:'module'});
     worker.onmessage=({data})=>pending.get(data.id)?.(data);
     worker.onerror=stop;
   }
@@ -35,7 +35,7 @@ function lookup(params){
   });
 }
 export async function exactWords(dictionary,text,a,b,limit){
-  const basic=dictionary?.find(text,a,b,limit,true)||[];
+  const basic=a==='ar'&&/[\u064b-\u0652]/u.test(text)?[]:dictionary?.find(text,a,b,limit,true)||[];
   if(basic.length||a===b||!text.trim()||text.trim().length>80||text.trim().split(/\s+/).length>3)return basic;
   try{
     const {rows}=await lookup({text,a,b,exact:true});
@@ -83,11 +83,12 @@ export function wordbook({getDictionary,apply,read,download,pair,selected,phrase
   function coverage(a,b){
     if(!meta)return;
     const tag=a==='en'?b:b==='en'?a:null;
-    let name=tag==='en'?'english':tag;
+    let name=['hr','bs','sr'].includes(tag)?'sh':tag==='en'?'english':tag;
     const kinds=[];
+    if(name==='sh')kinds.push('Shared Serbo-Croatian vocabulary · regional forms vary');
     if(meta[name]){
       kinds.push(meta[name].entries.toLocaleString()+' '+(name==='english'?'English senses':'bilingual entries'));
-      if(meta[name].wikdict)kinds.push('first lookup downloads '+(meta[name].size/1e6).toFixed(1)+' MB if uncached');
+      if(meta[name].optional||meta[name].wikdict)kinds.push('first lookup downloads '+(meta[name].size/1e6).toFixed(1)+' MB if uncached');
     }
     if(['ps','ur','fa','ar'].includes(tag))kinds.push('core vocabulary');
     if(a!==b&&meta.visual.counts[a]&&meta.visual.counts[b])kinds.push('shared picture and name labels');
@@ -110,7 +111,7 @@ export function wordbook({getDictionary,apply,read,download,pair,selected,phrase
     if(a===b&&a!=='en'){say('Use two languages or English definitions.');return;}
     say('Looking up locally…');
     delay=setTimeout(async()=>{
-      const base=daily?[]:dict?.find(text,a,b)||[];
+      const base=daily||(a==='ar'&&/[\u064b-\u0652]/u.test(text))?[]:dict?.find(text,a,b)||[];
       if(a==='en'&&!daily&&dict)for(const variant of [...englishForms(normalizeLookup(text))].slice(1)){
         for(const row of dict.find(variant,a,b,4,true))base.push({...row,form:true});
       }
@@ -170,14 +171,15 @@ export function wordbook({getDictionary,apply,read,download,pair,selected,phrase
       meta=await inventory();coverage(from.value,to.value);
       let ready=0;
       for(const [code,data] of Object.entries(meta)){
-        const cached=globalThis.caches&&await caches.match(resource(code+'.bin'));
+        let cached,failed=false;
+        try{cached=await checkedCache(code,data);}catch{failed=true;}
         if(cached)ready++;
         const title=code==='english'?'English definitions':code==='visual'?'Picture & name labels':languageName(code)+' ↔ English';
-        box.append(element('p',title+' · '+(data.entries||Object.values(data.counts).reduce((x,y)=>x+y,0)).toLocaleString()+' · '+(cached?'cached':'not cached')));
+        box.append(element('p',title+' · '+(data.entries||Object.values(data.counts).reduce((x,y)=>x+y,0)).toLocaleString()+' · '+(cached?'verified':failed?'damaged · prepare again':'not cached')));
       }
       if(pass!==stamp)return;
       $('pack-list').replaceChildren(box);
-      $('library-state').textContent=ready+'/'+Object.keys(meta).length+' expansion packs cached';
+      $('library-state').textContent=ready+'/'+Object.keys(meta).length+' expansion packs verified';
     }catch(error){$('library-state').textContent=error.message;}
   }
   $('verify-library').onclick=verify;
@@ -188,12 +190,16 @@ export function wordbook({getDictionary,apply,read,download,pair,selected,phrase
     const control=$('install-library'),message=$('download-state');
     control.textContent='Stop download';
     try{
-      const packs=Object.entries(await inventory()).filter(([,info])=>info.wikdict);
+      const packs=Object.entries(await inventory());
       let done=0;
       for(const [name] of packs){
         downloading.signal.throwIfAborted();
         message.textContent='Checking '+languageName(name)+' · '+(++done)+' of '+packs.length;
-        await preparePack(name,downloading.signal);
+        try{await preparePack(name,downloading.signal);}
+        catch(error){
+          if(!error.message.includes('verification failed'))throw error;
+          await preparePack(name,downloading.signal);
+        }
         if(!globalThis.caches||!await caches.match(resource(name+'.bin')))throw Error('Storage is unavailable or full. Free space and retry.');
       }
       message.textContent='Additional dictionaries ready offline.';
@@ -206,7 +212,5 @@ export function wordbook({getDictionary,apply,read,download,pair,selected,phrase
   $('verify-library').closest('details').ontoggle=event=>{if(event.target.open)void verify();};
   void verify();
   navigator.serviceWorker?.ready.then(verify);
-  return {render,open,lookupMain(text){
-    follow=true;query.value=text;render();
-  }};
+  return {render,open};
 }

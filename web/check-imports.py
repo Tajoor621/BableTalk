@@ -3,7 +3,9 @@ Run with local server rooted at /BableTalk/. Real Tesseract/PDF.js, no mock
 recognition or extraction. Optional curl bridge for a restricted test host
 uses the exact CDN bytes (TLS remains enabled).
 """
+from quality_metrics import error_rate
 import base64
+import re
 import hashlib
 import io
 import os
@@ -99,7 +101,7 @@ with sync_playwright() as pw:
     page.on('request',lambda req:requests.append(req.url))
     page.goto(URL)
     expect(page.locator('#phrase-count')).to_contain_text('340 offline entries')
-    expect(page.locator('#build-version')).to_have_text('20270102-1')
+    expect(page.locator('#build-version')).to_have_text('20270102-2')
     # The native visible, unfiltered picker accepts files without a declared MIME.
     page.locator('#import-options summary').click()
     upload(page,'any-file','from-files.txt','','Where shall we meet?'.encode())
@@ -303,7 +305,7 @@ with sync_playwright() as pw:
         upload(page,'photo',tag+'.jpg','image/jpeg',image_bytes(page,text,True))
         expect(page.locator('#status')).to_contain_text('Photo text recognized',timeout=180000)
         actual=page.locator('#input').input_value()
-        print(f'{tag} real OCR diagnostic: {actual!r} (sample {text!r})',flush=True)
+        print(f'{tag} CER {error_rate(text,actual):.1%} real OCR diagnostic: {actual!r} (sample {text!r})',flush=True)
         assert actual.strip()==text,actual
     assert not [u for u in requests if 'mymemory.translated.net' in u]
     assert not errors,errors
@@ -328,7 +330,9 @@ with sync_playwright() as pw:
     page.locator('#input').fill('illumination')
     page.locator('#translate-offline').click()
     expect(page.locator('#status')).to_contain_text('Offline dictionary')
-    assert 'چراغ' in page.locator('#output').input_value()
+    if not page.locator('#output').input_value():
+        page.locator('#meaning-options button').filter(has_text='چراغ').first.click()
+    expect(page.locator('#output')).to_have_value(re.compile('.*چراغ.*'))
     page.locator('#dictionary-search').fill('book')
     expect(page.locator('#dictionary-results .entry').filter(has_text='کتاب').first).to_be_visible(timeout=20000)
     upload(page,'photo','offline.jpg','image/jpeg',jpg)

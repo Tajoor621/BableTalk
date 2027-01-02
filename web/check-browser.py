@@ -25,8 +25,8 @@ with sync_playwright() as pw:
     assert q['langpair'][0] in ['en|ps','ps|en','en|ur']
     if q['q'][0]=='premise':
       assert q['langpair'][0]=='en|ur'
-      route.fulfill(json={'responseStatus':200,'responseData':{'translatedText':'مفروضہ'}},headers={'Access-Control-Allow-Origin':'*'});return
-    route.fulfill(json={'responseStatus':200,'responseData':{'translatedText':'دا یوه ازموینه ده' if q['langpair'][0]=='en|ps' else 'This is a test'}},headers={'Access-Control-Allow-Origin':'*'})
+      route.fulfill(json={'responseStatus':200,'responseData':{'match':1,'translatedText':'مفروضہ'}},headers={'Access-Control-Allow-Origin':'*'});return
+    route.fulfill(json={'responseStatus':200,'responseData':{'match':1,'translatedText':'دا یوه ازموینه ده' if q['langpair'][0]=='en|ps' else 'This is a test'}},headers={'Access-Control-Allow-Origin':'*'})
   ctx.route('https://api.mymemory.translated.net/**',fake_online)
   ctx.route('**/model-worker.mjs*',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>{if(data.type==='prepare'){self.postMessage({type:'progress',text:'Downloading encoder · 38%'});setTimeout(()=>self.postMessage({type:'ready',id:data.id}),5000);}else self.postMessage({type:'result',id:data.id,text:'محلي ژباړه'});};"))
   ctx.route('**/speech-worker.mjs*',lambda r:r.fulfill(content_type='text/javascript',body="self.onmessage=({data})=>self.postMessage(data.type==='prepare'?{type:'ready',id:data.id}:data.language==='ur'?{type:'result',id:data.id,text:'پانی'}:data.samples instanceof Float32Array && data.language==='ps'?{type:'result',id:data.id,text:'سلامونه'}:{type:'error',id:data.id,text:'wrong capture language or samples'});"))

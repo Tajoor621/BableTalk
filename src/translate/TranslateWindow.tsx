@@ -512,7 +512,7 @@ export function TranslateWindow({ initialSource, initialTarget, chineseNote = fa
           <Text style={styles.label}>Source text or transcript</Text>
           <TextInput accessibilityLabel="Source text or transcript" multiline editable={!locked}
             placeholder="Type, paste, or import text" placeholderTextColor="#a5b9cb"
-            value={input} onChangeText={speechTranslation ? setInput : updateInput}
+            value={input} onChangeText={updateInput}
             style={[styles.input, languages[source].rtl && styles.rtl]} />
           {!!warning && <Text style={styles.note}>{warning}</Text>}
           <View style={styles.row}>

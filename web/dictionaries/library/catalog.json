@@ -125,9 +125,9 @@
     "sourceSha256": "c5fda57f5593fc256570a5e146c4ac5b6b239906aae781eca1d02b2022a03482"
   },
   "ar": {
-    "size": 571115,
-    "sha256": "5f98d390381acdcb38914bd957a75faf61bfe9fae8e73503e9a5b16e283914bd",
-    "entries": 21139,
+    "size": 628448,
+    "sha256": "d38e82bb5f04775970920166765e281e296e63c2d1362a15fd13823f430cb3f6",
+    "entries": 22150,
     "source": "https://kaikki.org/dictionary/Arabic/kaikki.org-dictionary-Arabic.jsonl",
     "sourceSha256": "19eee17681c23b3da039878ee7c970d93b75a339989a17a842f14aa7f44ea236"
   },
@@ -404,5 +404,484 @@
     "source": "https://download.wikdict.com/dictionaries/tei/no-infl/eng-pol.tei",
     "sourceSha256": "e27491dbf35a5213b3e786df5e5ced3a9fd9790a48adc06aab8c94e8b19348b0",
     "wikdict": true
+  },
+  "af": {
+    "size": 79303,
+    "sha256": "c7403cc2019aaa63a038124e06457318c60d5b5949efb065224c5b467e2b2ae6",
+    "entries": 5173,
+    "source": "https://kaikki.org/dictionary/Afrikaans/kaikki.org-dictionary-Afrikaans.jsonl",
+    "sourceSha256": "044fab463977dc9f65097c972ab70e9dcd9abed970794f88d32dc19018906649",
+    "optional": true
+  },
+  "am": {
+    "size": 37629,
+    "sha256": "4a749ae3f6f2110eb5404bc8d944406ee3a34aea982c5d4eecda32748f77058a",
+    "entries": 2163,
+    "source": "https://kaikki.org/dictionary/Amharic/kaikki.org-dictionary-Amharic.jsonl",
+    "sourceSha256": "0164e24e0bd466c5bf77de7a9d7abfc829abcfdfc50400b453c803368cded302",
+    "optional": true
+  },
+  "ast": {
+    "size": 122199,
+    "sha256": "609f72f04c914b986efaca13bc216a3f9a0bbb847a0534d83f0e846abacc28b0",
+    "entries": 7288,
+    "source": "https://kaikki.org/dictionary/Asturian/kaikki.org-dictionary-Asturian.jsonl",
+    "sourceSha256": "3a09e9959bc3da5f5af1d8b8c7072e2d7473a40a9dda608a0f930aeeb041bc4a",
+    "optional": true
+  },
+  "az": {
+    "size": 233265,
+    "sha256": "18096c97db4b55cdb65f20eb967e4c45f3ebcee41c7f4f4c86a07e99291cf02b",
+    "entries": 11130,
+    "source": "https://kaikki.org/dictionary/Azerbaijani/kaikki.org-dictionary-Azerbaijani.jsonl",
+    "sourceSha256": "8b17fec6310f7285fcbd8a08aa09f1c65fe3b98778bc1fa129b3de20bb50321e",
+    "optional": true
+  },
+  "ba": {
+    "size": 68218,
+    "sha256": "d15f770359052f8c1bc6478dbcb27f04b9c228eea99d2a46a00e3c806f9a45c5",
+    "entries": 2767,
+    "source": "https://kaikki.org/dictionary/Bashkir/kaikki.org-dictionary-Bashkir.jsonl",
+    "sourceSha256": "409a31eb3bec7c0968f320b6bcd9c9de27dfd9086204a3d1ee178f79fdc92cda",
+    "optional": true
+  },
+  "be": {
+    "size": 230539,
+    "sha256": "c9fd1a0dc182755c431b2cd96b528de6e6e29a3d01d1c8a48759428547b804b4",
+    "entries": 7583,
+    "source": "https://kaikki.org/dictionary/Belarusian/kaikki.org-dictionary-Belarusian.jsonl",
+    "sourceSha256": "7331d5ea2c55baa5c8b7e84e7005cff17f48b93a8b26d9b35d20db079d3300cf",
+    "optional": true
+  },
+  "bn": {
+    "size": 170547,
+    "sha256": "4464b5fa8f3169d2ba6c0e586849d6da3d13253cf4fbbe32c2dc9408a98a8472",
+    "entries": 8518,
+    "source": "https://kaikki.org/dictionary/Bengali/kaikki.org-dictionary-Bengali.jsonl",
+    "sourceSha256": "3670f2c7607799ca9ae545f9903a59d0715c39ecaf432e21cdbe76d5a9615d70",
+    "optional": true
+  },
+  "br": {
+    "size": 16124,
+    "sha256": "b2ca73bc8cce3ab9715da97c6f48705c782ab9942be01d715cf50d9127b94537",
+    "entries": 1380,
+    "source": "https://kaikki.org/dictionary/Breton/kaikki.org-dictionary-Breton.jsonl",
+    "sourceSha256": "c15f35cbf8ca69e4991e2fa8748e242875c0a1c4c8d883b01f096d4a8d3fcb94",
+    "optional": true
+  },
+  "cy": {
+    "size": 287698,
+    "sha256": "ebfc295898c4fcdc378c0ebe1f6b6bf5c1e1c8fb6ec407514e885d67fc67e34b",
+    "entries": 16008,
+    "source": "https://kaikki.org/dictionary/Welsh/kaikki.org-dictionary-Welsh.jsonl",
+    "sourceSha256": "d1af53ac65a8c83d3aef63fbdf4deddbe3d247f927521bd89c09aebcaf277a5b",
+    "optional": true
+  },
+  "gd": {
+    "size": 161454,
+    "sha256": "e424f87ac6733b1e87664e06e6e2c4cee523a9c60abff00cbab64f4e17de1f4d",
+    "entries": 9184,
+    "source": "https://kaikki.org/dictionary/Scottish%20Gaelic/kaikki.org-dictionary-ScottishGaelic.jsonl",
+    "sourceSha256": "8373abd48e787a17e70f548ce2d2b816fc6444a3b0859d00a04b0326275abed5",
+    "optional": true
+  },
+  "gl": {
+    "size": 323259,
+    "sha256": "2139881bed17c98fdd7a94c93747477a62f082945670ea2832d8084536670bf4",
+    "entries": 18411,
+    "source": "https://kaikki.org/dictionary/Galician/kaikki.org-dictionary-Galician.jsonl",
+    "sourceSha256": "1dd4fc074305939bce654af3b9baca07dde4ecd5fd29a555b7e59840845cde8b",
+    "optional": true
+  },
+  "gu": {
+    "size": 110729,
+    "sha256": "23f2d10f76b5674770335633853f1694b52d6f6ffab1b70590cc19254f02bd40",
+    "entries": 6053,
+    "source": "https://kaikki.org/dictionary/Gujarati/kaikki.org-dictionary-Gujarati.jsonl",
+    "sourceSha256": "8811fd6d77cf380066a01c0b5df4d784651101b923f9e4cf62401f2d0fda8405",
+    "optional": true
+  },
+  "ha": {
+    "size": 28325,
+    "sha256": "1c14bba32421e2d5c18e4e31fa1729d72839de696fb1fcc7da7302af930e9c0a",
+    "entries": 1684,
+    "source": "https://kaikki.org/dictionary/Hausa/kaikki.org-dictionary-Hausa.jsonl",
+    "sourceSha256": "3567fd3705c683c821d699f40167bbe62961a52cf188405ba79d9151d21e0ff5",
+    "optional": true
+  },
+  "he": {
+    "size": 254677,
+    "sha256": "59e97a9db3a2548cd3a36ba84b47a5dd5c6964d8842ad223f9da1b793a4b9ec3",
+    "entries": 11526,
+    "source": "https://kaikki.org/dictionary/Hebrew/kaikki.org-dictionary-Hebrew.jsonl",
+    "sourceSha256": "c1c6abf161b8a7ff96922a95bb4ba098373b1e4217cad29b0ca9f002d9394204",
+    "optional": true
+  },
+  "hu": {
+    "size": 803473,
+    "sha256": "36a453144e960f40ff346806b19422cc7ddb43ac5677d1811f17cd9506153960",
+    "entries": 34399,
+    "source": "https://kaikki.org/dictionary/Hungarian/kaikki.org-dictionary-Hungarian.jsonl",
+    "sourceSha256": "27dc483058ac0e95a37d4bcaee670150f9a1057679b2c02891b1c2ebad38847b",
+    "optional": true
+  },
+  "hy": {
+    "size": 300889,
+    "sha256": "925bb82ca08b02271f8ee65b9c39e90e451e90179e69e6d2f282fd74b70a2405",
+    "entries": 15590,
+    "source": "https://kaikki.org/dictionary/Armenian/kaikki.org-dictionary-Armenian.jsonl",
+    "sourceSha256": "bc39eb9fad64f1d016dc72b9baacaa86257cf5e85a1ad15f6e83d894ff2d16f5",
+    "optional": true
+  },
+  "is": {
+    "size": 299168,
+    "sha256": "e65c146f1c47333d36a844b5d9690f649ed32c77ce63794d2295b25e7d5f4391",
+    "entries": 16725,
+    "source": "https://kaikki.org/dictionary/Icelandic/kaikki.org-dictionary-Icelandic.jsonl",
+    "sourceSha256": "709541c6054b3d0b6d369b4756c42da50e95c82829f405e2946c88e580ad9152",
+    "optional": true
+  },
+  "jv": {
+    "size": 54803,
+    "sha256": "c6338a41b8e0f153390579f800138ddefe84332724b0faeed0c7948b80679b54",
+    "entries": 3400,
+    "source": "https://kaikki.org/dictionary/Javanese/kaikki.org-dictionary-Javanese.jsonl",
+    "sourceSha256": "9139d351ca1a9a355eb21f020c996ea71de5d080f6bdf22384b3ab7d2b1640ae",
+    "optional": true
+  },
+  "ka": {
+    "size": 348689,
+    "sha256": "ef2daa890c557a45200ccb06f1daf5571692831ae39bcaca8533e1a5bfc9b7fe",
+    "entries": 20095,
+    "source": "https://kaikki.org/dictionary/Georgian/kaikki.org-dictionary-Georgian.jsonl",
+    "sourceSha256": "1de7e668ef3dfb3f22ff8d38cc8b0b97a5e723e998b656e18986df1f3a037d6c",
+    "optional": true
+  },
+  "kk": {
+    "size": 159382,
+    "sha256": "74e69a49a6c8cc404d1dbcf6b3bfe43ac78359d7eb928e233dbb1ac21439024e",
+    "entries": 10733,
+    "source": "https://kaikki.org/dictionary/Kazakh/kaikki.org-dictionary-Kazakh.jsonl",
+    "sourceSha256": "a1655f3a9fefbe802a63e44536d925097a076ce77809103da426ffc2f4ea9dc0",
+    "optional": true
+  },
+  "km": {
+    "size": 215622,
+    "sha256": "b11154358565c40ae919e346077b0c8dfd16759d8063922ef7ce37355c144e05",
+    "entries": 9707,
+    "source": "https://kaikki.org/dictionary/Khmer/kaikki.org-dictionary-Khmer.jsonl",
+    "sourceSha256": "af6c77781d34bd7f60430b4929b4a8cd947f8b623a5cae75c697c7c52c451181",
+    "optional": true
+  },
+  "kn": {
+    "size": 42435,
+    "sha256": "ddc41f2d5ed3c2049160179b720df738c8511b109b127c36fa95f410857dfcd7",
+    "entries": 2332,
+    "source": "https://kaikki.org/dictionary/Kannada/kaikki.org-dictionary-Kannada.jsonl",
+    "sourceSha256": "509bc29931425c1017eec2eb4899767dbd2ffad0f383c0f92aef30491fd359d3",
+    "optional": true
+  },
+  "ko": {
+    "size": 635716,
+    "sha256": "78fa435d4ba18c94fc3d748ea3cea1327886c0d1b31ef042530230a2743d68d0",
+    "entries": 30865,
+    "source": "https://kaikki.org/dictionary/Korean/kaikki.org-dictionary-Korean.jsonl",
+    "sourceSha256": "c160b1dadd49b14109c2c1a29a616cc44064a738f91d2b98c1cdf457b90fde7f",
+    "optional": true
+  },
+  "lb": {
+    "size": 95511,
+    "sha256": "011cf6f1ce28e8e2fe4710826368a281b5f832333acf42b662f68298cc5f0dd9",
+    "entries": 6853,
+    "source": "https://kaikki.org/dictionary/Luxembourgish/kaikki.org-dictionary-Luxembourgish.jsonl",
+    "sourceSha256": "1843312a735824f8de8bde36780ff2084528be8b94def515931b8c5bf0b79d96",
+    "optional": true
+  },
+  "lo": {
+    "size": 37314,
+    "sha256": "ea05b2d06d14e482aa0eaf947f41f5e30e34a09c31af214c41e140ac5ca4955c",
+    "entries": 2349,
+    "source": "https://kaikki.org/dictionary/Lao/kaikki.org-dictionary-Lao.jsonl",
+    "sourceSha256": "613aa906331600f4057fa018c8b46a7b11cb5907808e3e815c62b9bd55d5e590",
+    "optional": true
+  },
+  "lv": {
+    "size": 322115,
+    "sha256": "fbdfbeeb57c98959dfd001069b19600202895adaefd7c970c839c6af0b5f537d",
+    "entries": 14814,
+    "source": "https://kaikki.org/dictionary/Latvian/kaikki.org-dictionary-Latvian.jsonl",
+    "sourceSha256": "2505a44314cb984c66fdfb27a04a1b2cd203f141898baedcf48d655310ea4c9f",
+    "optional": true
+  },
+  "mk": {
+    "size": 567961,
+    "sha256": "6b4b9acbd9c057e461d09956511019f50cfc6af2f380a39290a02b2a2e8603ac",
+    "entries": 42146,
+    "source": "https://kaikki.org/dictionary/Macedonian/kaikki.org-dictionary-Macedonian.jsonl",
+    "sourceSha256": "a1d802827d7164a44be7e0fa55706513c582192dd026957a4a291eeb2fac88cd",
+    "optional": true
+  },
+  "ml": {
+    "size": 184402,
+    "sha256": "3b5058d6bcfca9ea27dc66c94850db752d0191dc8ab2fc6e8abf42ea3218aa70",
+    "entries": 9703,
+    "source": "https://kaikki.org/dictionary/Malayalam/kaikki.org-dictionary-Malayalam.jsonl",
+    "sourceSha256": "75eac89a26bf247b865dcca5d98fd44b688489c5a1d0b29e24a9951d42f64c73",
+    "optional": true
+  },
+  "mn": {
+    "size": 72724,
+    "sha256": "f759e2c0e6bef672f00f61bacc83e1b818c1a831325aba468df83dce62b2c185",
+    "entries": 3976,
+    "source": "https://kaikki.org/dictionary/Mongolian/kaikki.org-dictionary-Mongolian.jsonl",
+    "sourceSha256": "6ccd2cafc023ea5d1bf0310bef9e8abf059174212dbd66cc91dbed6fca38dac7",
+    "optional": true
+  },
+  "mr": {
+    "size": 104596,
+    "sha256": "5b7a5d22b7ad5d4af7e603b427e2ba1f1365f2fe3318747437e2983e5741dc75",
+    "entries": 4946,
+    "source": "https://kaikki.org/dictionary/Marathi/kaikki.org-dictionary-Marathi.jsonl",
+    "sourceSha256": "df9f1fd806f228cc7d07716998c3cee8f927fc90957706cdba8b0b43743b5733",
+    "optional": true
+  },
+  "ms": {
+    "size": 233894,
+    "sha256": "afbcb49a5b235a00c1a2825a8f12177b7f8d8af23597736708820cd1f8c2ecb4",
+    "entries": 10109,
+    "source": "https://kaikki.org/dictionary/Malay/kaikki.org-dictionary-Malay.jsonl",
+    "sourceSha256": "d4b211c01a2206ae4136a6b35ca0cd1412e053cf95bcb639837a4f4559d3c592",
+    "optional": true
+  },
+  "my": {
+    "size": 199405,
+    "sha256": "2ec37457b4b22156c712a3a70f09c2465f07f34bb9289859a53e869925a73465",
+    "entries": 8632,
+    "source": "https://kaikki.org/dictionary/Burmese/kaikki.org-dictionary-Burmese.jsonl",
+    "sourceSha256": "cebafc524b9b8227546963f1a4717953438a6c925da04d9b582a54bbaf8673bd",
+    "optional": true
+  },
+  "ne": {
+    "size": 27648,
+    "sha256": "c59431bf388a6678d8728f85935061936984dd55a6f15980ac14e163399902ae",
+    "entries": 1743,
+    "source": "https://kaikki.org/dictionary/Nepali/kaikki.org-dictionary-Nepali.jsonl",
+    "sourceSha256": "c5a83fae6720d60ef9107c55e993e7bfe6f67e991a2b82633375f60a064c9a0f",
+    "optional": true
+  },
+  "or": {
+    "size": 38018,
+    "sha256": "5e54fc3258268e45f507d182243db41974d945741a6d3ce9b7a0e379dd05bac7",
+    "entries": 1968,
+    "source": "https://kaikki.org/dictionary/Odia/kaikki.org-dictionary-Odia.jsonl",
+    "sourceSha256": "a79dc34b7caa5b412446aac1f5081d1e832b59c6bef145654f521dc52dcd50eb",
+    "optional": true
+  },
+  "pa": {
+    "size": 155096,
+    "sha256": "3d12e107f7ff291f2ba2aa47f09cb731dd22ccf2e331b9cd94c5dfef0ddb500f",
+    "entries": 6855,
+    "source": "https://kaikki.org/dictionary/Punjabi/kaikki.org-dictionary-Punjabi.jsonl",
+    "sourceSha256": "9a7b46898d47468c4674ac881ea1729cb1cc8933aa78e8ef0c33af7861cb1b7f",
+    "optional": true
+  },
+  "ro": {
+    "size": 794941,
+    "sha256": "e2443bd72d173b5b90bab00786d91843c50f5d32dad2062634bb241895840842",
+    "entries": 72386,
+    "source": "https://kaikki.org/dictionary/Romanian/kaikki.org-dictionary-Romanian.jsonl",
+    "sourceSha256": "b5e98b66c32271d3df2857d6684f510a0adb634e22bf0382fd44973b00a48708",
+    "optional": true
+  },
+  "sd": {
+    "size": 20105,
+    "sha256": "aba76e7569f5538f6ea01c85d4d244cd70bc446d3e5bcd461cebb6d550b20d2b",
+    "entries": 1544,
+    "source": "https://kaikki.org/dictionary/Sindhi/kaikki.org-dictionary-Sindhi.jsonl",
+    "sourceSha256": "267d8e4c453a6a22bddda04143f6bec9eeb0f98bc2278a523a506d3131b210be",
+    "optional": true
+  },
+  "sk": {
+    "size": 141202,
+    "sha256": "af38cfcd08dd29c8870ddfa133c3eff5fd25b14081c13cfd1955ba5253d4a55f",
+    "entries": 7662,
+    "source": "https://kaikki.org/dictionary/Slovak/kaikki.org-dictionary-Slovak.jsonl",
+    "sourceSha256": "3bdaf508a2ba385e629316c49905bf3f533af9361a5a90e6ae3dd802e69bb805",
+    "optional": true
+  },
+  "so": {
+    "size": 11041,
+    "sha256": "225abc7a65ac0da1b8434c9eaca42123a7ec90584d5bab41a073e59d44de25c4",
+    "entries": 972,
+    "source": "https://kaikki.org/dictionary/Somali/kaikki.org-dictionary-Somali.jsonl",
+    "sourceSha256": "d43a2c5832edc974a409d3cbea9cdf8faef713f56c26ca672d1724d0b1335fdd",
+    "optional": true
+  },
+  "sq": {
+    "size": 198257,
+    "sha256": "0b9cf4d34a138b8a3b840a442b838ca02661769392e8ca50e61f23744d95099d",
+    "entries": 10430,
+    "source": "https://kaikki.org/dictionary/Albanian/kaikki.org-dictionary-Albanian.jsonl",
+    "sourceSha256": "427b70d21eb195250a442df5bb20cb58d776146b8496e1bd44731d68f9aa585d",
+    "optional": true
+  },
+  "sw": {
+    "size": 170493,
+    "sha256": "f57958a62f799cbc5afb1367c7d933c5e87ec21fe6b8e7b481e5bc4ad375dca6",
+    "entries": 10619,
+    "source": "https://kaikki.org/dictionary/Swahili/kaikki.org-dictionary-Swahili.jsonl",
+    "sourceSha256": "f5859f14d739f12b1dd3c373bffead2a47920b746af436511cef4f2b8cea7320",
+    "optional": true
+  },
+  "ta": {
+    "size": 274761,
+    "sha256": "f29ad825bf90f9caa6c29a7c598ce5371e06265fbbb81bfdab38dbcea24e0936",
+    "entries": 9663,
+    "source": "https://kaikki.org/dictionary/Tamil/kaikki.org-dictionary-Tamil.jsonl",
+    "sourceSha256": "14277cb7a242b2609905ae285920e6f85aa97668bb1df9f37df5bcfac64ff24a",
+    "optional": true
+  },
+  "th": {
+    "size": 398128,
+    "sha256": "0f86ecd5e4c7e3d5dd279dde7e3af856d689997d979273a5665fdd3616d018c3",
+    "entries": 16741,
+    "source": "https://kaikki.org/dictionary/Thai/kaikki.org-dictionary-Thai.jsonl",
+    "sourceSha256": "a9afaf7191a4e2d9d976a893a58fb68039bce657784ca8af7cab48d35e0a2e66",
+    "optional": true
+  },
+  "uk": {
+    "size": 647190,
+    "sha256": "4e17d1d94bbac54cd2f0550385742069fee240d5ae33cae07f427b6cb7044f70",
+    "entries": 25798,
+    "source": "https://kaikki.org/dictionary/Ukrainian/kaikki.org-dictionary-Ukrainian.jsonl",
+    "sourceSha256": "31e8e39f48feae391478f1fe2c37d003053cf88f2dd4f2d97d5d19c7bc432a90",
+    "optional": true
+  },
+  "uz": {
+    "size": 40932,
+    "sha256": "6eb42f7cfe8b14a96259513b3611d8ff182e26ed4e368bf0b30b05553b30ee75",
+    "entries": 3096,
+    "source": "https://kaikki.org/dictionary/Uzbek/kaikki.org-dictionary-Uzbek.jsonl",
+    "sourceSha256": "322844ea7f177a6715cf539ee0bdf86a626535d193bb788e167ef0bfc2460a22",
+    "optional": true
+  },
+  "vi": {
+    "size": 692763,
+    "sha256": "745dbed05a2f83a0338af9d8313f44e55ded8bf209ca5e61aea074d88db7d57e",
+    "entries": 34042,
+    "source": "https://kaikki.org/dictionary/Vietnamese/kaikki.org-dictionary-Vietnamese.jsonl",
+    "sourceSha256": "186cd0a62d876dada70c9761bc05e598c8cf7b9a48e0aa518bab6c649e28d945",
+    "optional": true
+  },
+  "wo": {
+    "size": 8309,
+    "sha256": "cc0ba41ee8175df438c667cc8f82c75bf6c452e18f5dd093b5a610b7ffcf2cbb",
+    "entries": 677,
+    "source": "https://kaikki.org/dictionary/Wolof/kaikki.org-dictionary-Wolof.jsonl",
+    "sourceSha256": "b22916056843c4f3118301214a6740aa80bf6e3feb67e87663ae75f41cac25c2",
+    "optional": true
+  },
+  "xh": {
+    "size": 29415,
+    "sha256": "a651ef3fa4f6b6d717b7e8200be0ff16b8093e39edaccfd8ca6e96068e3de9a8",
+    "entries": 2983,
+    "source": "https://kaikki.org/dictionary/Xhosa/kaikki.org-dictionary-Xhosa.jsonl",
+    "sourceSha256": "f94ba90ee6daf68f2b3a5f240f9433723e393718e4c3bcc6370f4f472c16ea9f",
+    "optional": true
+  },
+  "yo": {
+    "size": 82270,
+    "sha256": "9f210c67abf477d05ad1b2ede82476ec6bbffcffae2494f07df2270617cbf574",
+    "entries": 3868,
+    "source": "https://kaikki.org/dictionary/Yoruba/kaikki.org-dictionary-Yoruba.jsonl",
+    "sourceSha256": "6f5c046397a8fa8d01b0ded03938e0b202fec7ad232ae64711cbc7362e5bb8d6",
+    "optional": true
+  },
+  "zu": {
+    "size": 46272,
+    "sha256": "970a5945a33346555e77428f323c41149173addddb76d5020ac9f07906eca22e",
+    "entries": 2724,
+    "source": "https://kaikki.org/dictionary/Zulu/kaikki.org-dictionary-Zulu.jsonl",
+    "sourceSha256": "99b07326ff1823f2c58865661ee9a8a2e136daec162bfe81d7352bb3cec3326c",
+    "optional": true
+  },
+  "mt": {
+    "size": 146934,
+    "sha256": "01d0dd5b75519d3386233aeea03fcb53c2ec7ec42b2328fa01a060ab2dae8920",
+    "entries": 9462,
+    "source": "https://kaikki.org/dictionary/Maltese/kaikki.org-dictionary-Maltese.jsonl",
+    "sourceSha256": "0627068191ed5a36a893817c1bf051fdc2e430a89d54a42808ce3a92d60495ff",
+    "optional": true
+  },
+  "te": {
+    "size": 285710,
+    "sha256": "62b494a35398f7ea17f5ef3ce6863bc4f0d7d3e9a6f5de016b9f32a94eb2fc86",
+    "entries": 14077,
+    "source": "https://kaikki.org/dictionary/Telugu/kaikki.org-dictionary-Telugu.jsonl",
+    "sourceSha256": "f6a7c32ea73d125d7a2a93ae5a38c44ffa27a8a2c35f0b4073c59a6d69cb7194",
+    "optional": true
+  },
+  "ig": {
+    "size": 8457,
+    "sha256": "275a83ddc8f21fe118f9ec254635b28ba244282b9dcee29776626ee48934892a",
+    "entries": 316,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "lg": {
+    "size": 5398,
+    "sha256": "3a04cbf15560de50e99d03d9e74ec065c76ae669c979899e9e616a0377b8f778",
+    "entries": 215,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "ns": {
+    "size": 2287,
+    "sha256": "d71d0bb6ecd720bd7e94a82804aa44644e6d403c4ce7241877446f0c19f2621c",
+    "entries": 81,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "si": {
+    "size": 37071,
+    "sha256": "54956893e863e6cac2610cca894ae8f261cbd24d8d4c2d7fcc2f779afe523ea1",
+    "entries": 1394,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "sl": {
+    "size": 301401,
+    "sha256": "0850e632da71e0ae1c172d42031994f3bfac49ec8105b0ada237fe20d368e873",
+    "entries": 12762,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "sh": {
+    "size": 711441,
+    "sha256": "841f920293679a098bd04667b7830a87d2de27bbed2ef2a5e11d5269c146123b",
+    "entries": 20606,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
+  },
+  "tn": {
+    "size": 3796,
+    "sha256": "10933a5a3cd534e6b8f4bd577d8ac4604d2947ca068918f03a1e8e5890185f42",
+    "entries": 164,
+    "optional": true,
+    "reverse": true,
+    "source": "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz",
+    "sourceSha256": "4d03b6cba283744756c57ff661c2c6cbfe34fcf8ff513a966576cf7d97e91a99"
   }
 }

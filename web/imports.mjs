@@ -1,4 +1,4 @@
-import {abortable} from './operations.mjs?v=20270102-1';
+import {abortable} from './operations.mjs?v=20270102-2';
 
 const MAX_TEXT=120000,MAX_XML=2*1024*1024;
 const textExtensions=/\.(txt|md|csv|tsv|json|srt|vtt|log|text)$/i;
@@ -106,7 +106,8 @@ async function pdfText(buffer,job,progress,readScan){
         const p=await abortable(pdf.getPage(page),job.signal,15000,'PDF page could not be opened.');
         const content=await abortable(p.getTextContent(),job.signal,20000,'PDF text extraction timed out.');
         let text=content.items.map(i=>typeof i.str==='string'?i.str+(i.hasEOL?'\n':' '):'').join('').trim();
-        if(!text&&readScan){
+        if((job.forceOCR||!/[\p{L}]{2}/u.test(text))&&readScan){
+          const original=text;
           progress('Scanning PDF page '+page+'…');
           const size=p.getViewport({scale:1});
           const [width,height]=scaledPhotoDimensions(size.width*3,size.height*3);
@@ -117,7 +118,7 @@ async function pdfText(buffer,job,progress,readScan){
           try{
             await abortable(render.promise,job.signal,30000,'Scan rendering timed out.');
             job.check();
-            text=await readScan(canvas,page);
+            text=(await readScan(canvas,page))||original;
           }catch(error){
             job.check();
             throw new Error('PDF page '+page+': '+error.message);

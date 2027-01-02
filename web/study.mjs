@@ -1,4 +1,4 @@
-import {languageName,tags} from './languages.mjs?v=20270102-1';
+import {languageName,tags} from './languages.mjs?v=20270102-2';
 const words={
   en:['zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen','_ _ twenty thirty forty fifty sixty seventy eighty ninety','_ thousand million billion trillion'],
   fa:['صفر یک دو سه چهار پنج شش هفت هشت نه ده یازده دوازده سیزده چهارده پانزده شانزده هفده هجده نوزده','_ _ بیست سی چهل پنجاه شصت هفتاد هشتاد نود','_ هزار میلیون میلیارد تریلیون']

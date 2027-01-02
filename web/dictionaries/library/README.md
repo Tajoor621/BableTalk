@@ -19,3 +19,7 @@ Using Python 3.11 or later, set up a local source directory.
 5. Bump the app asset and service worker versions after changing files. Run `node --test web/check-web.mjs` and `python web/check-library.py` with a local server mounting BableTalk under /BableTalk/ on port 8765.
 
 These are reference resources. Some entries include adult, historical, dated or sensitive language. Content and language pairs have not all been independently reviewed.
+
+## Additional Wiktionary packs
+
+After building the base and WikDict catalogs, run `python scripts/build-library.py SOURCE_DIRECTORY --extend`. Use the 52 additional language snapshots named TAG.jsonl and the English translation table snapshot named English.jsonl.gz. URLs and SHA-256 values are in catalog.json. The script groups English translations by part of speech and sense, including nested sense translations. These reverse indexes cover Igbo, Luganda, Northern Sotho, Sinhala, Slovene, Tswana and a shared Serbo-Croatian vocabulary. The latter is not filtered by regional standard. The Arabic builder keeps vocalized headwords when their consonants match the source, preserving distinct noun senses. The Kaikki attribution and CC BY-SA 4.0 licence above apply to all these adaptations.

@@ -11,10 +11,10 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8765/BableTalk/')
     page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=30000)
     page.locator('.tools a[href$="#dictionary"]').click()
-    expect(page.locator('#library-state')).to_contain_text('19/41',timeout=30000)
+    expect(page.locator('#library-state')).to_contain_text('19/100',timeout=30000)
     page.locator('summary',has_text='Offline library').click()
     page.click('#install-library')
-    expect(page.locator('#library-state')).to_contain_text('41/41',timeout=60000)
+    expect(page.locator('#library-state')).to_contain_text('100/100',timeout=60000)
     ctx.set_offline(True)
     page.reload()
     results = page.locator('#dictionary-results')
@@ -51,6 +51,10 @@ with sync_playwright() as pw:
     page.click('#clear-history')
     expect(page.locator('#recent-words')).to_be_empty()
     find('ar','en','حاسوب','computer')
+    find('ar','en','مَلِك','king')
+    find('ar','en','مَلَك','angel')
+    expect(results).not_to_contain_text('sovereign')
+    find('ig','en','nkowaokwu','dictionary')
     find('hi','en','पानी','water')
     find('zh','en','朋友','peng2 you5')
     find('en','en','children','child')
@@ -68,6 +72,29 @@ with sync_playwright() as pw:
     page.fill('#input','دانشگاه')
     page.click('#translate-offline')
     expect(page.locator('#output')).to_have_value('university',timeout=15000)
+    expect(page.locator('#word-from')).to_have_value('en')
+    expect(page.locator('#word-to')).to_have_value('es')
+    page.fill('#turn-input','Meet me by the fountain')
+    page.click('#swap-turn')
+    expect(page.locator('#turn-input')).to_have_value('Meet me by the fountain')
+    expect(page.locator('#turn-input')).to_have_attribute('lang','en')
+    page.fill('#input','A'*3999+'😀')
+    assert page.input_value('#input').endswith('😀')
+    expect(page.locator('#output')).to_have_value('')
+    page.fill('#input','دانشگاه'+' '*3992+'\nدانشگاه')
+    page.click('#translate-offline')
+    expect(page.locator('#save-all')).to_be_enabled(timeout=15000)
+    page.click('#swap')
+    expect(page.locator('#source')).to_have_value('fa')
+    await_damage='''async()=>{
+      const name=(await caches.keys()).find(k=>k.startsWith('babletalk-shell-'));
+      const cache=await caches.open(name);
+      const key=(await cache.keys()).find(r=>r.url.includes('/library/fa.bin?'));
+      await cache.put(key,new Response('damaged'));
+    }'''
+    page.evaluate(await_damage)
+    page.locator('#verify-library').evaluate('button=>button.click()')
+    expect(page.locator('#library-state')).to_contain_text('99/100',timeout=15000)
     assert not errors,errors
     browser.close()
     print('PASS offline library, lookup, study, history and translator fallback')

@@ -61,6 +61,13 @@ def wiktionary(tag):
             word = unicodedata.normalize('NFC',item['word'].strip())
             if not word or len(word)>70 or (tag in ['fa','ar'] and not re.search('[\u0600-\u06ff]',word)):
                 continue
+            if tag == 'ar':
+                # Only trust a vocalized head with the same consonantal spelling.
+                for template in item.get('head_templates', []):
+                    head = unicodedata.normalize('NFC', template.get('args', {}).get('1', ''))
+                    if head != word and re.sub('[\u064b-\u0652\u0670]', '', head) == word:
+                        word = head
+                        break
             for sense in item['senses']:
                 if sense.get('form_of') or sense.get('alt_of') or excluded.intersection(sense.get('tags',[])):
                     continue
@@ -68,7 +75,7 @@ def wiktionary(tag):
                     gloss=' '.join(gloss.split())
                     if len(gloss)<=125 and re.search('[a-zA-Z]',gloss) and not gloss.lower().startswith(('alternative ', 'inflection of ', 'plural of ', 'form of ', 'see ', 'misspelling')):
                         terms[word,pos].add(gloss)
-    rows=[[w,p,sorted(values,key=lambda v:(len(v),v))[:6]] for (w,p),values in sorted(terms.items())]
+    rows=[[w,p,sorted(values) if tag == 'ar' else sorted(values,key=lambda v:(len(v),v))[:6]] for (w,p),values in sorted(terms.items())]
     url='https://kaikki.org/dictionary/'+quote(name)+'/kaikki.org-dictionary-'+name.replace(' ','')+'.jsonl'
     save(tag,rows,entries=len(rows),source=url,sourceSha256=hashlib.file_digest(raw.open('rb'),'sha256').hexdigest())
 
@@ -110,6 +117,46 @@ def chinese():
             pinyin,meanings=rest.split('] /',1)
             rows.append([simple,'entry',meanings.rstrip('/').split('/'),traditional,pinyin[1:]])
     save('zh',rows,entries=len(rows),source='https://www.mdbg.net/chinese/dictionary?page=cc-cedict',sourceSha256=hashlib.file_digest(raw.open('rb'),'sha256').hexdigest())
+
+
+def reverse_tables():
+    """Index English Wiktionary translation groups by target language."""
+    raw=src/'English.jsonl.gz'
+    groups=defaultdict(set)
+    codes=['ig','lg','nso','si','sl','sh','tn']
+    keys=tuple(('"code": "'+tag+'"').encode() for tag in codes)
+    with gzip.open(raw) as stream:
+        for line in stream:
+            if not any(key in line for key in keys):
+                continue
+            item=json.loads(line)
+            if item.get('lang_code')!='en' or item.get('pos') not in ('noun','verb','adj','adv','prep','pron','num','phrase','intj'):
+                continue
+            for tr in item.get('translations',[])+[entry for sense in item.get('senses',[]) for entry in sense.get('translations',[])]:
+                lang=tr.get('code')
+                word=tr.get('word','').strip()
+                if lang not in codes or not word or len(word)>80 or set(tr.get('tags',[])).intersection(['archaic','obsolete','vulgar','offensive','derogatory']):
+                    continue
+                tag='ns' if lang=='nso' else lang
+                groups[tag,item['word'],item['pos'],tr.get('sense','')[:160]].add(word)
+    digest=hashlib.file_digest(raw.open('rb'),'sha256').hexdigest()
+    for tag in 'ig lg ns si sl sh tn'.split():
+        rows=[[word,pos,sorted(words),sense] for (code,word,pos,sense),words in sorted(groups.items()) if code==tag]
+        assert rows, tag
+        save(tag,rows,entries=len(rows),optional=True,reverse=True,
+             source='https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz',sourceSha256=digest)
+
+
+if '--extend' in sys.argv:
+    catalog=out/'catalog.json'
+    meta=json.loads(catalog.read_text())
+    for code in 'af am ast az ba be bn br cy gd gl gu ha he hu hy is jv ka kk km kn ko lb lo lv mk ml mn mr ms my ne or pa ro sd sk so sq sw ta th uk uz vi wo xh yo zu mt te'.split():
+        wiktionary(code)
+        assert meta[code]['entries'], code
+        meta[code]['optional']=True
+    reverse_tables()
+    catalog.write_text(json.dumps(meta,indent=2)+'\n')
+    sys.exit()
 
 
 pictures()

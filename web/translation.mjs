@@ -49,7 +49,7 @@ export function selectExactTranslation(data,sourceText) {
     if(best)return best.translation;
     throw new Error('The service returned only similar sentences, not a translation of your actual text. Try rephrasing or use a prepared offline model.');
   }
-  if(data.responseData.match!=null&&Number(data.responseData.match)<0.99)throw new Error('No exact-source translation was provided. Try a complete sentence or a prepared offline model.');
+  if(!(Number(data.responseData.match)>=0.99&&Number(data.responseData.match)<=1))throw new Error('No exact-source translation was provided. Try a complete sentence or a prepared offline model.');
   return value;
 }
 export async function onlineTranslate(text,source,target,{signal,fetcher=fetch,onProgress=()=>{},allowOnline=()=>true}={}) {
@@ -132,18 +132,35 @@ function days(text,lang){
     const formatter=new Intl.DateTimeFormat(lang,{weekday:'long',timeZone:'UTC'});
     weekdays.set(lang,Array.from({length:7},(_,i)=>formatter.format(Date.UTC(2023,0,i+1)).toLowerCase()));
   }
+  if(lang==='ps')text=text.replace(/سه شنبه/gu,'سه‌شنبه');
   const tokens=new Set(text.toLowerCase().match(/[\p{L}\p{M}\u200c]+/gu));
+  if(lang==='ps')return ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'].map((day,i)=>
+    tokens.has(day)||(i!==6&&tokens.has(weekdays.get(lang)[i]))).join();
   return weekdays.get(lang).map(day=>['zh','ja'].includes(lang)?text.includes(day):tokens.has(day)).join();
 }
 function digits(text){
   return text.normalize('NFKC').replace(/[٠-٩۰-۹०-९০-৯]/gu,d=>{
     const n=d.codePointAt(0);
     return String(n-(n>=2534?2534:n>=2406?2406:n>=1776?1776:1632));
-  }).match(/\p{Nd}+/gu)?.sort().join()||'';
+  }).match(/\p{Nd}+/gu)?.join()||'';
 }
+const negatives={
+  en:/\b(?:no|never|not|cannot|\w+n['’]t)\b/iu,
+  ur:/(?:^|\s)(?:نہیں|نہ|مت)(?=$|[\s\p{P}])/u,fa:/نیست|نمی|هرگز/u,ar:/(?:^|\s)(?:لا|لن|لم|ليس|ليست)(?:\s|$)/u,
+  es:/\b(?:no|nunca|jamás)\b/iu,fr:/\b(?:pas|jamais|aucun)\b/iu,
+  de:/\b(?:nicht|nie|kein\w*)\b/iu,hi:/(?:^|\s)(?:नहीं|मत)(?=$|[\s\p{P}])/u,zh:/不|没|無|无/u
+};
 export function reviewHint(input,output,from,to){
   if(!output||from===to)return '';
   const hints=[];
+  if(negatives[from]&&negatives[to]&&negatives[from].test(input)!==negatives[to].test(output))hints.push('negation');
+  if(from==='en'&&to==='ur'){
+    const times=[[/\bsunset\b/i,/غروب|ڈوب|ڈھل/u],[/\bsunrise\b/i,/طلوع|نکل/u],
+      [/\btomorrow\b/i,/کل|اگلے دن/u],[/\btoday\b/i,/آج/u]];
+    if(times.some(([src,dst])=>src.test(input)&&!dst.test(output)))hints.push('time references');
+  }
+  const currency=s=>(s.match(/\p{Sc}|\b(?:USD|EUR|GBP|AED|INR|PKR)\b/gu)||[]).join();
+  if(currency(input)!==currency(output))hints.push('currency');
   const a=days(input,from),b=days(output,to);
   if(a&&b&&a!==b)hints.push('weekday names');
   if(digits(input)!==digits(output))hints.push('numbers');

@@ -1,14 +1,15 @@
-import {inventory,unpack,normalizeWord,englishForms,oneEdit,visualEntries} from './library.mjs?v=20270102-1';
+import {inventory,unpack,normalizeWord,englishForms,oneEdit,visualEntries} from './library.mjs?v=20270102-2';
 let visual,pack,rows;
 async function search({a,b,text,exact=false,daily=false}){
   const meta=await inventory();
   const lang=a==='en'?b:b==='en'?a:null;
-  const name=lang==='en'?'english':lang&&meta[lang]?lang:null;
-  const key=normalizeWord(text),forms=!exact&&a==='en'?englishForms(key):new Set([key]);
+  const name=['hr','bs','sr'].includes(lang)?'sh':lang==='en'?'english':lang&&meta[lang]?lang:null;
+  const key=normalizeWord(text,a),forms=!exact&&a==='en'?englishForms(key):new Set([key]);
   const matches=[],related=[],prefix=[],suggestions=new Set();
   const today=Math.floor(Date.now()/86400000);
   function consider(original,make){
-    const word=normalizeWord(original);
+    if(a==='ar'&&/[\u064b-\u0652]/u.test(text)&&original.normalize('NFC')!==text.trim().normalize('NFC'))return;
+    const word=normalizeWord(original,a);
     if(!word)return;
     if(word===key){if(matches.length<24)matches.push(make());return;}
     if(exact)return;
@@ -26,8 +27,8 @@ async function search({a,b,text,exact=false,daily=false}){
     const wordnet=name==='english';
     const selected=daily?[rows[today%rows.length]]:rows;
     for(const [head,pos,meaning,extra,reading] of selected){
-      if(meta[name].wikdict){
-        const make=original=>({original,pos,source:'WikDict',
+      if(meta[name].wikdict||meta[name].reverse){
+        const make=original=>({original,pos,source:meta[name].wikdict?'WikDict':name==='sh'?'Wiktionary · shared Serbo-Croatian':'Wiktionary',
           translation:a==='en'?meaning.join('; '):head,definition:extra});
         if(daily)matches.push(make(a==='en'?head:meaning[0]));
         else if(a==='en')consider(head,()=>make(head));

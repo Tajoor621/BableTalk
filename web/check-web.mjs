@@ -31,7 +31,8 @@ test('all offline shell files exist and manifest targets app',()=>{
   const html=readFileSync(new URL('index.html',import.meta.url),'utf8');
   const script=readFileSync(new URL('app.mjs',import.meta.url),'utf8');
   const ids=[...script.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
-  for(const id of ids)assert.ok(html.includes('id="'+id+'"'), 'Missing control: '+id);
+  const root=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+  for(const id of ids)for(const page of [html,root])assert.ok(page.includes('id="'+id+'"'), 'Missing control: '+id);
 });
 
 import {byteChunks,onlineTranslate,selectExactTranslation} from './translation.mjs';
@@ -55,7 +56,7 @@ test('online translation chunks preserve Unicode and respect the provider byte l
 test('online translation uses real pair parameters, preserves paragraphs and disables caching',async()=>{
   const calls=[];
   const result=await onlineTranslate('First\nSecond','en','ps',{fetcher:async(url,options)=>{
-    calls.push([url,options]);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:url.searchParams.get('q')==='First'?'لومړی':'دوهم'}})};
+    calls.push([url,options]);return {ok:true,json:async()=>({responseStatus:200,responseData:{match:1,translatedText:url.searchParams.get('q')==='First'?'لومړی':'دوهم'}})};
   }});
   assert.equal(result,'لومړی\nدوهم');
   assert.equal(calls.length,2);
@@ -65,9 +66,9 @@ test('online translation uses real pair parameters, preserves paragraphs and dis
 });
 test('online translation rejects quota and provider errors instead of displaying warning as translated text',async()=>{
   for(const data of [
-    {responseStatus:429,responseData:{translatedText:'MYMEMORY WARNING'}},
-    {responseStatus:200,quotaFinished:true,responseData:{translatedText:'Quota exceeded'}},
-    {responseStatus:200,responseData:{translatedText:''}}
+    {responseStatus:429,responseData:{match:1,translatedText:'MYMEMORY WARNING'}},
+    {responseStatus:200,quotaFinished:true,responseData:{match:1,translatedText:'Quota exceeded'}},
+    {responseStatus:200,responseData:{match:1,translatedText:''}}
   ])await assert.rejects(onlineTranslate('Hello','en','ur',{fetcher:async()=>({ok:true,json:async()=>data})}),/could not translate/);
   const controller=new AbortController();controller.abort();
   await assert.rejects(onlineTranslate('Hello','en','ur',{signal:controller.signal,fetcher:()=>{throw new Error('must not call');}}),{name:'AbortError'});
@@ -149,7 +150,7 @@ test('default online/offline page never calls MyMemory, preserves preset and pre
   const options={
     preset:(s,a,b)=>matchPhrase(phrases,s,a,b),
     local:async(...args)=>{localCalls.push(args);return {text:'local result',engine:'Prepared model'};},
-    fetcher:async url=>{urls.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'online result'}})};}
+    fetcher:async url=>{urls.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{match:1,translatedText:'online result'}})};}
   };
   // Use the same live navigator and checkbox callback contract as the app.
   for(const online of [true,false]){
@@ -170,7 +171,7 @@ test('default online/offline page never calls MyMemory, preserves preset and pre
 test('revoking consent prevents subsequent chunk requests',async()=>{
   let allow=true,calls=0;
   await assert.rejects(onlineTranslate('First\nSecond','en','ur',{
-    allowOnline:()=>allow,fetcher:async()=>{calls++;allow=false;return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'first'}})};}
+    allowOnline:()=>allow,fetcher:async()=>{calls++;allow=false;return {ok:true,json:async()=>({responseStatus:200,responseData:{match:1,translatedText:'first'}})};}
   }),/Online translation is off/);
   assert.equal(calls,1);
 });
@@ -200,7 +201,7 @@ test('real default navigator and global fetch contract does not expose text',asy
   let online=true;
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{get onLine(){return online;}}});
   const requests=[];
-  t.mock.method(globalThis,'fetch',async url=>{requests.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'network'}})};});
+  t.mock.method(globalThis,'fetch',async url=>{requests.push(url.href);return {ok:true,json:async()=>({responseStatus:200,responseData:{match:1,translatedText:'network'}})};});
   const options={preset:(s,a,b)=>matchPhrase(phrases,s,a,b),local:async()=>({text:'prepared',engine:'local'})};
   try{
     for(const connected of [true,false]){
@@ -315,7 +316,7 @@ test('universal file picker recognizes iOS filenames without MIME and rejects un
 });
 
 test('OCR mappings use selectable languages and preserve script choices',()=>{
-  assert.equal(Object.keys(ocrTags).length,82);
+  assert.equal(Object.keys(ocrTags).length,87);
   for(const tag of Object.keys(ocrTags))assert.ok(tags.includes(tag));
   assert.equal(ocrTags.pa,'pan');
   assert.equal(ocrTags.zh,'chi_sim');
@@ -394,7 +395,7 @@ test('HTTP 429 falls back only when a local engine is available',async()=>{
 });
 test('duplicate lines preserve spacing and share one request within each translation',async()=>{
   let calls=0;
-  const fetcher=async()=>{calls++;return {ok:true,json:async()=>({responseStatus:200,responseData:{translatedText:'bonjour'}})};};
+  const fetcher=async()=>{calls++;return {ok:true,json:async()=>({responseStatus:200,responseData:{match:1,translatedText:'bonjour'}})};};
   assert.equal(await onlineTranslate('hello\n  hello\nhello','en','fr',{fetcher}),'bonjour\n  bonjour\nbonjour');
   assert.equal(calls,1);
 });
@@ -407,12 +408,12 @@ test('all expansion packs match catalog sizes, checksums, shapes and offline reg
   const root=new URL('./dictionaries/library/',import.meta.url);
   const catalog=JSON.parse(readFileSync(new URL('catalog.json',root)));
   const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-  assert.equal(Object.keys(catalog).length,41);
+  assert.equal(Object.keys(catalog).length,100);
   for(const [name,info] of Object.entries(catalog)){
     const bytes=readFileSync(new URL(name+'.bin',root));
     assert.equal(bytes.length,info.size,name);
     assert.equal(createHash('sha256').update(bytes).digest('hex'),info.sha256,name);
-    if(!info.wikdict)assert.ok(sw.includes('library/'+name+'.bin?v='),name);
+    if(!info.wikdict&&!info.optional)assert.ok(sw.includes('library/'+name+'.bin?v='),name);
     const rows=JSON.parse(gunzipSync(bytes));
     if(name==='visual'){
       for(const [lang,count] of Object.entries(info.counts))assert.equal(Object.keys(rows[lang]).length,count);
@@ -424,7 +425,10 @@ test('all expansion packs match catalog sizes, checksums, shapes and offline reg
       if(name==='zh')assert.ok(rows.some(r=>r[0]==='朋友'&&r[4]==='peng2 you5'));
     }
   }
-  for(const tag of tags)assert.ok(catalog.visual.counts[tag]||catalog[tag],tag);
+  for(const tag of tags){
+    if(['en','ur','ps'].includes(tag))continue;
+    assert.ok(catalog[['hr','bs','sr'].includes(tag)?'sh':tag]?.entries>0,tag);
+  }
 });
 test('spelling suggestions and possible English base forms are distinct from exact lookup',()=>{
   for(const [word,base] of [['children','child'],['running','run'],['studies','study'],['went','go']])assert.ok(englishForms(word).has(base));
@@ -443,4 +447,56 @@ test('spaced reviews include a repeat, daily return, increasing delay and upper 
   assert.deepEqual(reviewSchedule({level:4},false,100),{level:0,due:60100});
   assert.deepEqual(reviewSchedule({level:0},true,0),{level:1,due:86400000});
   assert.equal(reviewSchedule({level:6},true,0).level,6);
+});
+
+test('warn about swapped quantities, currency and negation across scripts',()=>{
+  assert.match(reviewHint('Pay 2 at 8','۸ بجے ۲ ادا کریں','en','ur'),/numbers/);
+  assert.match(reviewHint('Do not pay $20','Paga 20 €','en','es'),/negation.*currency/);
+  assert.equal(reviewHint('Do not pay','No pagues','en','es'),'');
+});
+test('Arabic vocalization retains distinct noun senses',()=>{
+  const rows=JSON.parse(gunzipSync(readFileSync(new URL('./dictionaries/library/ar.bin',import.meta.url))));
+  const gloss=head=>rows.find(([word,pos])=>word===head&&pos==='noun')[2].join(' ');
+  assert.match(gloss('مَلِك'),/king/);
+  assert.match(gloss('مَلَك'),/angel/);
+  assert.doesNotMatch(gloss('مَلَك'),/king/);
+});
+
+test('unscored responses cannot stand in for exact matches',()=>{
+  assert.throws(()=>selectExactTranslation({responseStatus:200,responseData:{translatedText:'bonjour'}},'Good night'),/exact-source/);
+});
+
+test('distinguish time references and word boundaries',()=>{
+  assert.match(reviewHint('Before sunset','سورج نکلنے سے پہلے','en','ur'),/time references/);
+  assert.equal(reviewHint('How much does this cost?', 'اس کی قیمت کتنی ہے؟','en','ur'),'');
+  assert.equal(reviewHint('Tuesday','سه شنبه','en','ps'),'');
+});
+
+import {normalizeWord} from './library.mjs';
+import {verifyFiles} from './verify-model.mjs';
+test('Turkish and Azerbaijani capital I retain the correct distinction',()=>{
+  for(const lang of ['tr','az']){
+    assert.equal(normalizeWord('İ',lang),'i');
+    assert.equal(normalizeWord('I',lang),'ı');
+  }
+});
+test('model integrity rejects corrupted bytes offline and repairs only the missing file',async t=>{
+  const cache=new Map();
+  const url='https://huggingface.co/Xenova/test/resolve/rev/';
+  const good='verified bytes',hash=createHash('sha256').update(good).digest('hex');
+  cache.set(url+'one',good);cache.set(url+'two','broken');
+  const previous={caches:globalThis.caches,self:globalThis.self};
+  t.after(()=>Object.assign(globalThis,previous));
+  globalThis.self={postMessage(){}};
+  globalThis.caches={open:async()=>({
+    match:key=>cache.has(key)?new Response(cache.get(key)):undefined,
+    delete:key=>cache.delete(key),put:async(key,r)=>cache.set(key,await r.text())
+  })};
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async key=>{calls.push(key);return new Response(good);});
+  const run=install=>verifyFiles('test','rev',{one:hash,two:hash},install);
+  await assert.rejects(run(false),/damaged/);
+  assert.deepEqual(calls,[]);
+  await run(true);await run(false);
+  assert.deepEqual(calls,[url+'two']);
 });

@@ -1,4 +1,4 @@
-import {CHINESE_ASSET,CHINESE_CACHE,inkLines,prepareLine,decodeCTC} from './chinese-ocr.mjs?v=20270102-1';
+import {CHINESE_ASSET,CHINESE_CACHE,inkLines,prepareLine,decodeCTC} from './chinese-ocr.mjs?v=20270102-2';
 let ready=null;
 const hex=buffer=>[...new Uint8Array(buffer)].map(b=>b.toString(16).padStart(2,'0')).join('');
 async function verifiedModel(progress){
@@ -39,7 +39,7 @@ async function prepare(progress){
     const {runtime}=CHINESE_ASSET;
     const [ort,model,dict]=await Promise.all([
       prepareRuntime(runtime,progress).then(()=>import(runtime+'ort.wasm.min.mjs')),verifiedModel(progress),
-      fetch(new URL('./chinese-characters.json?v=20270102-1',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Chinese character dictionary unavailable. Reload the app.');return r.json();})
+      fetch(new URL('./chinese-characters.json?v=20270102-2',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Chinese character dictionary unavailable. Reload the app.');return r.json();})
     ]);
     if(!Array.isArray(dict)||dict.length!==18383)throw new Error('Invalid Chinese character dictionary.');
     // iOS/PWA is not necessarily cross-origin isolated. One WASM thread only.

@@ -1,6 +1,6 @@
 // Dictionary resources are same-origin, compressed, and never contain a query.
-import {normalizeLookup} from './languages.mjs?v=20270102-1';
-export const normalizeWord=s=>normalizeLookup(s).replace(/[كي]/g,c=>c==='ك'?'ک':'ی').replace(/\u200c/g,' ');
+import {normalizeLookup} from './languages.mjs?v=20270102-2';
+export const normalizeWord=(s,tag)=>normalizeLookup(tag==='tr'||tag==='az'?s.toLocaleLowerCase(tag):s).replace(/[كي]/g,c=>c==='ك'?'ک':'ی').replace(/\u200c/g,' ');
 export const root=new URL('./dictionaries/library/',import.meta.url);
 export const version=new URL(import.meta.url).search;
 export const resource=name=>new URL(name+version,root);
@@ -14,22 +14,41 @@ export async function inventory(){
   return catalog;
 }
 const CACHE='babletalk-lexicons-1';
+async function valid(bytes,info){
+  if(bytes.byteLength!==info.size)return false;
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===info.sha256;
+}
+export async function checkedCache(name,info){
+  if(!globalThis.caches)return;
+  const url=resource(name+'.bin');
+  // A release can reuse an older optional pack only after checking its digest.
+  const optional=info.optional||info.wikdict;
+  const cache=optional?await caches.open(CACHE):null;
+  const stored=await caches.match(url)||await cache?.match(url,{ignoreSearch:true});
+  if(!stored)return;
+  const bytes=await stored.arrayBuffer();
+  if(await valid(bytes,info)){
+    if(cache&&!await cache.match(url))await cache.put(url,new Response(bytes));
+    return bytes;
+  }
+  // Remove only the bad entry, including a damaged preinstalled shell copy.
+  for(const key of await caches.keys()){
+    if(key===CACHE||key.startsWith('babletalk-shell-'))await (await caches.open(key)).delete(url,{ignoreSearch:true});
+  }
+  throw Error('Dictionary verification failed. Reconnect and retry.');
+}
 export async function preparePack(name,signal){
   const info=(await inventory())[name];
   if(!info)throw Error('Unknown pack.');
+  const stored=await checkedCache(name,info);
+  if(stored)return stored;
   const url=resource(name+'.bin');
-  const cache=info.wikdict&&globalThis.caches?await caches.open(CACHE):null;
-  const stored=await cache?.match(url);
-  const response=stored||await fetch(url,{signal});
+  const response=await fetch(url,{signal,cache:'reload'});
   if(!response.ok)throw Error('Reconnect and prepare the offline dictionaries.');
   const bytes=await response.arrayBuffer();
-
-  const digest=await crypto.subtle.digest('SHA-256',bytes);
-  if(bytes.byteLength!==info.size||Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')!==info.sha256){
-    if(stored)await cache.delete(url);
-    throw Error('Dictionary verification failed. Reconnect and retry.');
-  }
-  if(cache&&!stored)await cache.put(url,new Response(bytes)).catch(()=>{});
+  if(!await valid(bytes,info))throw Error('Dictionary verification failed. Reconnect and retry.');
+  if(globalThis.caches)await (await caches.open(CACHE)).put(url,new Response(bytes)).catch(()=>{});
   return bytes;
 }
 export async function unpack(name){

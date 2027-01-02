@@ -1,10 +1,20 @@
 """Real unmocked Whisper behavior/quality smoke: synthetic and human audio."""
+from quality_metrics import error_rate
 import os
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+
+def score(actual, quality, human=True):
+    expected = ('And so my fellow Americans ask not what your country can do for you ask what you can do for your country'
+                if human else 'Good morning. This is a test of speech recognition.')
+    rate = error_rate(expected, actual, words=True)
+    print(f'en / {quality} / {"human" if human else "synthetic"} WER {rate:.1%}')
+    if human:
+        assert rate <= 0.25, actual
+
 
 def recognize(page, wav, quality):
     page.locator('#clear').click()
@@ -37,13 +47,16 @@ with tempfile.TemporaryDirectory() as tmp:
         expect(page.locator('#source')).to_have_value('en')
         page.locator('#auto-voice-translation').uncheck()
         tiny = recognize(page, synthetic, 'tiny')
+        score(tiny, 'tiny', False)
         assert 'good morning' in tiny and 'recognition' in tiny, tiny
         print('Tiny synthetic (quality diagnostic; exact expected phrase: Good morning. This is a test of speech recognition.):', tiny)
         natural = recognize(page, human, 'tiny')
+        score(natural, 'tiny', True)
         assert 'americans' in natural and 'your country' in natural, natural
         print('PASS: real repeated Tiny inference on human speech:', natural)
         # Base is the higher-accuracy option. Retain the stricter synthetic check.
         base = recognize(page, synthetic, 'base')
+        score(base, 'base', False)
         print('Base synthetic:', base)
         assert 'test' in base and ('morning' in base or 'recognition' in base), base
         # Real ASR -> real online translation, without retyping or clicking Translate.
@@ -52,6 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
         page.locator('#voice-translation-mode').select_option('auto')
         page.locator('#auto-voice-translation').check()
         again = recognize(page, human, 'base')
+        score(again, 'base', True)
         assert 'country' in again, again
         page.wait_for_function(
             "document.querySelector('#output').value.trim() || document.querySelector('#status').classList.contains('error')",
